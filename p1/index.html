@@ -140,6 +140,15 @@ h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing
 .how li{position:relative;padding-left:30px;counter-increment:how}
 .how li::before{content:counter(how);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--cyan);border:1px solid rgba(34,211,238,.55)}
 .dock{display:flex;flex-direction:column;gap:10px}
+.playwrap{position:relative;width:76px;height:76px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+.playwrap .playbtn{position:relative}
+.rbg{fill:none;stroke:#1a2a4c;stroke-width:3}
+.rfg{fill:none;stroke:var(--state);stroke-width:3;stroke-linecap:round;stroke-dasharray:232.5;stroke-dashoffset:232.5}
+.blebtn{justify-content:center}
+.blebtn[aria-pressed="true"] i{background:#34D399;box-shadow:0 0 12px #34D399}
+.blebtn[aria-pressed="true"]{border-color:#34D399}
+.blelog{margin:0;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(5,10,22,.6);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--muted)}
 .cues{display:flex;flex-direction:column;gap:7px}
 .cues li{position:relative;padding-left:16px}
 .cues li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
@@ -191,6 +200,25 @@ h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing
   .mic{padding:12px 14px}
   .step{width:44px;height:44px}
 }
+@media (max-width:699px){ /* phone: device button beside the session switch, exercises as a swipe strip above the figure */
+  .sidehead{flex-direction:row;align-items:center;gap:8px}
+  .sidehead .sgroup{flex:1;min-width:0}
+  .blebtn{padding:10px 10px;font-size:13px;white-space:nowrap;border-radius:12px}
+  .exs{order:2}.detail{order:3}
+  .exs .sechead,.exs .hint{display:none}
+  .cards{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;padding:2px;margin:-2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cards::-webkit-scrollbar{display:none}
+  .cards li{flex:0 0 76px;scroll-snap-align:center}
+  .card{padding:15px 3px 3px;border-radius:12px}
+  .card .nm,.card .sp{display:none}
+  .card .n{top:3px;left:7px;font-size:12px}
+  .pips{top:7px;right:6px}
+  .dock .track{display:none}
+  .dock .playwrap{width:72px;height:72px}
+  .dock .transport{grid-template-columns:1fr 72px 1fr}
+  .stage{height:calc(100vh - 414px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 414px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:359px){.tabs button{padding:8px 4px;font-size:13px;white-space:nowrap}.blebtn{font-size:12px;padding:10px 7px;gap:6px}}
 @media (max-width:699px) and (max-height:520px){ /* phone on its side */
   .stage{height:calc(100dvh - 190px);min-height:200px}
   .gear{display:none}
@@ -211,6 +239,7 @@ h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing
           <button id="tabB" role="tab" aria-selected="false">Session B</button>
         </div>
       </div>
+      <button class="mic blebtn" id="bleBtn" aria-pressed="false"><i></i><span id="bleLabel">Connect P1 Lite</span></button>
     </div>
     <div class="sidefoot">
       <div class="sgroup">
@@ -266,9 +295,9 @@ h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing
           <div class="track"><i id="fill"></i></div>
           <div class="transport">
             <button class="tbtn" id="prev">Back</button>
-            <button class="playbtn" id="play" aria-label="Start">
+            <div class="playwrap"><svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle class="rbg" cx="40" cy="40" r="37"/><circle class="rfg" id="ring" cx="40" cy="40" r="37"/></svg><button class="playbtn" id="play" aria-label="Start">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg>
-            </button>
+            </button></div>
             <button class="tbtn" id="next">Skip</button>
           </div>
           </div>
@@ -298,6 +327,13 @@ h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing
             <span class="heard" id="heard"></span>
           </div>
           <p class="small" id="vhint">Say: start · stop · next · back · more weight · less weight · weight 20. Lithuanian works too: pradėk · stok · kitas · atgal · daugiau · mažiau.</p>
+        </div>
+        <div class="panel gb" id="blePanel">
+          <h3>P1 Lite connection</h3>
+          <p class="small" id="bleStatus">Not connected. Use the Connect P1 Lite button.</p>
+          <pre class="blelog" id="bleLog" hidden></pre>
+          <div class="vrow"><button class="opt" id="bleCopy" hidden>Copy device report</button></div>
+          <p class="small">This connects to the P1 Lite and records what it reports. It cannot start, stop or change the weight yet, because Innodigym has not published the commands.</p>
         </div>
       </div>
     </div>
@@ -820,6 +856,7 @@ function draw(now){
     setText($("phase"),mode==="rest"&&newEx?"Change equipment":"");
   }
   $("fill").style.width=(S.done?100:Math.min(100,S.t/st.dur*100)).toFixed(1)+"%";
+  $("ring").style.strokeDashoffset=(232.5*(1-(S.done?1:Math.min(1,S.t/st.dur)))).toFixed(1);
 
   let left=rem;for(let j=S.i+1;j<S.steps.length;j++)left+=S.steps[j].dur;
   $("sfill").style.width=(S.done?100:Math.max(0,100*(1-left/S.total))).toFixed(1)+"%";
@@ -854,6 +891,8 @@ function drawList(curE){
     b.addEventListener("click",()=>jump(e));
     li.append(b);list.append(li);
   });
+  const cur=list.querySelector(".cur");
+  if(cur&&list.scrollWidth>list.clientWidth){const li=cur.parentNode;list.scrollLeft=li.offsetLeft-list.offsetLeft-(list.clientWidth-li.clientWidth)/2;}
   setText($("planTitle"),"Session "+S.sess+" exercises");
   setText($("planTotal"),"about "+Math.round(S.total/60)+" min");
 }
@@ -978,6 +1017,56 @@ function runCmd(c){
     const pr=d.start();
     try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
     pr.catch(err=>{const c=err&&err.code;setText($("heard"),c==="not_granted"?"Microphone access was declined.":c==="dismissed"||c==="stopped"?"":"Voice could not start. Try again.");});
+  });
+})();
+
+/* ---------- Bluetooth: connect to the P1 Lite and record what it reports ---------- */
+(function(){
+  const btn=$("bleBtn"),lab=$("bleLabel"),st=$("bleStatus"),logEl=$("bleLog"),copy=$("bleCopy");
+  // services a web page may open must be named up front; these are the standard ones plus the serial-style services small devices commonly use
+  const SVC=[0x180a,0x180f,0x1826,0x1816,0x1818,0xfff0,0xffe0,0xffb0,0xffc0,0xffd0,0xff00,0xff10,0xfee0,0xfee7,0xfd00,0xae00,0xae30,0xa000,0xab00,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","49535343-fe7d-4ae5-8fa9-9fafd205e455","0000ffe5-0000-1000-8000-00805f9b34fb","e7810a71-73ae-499d-8c15-faa9aef0c3f2"];
+  let dev=null,pk=[],svcs=[],t0=0,timer=0;
+  const hex=dv=>Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)).map(b=>b.toString(16).padStart(2,"0")).join(" ");
+  const short=u=>/^0000[0-9a-f]{4}-0000-1000-8000-00805f9b34fb$/.test(u)?u.slice(4,8):u;
+  const name=()=>(dev&&dev.name)||"device";
+  function setState(s,msg){btn.setAttribute("aria-pressed",s==="on"?"true":"false");lab.textContent=s==="on"?"P1 Lite connected":s==="busy"?"Connecting…":"Connect P1 Lite";if(msg!=null)st.textContent=msg;}
+  function report(full){
+    let t=svcs.map(s=>"service "+short(s.u)+"\n"+s.c.map(c=>"  "+short(c.u)+"  "+c.p).join("\n")).join("\n");
+    t+="\n\npackets received: "+pk.length;
+    const rows=full?pk.slice(0,3000):pk.slice(-4);
+    if(rows.length)t+="\n"+rows.map(r=>(full?String(r.t).padStart(7)+" ms  ":"")+r.u+"  "+r.h).join("\n");
+    return full?"P1 Lite Sessions device report\ndevice: "+name()+"\nbrowser: "+navigator.userAgent+"\n\n"+t:t;
+  }
+  function render(){timer=0;logEl.hidden=copy.hidden=!svcs.length;if(svcs.length)logEl.textContent=report(false);}
+  const schedule=()=>{if(!timer)timer=setTimeout(render,300);};
+  async function connect(){
+    setState("busy","Choose your P1 Lite in the list.");
+    try{
+      dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
+      dev.addEventListener("gattserverdisconnected",()=>setState("off","Disconnected from "+name()+"."));
+      setState("busy","Connecting to "+name()+"…");
+      const server=await dev.gatt.connect();svcs=[];pk=[];t0=performance.now();
+      let list=[];try{list=await server.getPrimaryServices();}catch(e){}
+      for(const s of list){
+        let cs=[];try{cs=await s.getCharacteristics();}catch(e){}
+        const row={u:s.uuid,c:[]};svcs.push(row);
+        for(const c of cs){const p=c.properties,item={u:c.uuid,p:[p.read&&"read",p.write&&"write",p.writeWithoutResponse&&"write-no-response",p.notify&&"notify",p.indicate&&"indicate"].filter(Boolean).join(", ")};row.c.push(item);
+          if(p.notify||p.indicate){try{await c.startNotifications();c.addEventListener("characteristicvaluechanged",e=>{if(pk.length<5000)pk.push({t:Math.round(performance.now()-t0),u:short(c.uuid),h:hex(e.target.value)});schedule();});}catch(e){}}
+          else if(p.read&&/^00002a(00|2[4-9])/.test(c.uuid)){try{const v=await c.readValue();item.p+=' = "'+new TextDecoder().decode(v).replace(/[^\x20-\x7e]/g,"")+'"';}catch(e){}}}
+      }
+      setState("on",svcs.length?"Connected to "+name()+". Recording what it reports; train as usual, then copy the device report.":"Connected to "+name()+", but its control service is not one this app can open. Send me the device report anyway.");
+      if(!svcs.length){svcs=[{u:"(no readable services)",c:[]}];}
+    }catch(e){setState("off",e&&e.name==="NotFoundError"?"No device was chosen.":"Could not connect: "+((e&&e.message)||e));}
+    render();
+  }
+  btn.addEventListener("click",()=>{
+    if(!navigator.bluetooth){st.textContent="Bluetooth is not available in this browser. On iPhone, open this app in the free Bluefy browser; on Android or a computer, use Chrome or Edge at the app's own address.";$("blePanel").scrollIntoView({behavior:"smooth",block:"center"});return;}
+    if(dev&&dev.gatt&&dev.gatt.connected){dev.gatt.disconnect();return;}
+    connect();
+  });
+  copy.addEventListener("click",()=>{const text=report(true);
+    const fallback=()=>{logEl.textContent=text;const r=document.createRange();r.selectNodeContents(logEl);const s=getSelection();s.removeAllRanges();s.addRange(r);st.textContent="Report selected below. Copy it and send it to Claude.";};
+    try{navigator.clipboard.writeText(text).then(()=>{st.textContent="Device report copied. Paste it into the chat with Claude.";},fallback);}catch(e){fallback();}
   });
 })();
 
