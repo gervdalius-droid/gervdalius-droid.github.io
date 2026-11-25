@@ -148,6 +148,9 @@ h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing
 .blebtn{justify-content:center}
 .blebtn[aria-pressed="true"] i{background:#34D399;box-shadow:0 0 12px #34D399}
 .blebtn[aria-pressed="true"]{border-color:#34D399}
+.devrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.devon{border-color:transparent;background:linear-gradient(135deg,var(--cyan),var(--violet-d));color:#050A16}
+.sel{font:inherit;color:var(--ink);background:#0d1930;border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:150px}
 .blelog{margin:0;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(5,10,22,.6);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--muted)}
 .cues{display:flex;flex-direction:column;gap:7px}
 .cues li{position:relative;padding-left:16px}
@@ -329,11 +332,21 @@ h3{font-family:var(--font-display);font-weight:600;font-size:13px;letter-spacing
           <p class="small" id="vhint">Say: start · stop · next · back · more weight · less weight · weight 20. Lithuanian works too: pradėk · stok · kitas · atgal · daugiau · mažiau.</p>
         </div>
         <div class="panel gb" id="blePanel">
-          <h3>P1 Lite connection</h3>
+          <h3>P1 Lite control</h3>
           <p class="small" id="bleStatus">Not connected. Use the Connect P1 Lite button.</p>
+          <div class="sgroup" id="bleCtl" hidden>
+            <div class="devrow">
+              <button class="tbtn devon" id="devStart">Load on</button>
+              <button class="tbtn" id="devStop">Load off</button>
+            </div>
+            <div class="wrow"><label class="lab" for="devMode">Mode</label>
+              <select id="devMode" class="sel"><option value="6">Standard</option><option value="8">Eccentric</option><option value="10">Elastic</option></select>
+            </div>
+            <p class="small" id="devWeight">Weight on device: not sent yet.</p>
+            <p class="small">The weight sent is the “Weight to set on the device” value, limited to 20 kg until the units are confirmed on your device. First test: stand clear of the cable.</p>
+          </div>
           <pre class="blelog" id="bleLog" hidden></pre>
           <div class="vrow"><button class="opt" id="bleCopy" hidden>Copy device report</button></div>
-          <p class="small">This connects to the P1 Lite and records what it reports. It cannot start, stop or change the weight yet, because Innodigym has not published the commands.</p>
         </div>
       </div>
     </div>
@@ -959,9 +972,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.playing
 
 /* ---------- weight note and voice control ---------- */
 let W={};try{W=JSON.parse(localStorage.getItem("p1.w")||"{}")||{};}catch(e){}
+let DEV=null; // set once the Bluetooth module is ready
 const curIt=()=>PROG[S.sess][S.curE||0];
 function drawWeight(it){const w=W[it.name];setText($("wval"),w!=null?w+" kg":"not set");}
-function setWeight(v){const it=curIt();W[it.name]=Math.max(1,Math.min(100,Math.round(v*2)/2));try{localStorage.setItem("p1.w",JSON.stringify(W));}catch(e){}drawWeight(it);}
+function setWeight(v){const it=curIt();W[it.name]=Math.max(1,Math.min(100,Math.round(v*2)/2));try{localStorage.setItem("p1.w",JSON.stringify(W));}catch(e){}drawWeight(it);if(DEV)DEV.weight(W[it.name]);}
 const stepW=d=>{const w=W[curIt().name];setWeight(w!=null?w+d:5);};
 $("wup").addEventListener("click",()=>stepW(1));$("wdown").addEventListener("click",()=>stepW(-1));
 const CMD=[
@@ -979,8 +993,8 @@ function parseCmds(text){
   return out.sort((a,b)=>a.at-b.at);
 }
 function runCmd(c){
-  if(c.name==="play"){if(!S.playing)toggle();}
-  else if(c.name==="pause"){if(S.playing)toggle();}
+  if(c.name==="play"){if(!S.playing)toggle();if(DEV)DEV.start();}
+  else if(c.name==="pause"){if(S.playing)toggle();if(DEV)DEV.stop();}
   else if(c.name==="next")next();
   else if(c.name==="back")prev();
   else if(c.name==="up")stepW(1);
@@ -1020,57 +1034,101 @@ function runCmd(c){
   });
 })();
 
-/* ---------- Bluetooth: connect to the P1 Lite and record what it reports ---------- */
+/* ---------- Bluetooth control of the P1 Lite ----------
+   Message format and commands as used by the VT Fit app:
+   F5 <length> 00 <payload> <crc low> <crc high> FA, where any middle byte F0..FF is sent as F0 + its low nibble.
+   Service FFF0: the device talks on FFF1 (notify) and listens on FFF2 (write). */
+const P1X={
+  crc(b,n){let c=0xFFFF;for(let i=0;i<n;i++){c^=b[i];for(let k=0;k<8;k++)c=(c&1)?((c>>1)^0xA327):(c>>1);}return c;},
+  frame(payload){const l=[0xF5,0,0].concat(payload);l[1]=l.length+3;const c=P1X.crc(l,l.length);l.push(c&255,c>>8,0xFA);
+    const o=[];l.forEach((v,i)=>{if(i>0&&i<l.length-1&&(v>>4)===0xF)o.push(0xF0,v&15);else o.push(v);});o[1]=o.length;return o;},
+  parse(raw){ // returns {ok, body} for one received message
+    if(raw.length<6||raw[0]!==0xF5||raw[raw.length-1]!==0xFA)return {ok:false,body:raw};
+    const b=[raw[0]];for(let i=1;i<raw.length-1;i++){if(raw[i]===0xF0&&i<raw.length-2){b.push(0xF0|raw[++i]);}else b.push(raw[i]);}b.push(0xFA);
+    const n=b.length,got=b[n-3]|(b[n-2]<<8),t=b.slice();t[1]=n;
+    return {ok:P1X.crc(b,n-3)===got||P1X.crc(t,n-3)===got,body:b};},
+  START:[5,4],STOP:[5,2],STATE:[9,2],DATA:[9,4],INFO:[1],
+  mode(code,kg){const v=Math.round(kg*10);return [5,code,(v>>8)&255,v&255];}
+};
 (function(){
-  const btn=$("bleBtn"),lab=$("bleLabel"),st=$("bleStatus"),logEl=$("bleLog"),copy=$("bleCopy");
-  // services a web page may open must be named up front; these are the standard ones plus the serial-style services small devices commonly use
-  const SVC=[0x180a,0x180f,0x1826,0x1816,0x1818,0xfff0,0xffe0,0xffb0,0xffc0,0xffd0,0xff00,0xff10,0xfee0,0xfee7,0xfd00,0xae00,0xae30,0xa000,0xab00,"6e400001-b5a3-f393-e0a9-e50e24dcca9e","49535343-fe7d-4ae5-8fa9-9fafd205e455","0000ffe5-0000-1000-8000-00805f9b34fb","e7810a71-73ae-499d-8c15-faa9aef0c3f2"];
-  let dev=null,pk=[],svcs=[],t0=0,timer=0;
-  const hex=dv=>Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)).map(b=>b.toString(16).padStart(2,"0")).join(" ");
+  const btn=$("bleBtn"),lab=$("bleLabel"),st=$("bleStatus"),logEl=$("bleLog"),copy=$("bleCopy"),ctl=$("bleCtl");
+  const SVC=[0xfff0,0x180a,0x180f];
+  const MAXKG=20,MINKG=2;
+  let dev=null,wr=null,pk=[],sent=[],svcs=[],t0=0,timer=0,poll=0,queue=[],busy=false,verified=false,wTimer=0;
+  const hex=a=>Array.from(a).map(v=>v.toString(16).padStart(2,"0")).join(" ");
   const short=u=>/^0000[0-9a-f]{4}-0000-1000-8000-00805f9b34fb$/.test(u)?u.slice(4,8):u;
   const name=()=>(dev&&dev.name)||"device";
-  function setState(s,msg){btn.setAttribute("aria-pressed",s==="on"?"true":"false");lab.textContent=s==="on"?"P1 Lite connected":s==="busy"?"Connecting…":"Connect P1 Lite";if(msg!=null)st.textContent=msg;}
+  const live=()=>!!(dev&&dev.gatt&&dev.gatt.connected&&wr);
+  function setState(s,msg){btn.setAttribute("aria-pressed",s==="on"?"true":"false");lab.textContent=s==="on"?"P1 Lite connected":s==="busy"?"Connecting…":"Connect P1 Lite";if(msg!=null)st.textContent=msg;ctl.hidden=!(s==="on"&&wr);}
   function report(full){
     let t=svcs.map(s=>"service "+short(s.u)+"\n"+s.c.map(c=>"  "+short(c.u)+"  "+c.p).join("\n")).join("\n");
-    t+="\n\npackets received: "+pk.length;
-    const rows=full?pk.slice(0,3000):pk.slice(-4);
-    if(rows.length)t+="\n"+rows.map(r=>(full?String(r.t).padStart(7)+" ms  ":"")+r.u+"  "+r.h).join("\n");
-    return full?"P1 Lite Sessions device report\ndevice: "+name()+"\nbrowser: "+navigator.userAgent+"\n\n"+t:t;
+    t+="\n\nreceived: "+pk.length+"   sent: "+sent.length+"   checksum understood: "+(verified?"yes":"not yet");
+    if(full){t+="\n\n-- sent --\n"+sent.slice(-400).map(r=>String(r.t).padStart(7)+" ms  "+r.h).join("\n");
+      const seen={};const rows=pk.filter(r=>{const k=r.h;if(seen[k])return false;seen[k]=1;return true;}).slice(0,1500); // identical repeats dropped
+      t+="\n\n-- received (repeats removed) --\n"+rows.map(r=>String(r.t).padStart(7)+" ms  "+(r.ok?"ok  ":"BAD ")+r.h).join("\n");
+      return "P1 Lite Sessions device report\ndevice: "+name()+"\nbrowser: "+navigator.userAgent+"\n\n"+t;}
+    const last=pk.slice(-3);if(last.length)t+="\n"+last.map(r=>(r.ok?"ok  ":"BAD ")+r.h).join("\n");
+    return t;
   }
   function render(){timer=0;logEl.hidden=copy.hidden=!svcs.length;if(svcs.length)logEl.textContent=report(false);}
   const schedule=()=>{if(!timer)timer=setTimeout(render,300);};
+  async function pump(){
+    if(busy||!live())return;busy=true;
+    try{while(queue.length&&live()){const f=new Uint8Array(P1X.frame(queue.shift()));
+      if(sent.length<2000)sent.push({t:Math.round(performance.now()-t0),h:hex(f)});
+      if(wr.writeValueWithoutResponse&&wr.properties.writeWithoutResponse)await wr.writeValueWithoutResponse(f);else await wr.writeValue(f);}
+    }catch(e){st.textContent="Sending to the device failed: "+((e&&e.message)||e);queue=[];}
+    busy=false;
+  }
+  function send(payload,priority){if(!live())return false;if(priority)queue.unshift(payload);else queue.push(payload);pump();return true;}
+  function onData(e){const v=e.target.value,raw=Array.from(new Uint8Array(v.buffer,v.byteOffset,v.byteLength)),r=P1X.parse(raw);
+    if(r.ok&&!verified){verified=true;st.textContent="Connected to "+name()+". Control is ready.";}
+    if(pk.length<8000)pk.push({t:Math.round(performance.now()-t0),ok:r.ok,h:hex(r.body)});schedule();}
   async function connect(){
     setState("busy","Choose your P1 Lite in the list.");
     try{
       dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
-      dev.addEventListener("gattserverdisconnected",()=>setState("off","Disconnected from "+name()+"."));
+      dev.addEventListener("gattserverdisconnected",()=>{clearInterval(poll);wr=null;setState("off","Disconnected from "+name()+".");});
       setState("busy","Connecting to "+name()+"…");
-      const server=await dev.gatt.connect();svcs=[];pk=[];t0=performance.now();
+      const server=await dev.gatt.connect();svcs=[];pk=[];sent=[];queue=[];verified=false;wr=null;t0=performance.now();
       let list=[];try{list=await server.getPrimaryServices();}catch(e){}
       for(const s of list){
         let cs=[];try{cs=await s.getCharacteristics();}catch(e){}
         const row={u:s.uuid,c:[]};svcs.push(row);
-        for(const c of cs){const p=c.properties,item={u:c.uuid,p:[p.read&&"read",p.write&&"write",p.writeWithoutResponse&&"write-no-response",p.notify&&"notify",p.indicate&&"indicate"].filter(Boolean).join(", ")};row.c.push(item);
-          if(p.notify||p.indicate){try{await c.startNotifications();c.addEventListener("characteristicvaluechanged",e=>{if(pk.length<5000)pk.push({t:Math.round(performance.now()-t0),u:short(c.uuid),h:hex(e.target.value)});schedule();});}catch(e){}}
-          else if(p.read&&/^00002a(00|2[4-9])/.test(c.uuid)){try{const v=await c.readValue();item.p+=' = "'+new TextDecoder().decode(v).replace(/[^\x20-\x7e]/g,"")+'"';}catch(e){}}}
+        for(const c of cs){const p=c.properties,id=short(c.uuid);row.c.push({u:c.uuid,p:[p.read&&"read",p.write&&"write",p.writeWithoutResponse&&"write-no-response",p.notify&&"notify",p.indicate&&"indicate"].filter(Boolean).join(", ")});
+          if(short(s.uuid)==="fff0"&&id==="fff2")wr=c;
+          if(p.notify||p.indicate){try{await c.startNotifications();c.addEventListener("characteristicvaluechanged",onData);}catch(e){}}}
       }
-      setState("on",svcs.length?"Connected to "+name()+". Recording what it reports; train as usual, then copy the device report.":"Connected to "+name()+", but its control service is not one this app can open. Send me the device report anyway.");
-      if(!svcs.length){svcs=[{u:"(no readable services)",c:[]}];}
+      if(!wr){setState("on","Connected to "+name()+", but it does not offer the control channel this app expects. Copy the device report and send it to Claude.");if(!svcs.length)svcs=[{u:"(no readable services)",c:[]}];}
+      else{setState("on","Connected to "+name()+". Waiting for the device to answer…");
+        send(P1X.INFO);send(P1X.STATE);
+        clearInterval(poll);poll=setInterval(()=>{if(live()&&!queue.length)send(P1X.DATA);},300);}
     }catch(e){setState("off",e&&e.name==="NotFoundError"?"No device was chosen.":"Could not connect: "+((e&&e.message)||e));}
     render();
   }
   btn.addEventListener("click",()=>{
     if(!navigator.bluetooth){st.textContent="Bluetooth is not available in this browser. On iPhone, open this app in the free Bluefy browser; on Android or a computer, use Chrome or Edge at the app's own address.";$("blePanel").scrollIntoView({behavior:"smooth",block:"center"});return;}
-    if(dev&&dev.gatt&&dev.gatt.connected){dev.gatt.disconnect();return;}
+    if(dev&&dev.gatt&&dev.gatt.connected){send(P1X.STOP,true);setTimeout(()=>{try{dev.gatt.disconnect();}catch(e){}},250);return;}
     connect();
   });
   copy.addEventListener("click",()=>{const text=report(true);
     const fallback=()=>{logEl.textContent=text;const r=document.createRange();r.selectNodeContents(logEl);const s=getSelection();s.removeAllRanges();s.addRange(r);st.textContent="Report selected below. Copy it and send it to Claude.";};
     try{navigator.clipboard.writeText(text).then(()=>{st.textContent="Device report copied. Paste it into the chat with Claude.";},fallback);}catch(e){fallback();}
   });
+  const kgNow=()=>{const w=W[curIt().name];return w==null?null:Math.max(MINKG,Math.min(MAXKG,w));};
+  function sendWeight(){const kg=kgNow();if(kg==null||!live())return false;const code=+$("devMode").value;
+    send(P1X.mode(code,kg));$("devWeight").textContent="Weight on device: "+kg+" kg sent"+(W[curIt().name]>MAXKG?" (limited from "+W[curIt().name]+" kg)":"")+".";return true;}
+  DEV={
+    start(){if(!live())return;if(kgNow()==null){st.textContent="Set a weight first, then turn the load on.";return;}sendWeight();send(P1X.START);st.textContent="Load on sent.";},
+    stop(){if(!live())return;queue=[];send(P1X.STOP,true);st.textContent="Load off sent.";},
+    weight(){if(!live())return;clearTimeout(wTimer);wTimer=setTimeout(sendWeight,450);}
+  };
+  $("devStart").addEventListener("click",()=>DEV.start());
+  $("devStop").addEventListener("click",()=>DEV.stop());
+  $("devMode").addEventListener("change",()=>{if(live())sendWeight();});
 })();
 
-window.__p1={S,EX,Fig,parseCmds,clear(name,k,swap,flip){Fig.pose(EX[name],k,!!swap,!!flip);return Fig.clearance();},pose(name,k,swap,flip,az,el){S.dbg={k};Fig.setMuscles(EX[name].m);Fig.pose(EX[name],k,!!swap,!!flip);const c=EX[name].cam||STANDCAM;Fig.cam.ty=c.ty;Fig.cam.d=c.d;Fig.cam.n=c.n;if(az!=null)Fig.cam.az=az;if(el!=null)Fig.cam.el=el;}};
+window.__p1={S,EX,Fig,parseCmds,P1X,clear(name,k,swap,flip){Fig.pose(EX[name],k,!!swap,!!flip);return Fig.clearance();},pose(name,k,swap,flip,az,el){S.dbg={k};Fig.setMuscles(EX[name].m);Fig.pose(EX[name],k,!!swap,!!flip);const c=EX[name].cam||STANDCAM;Fig.cam.ty=c.ty;Fig.cam.d=c.d;Fig.cam.n=c.n;if(az!=null)Fig.cam.az=az;if(el!=null)Fig.cam.el=el;}};
 
 let last=performance.now();
 function frame(now){
