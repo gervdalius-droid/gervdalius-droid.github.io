@@ -429,7 +429,7 @@ en:{
   pub_nodate:'Pick a date and time first.', pub_publish:'Publishing', v_pub:'Publish', v_caption:'Post text', v_pub_render:'Recording the video… keep this tab open.', v_pub_mp4:'Publishing needs an MP4 video. Open the app in an up-to-date Chrome.', pub_fb_up:'Uploading to Facebook…', pub_ig_up:'Uploading to Instagram…', pub_ok:'Published.',
   art_style:'Image style', sty_auto:'AI decides', sty_photo:'Cinematic photo', sty_3d:'3D illustration', sty_illus:'Flat illustration', sub_line:'Line under the headline',
   iq:'Quality of complete designs', iq_pro:'Best – Nano Banana Pro (about $0.13 per image)', iq_fast:'Fast – Nano Banana 2 (about $0.07 per image)', iq_note:'Pro draws text and details much better. If your key has no access to it, the fast model is used.', pro_fallback:'The Pro image model isn’t available for this key, so the fast model was used.',
-  to_full:'Redo as a complete AI design', all_full:'Redo all as AI designs', directing:'Art director is inventing the visuals…', on_img:'Headline on the image',
+  to_full:'Redo as a complete AI design', all_full:'Redo all as AI designs', directing:'Art director is inventing the visuals…', focusing:'Finding the right screen and the part worth zooming into…', on_img:'Headline on the image',
   new_ver:'A new version is ready.', reload:'Update now',
   checking_img:'Checking the design…', qc_fixed:'The first design had mistakes, so it was redrawn.',
   lg_title:'Sign in', lg_sub:'Reklamos Studija is private. Sign in with your office login.', lg_email:'Email', lg_pass:'Password', lg_go:'Sign in', lg_bad:'Wrong email or password.', lg_noaccess:'This login has no access to Reklamos Studija.', lg_net:'Couldn’t reach the server. Check your internet connection and try again.',
@@ -530,7 +530,7 @@ lt:{
   pub_nodate:'Pirmiausia pasirinkite datą ir laiką.', pub_publish:'Skelbimas', v_pub:'Skelbti', v_caption:'Įrašo tekstas', v_pub_render:'Įrašomas video… neuždarykite šio skirtuko.', v_pub_mp4:'Skelbimui reikia MP4 video. Atidarykite programą naujausioje Chrome versijoje.', pub_fb_up:'Keliama į Facebook…', pub_ig_up:'Keliama į Instagram…', pub_ok:'Paskelbta.',
   art_style:'Vaizdo stilius', sty_auto:'Parenka AI', sty_photo:'Kino fotografija', sty_3d:'3D iliustracija', sty_illus:'Plokščia iliustracija', sub_line:'Eilutė po antrašte',
   iq:'Viso dizaino kokybė', iq_pro:'Geriausia – Nano Banana Pro (apie 0,13 $ už vaizdą)', iq_fast:'Greita – Nano Banana 2 (apie 0,07 $ už vaizdą)', iq_note:'Pro modelis daug geriau piešia tekstą ir detales. Jei jūsų raktas jo neturi, naudojamas greitasis modelis.', pro_fallback:'Pro vaizdų modelis šiam raktui nepasiekiamas, todėl panaudotas greitasis.',
-  to_full:'Perdaryti kaip visą AI dizainą', all_full:'Perdaryti visus kaip AI dizainus', directing:'Meno vadovas kuria vaizdų idėjas…', on_img:'Antraštė ant vaizdo',
+  to_full:'Perdaryti kaip visą AI dizainą', all_full:'Perdaryti visus kaip AI dizainus', directing:'Meno vadovas kuria vaizdų idėjas…', focusing:'Ieškoma tinkamo programos ekrano ir vietos, kurią verta padidinti…', on_img:'Antraštė ant vaizdo',
   new_ver:'Paruošta nauja versija.', reload:'Atnaujinti dabar',
   checking_img:'Tikrinamas dizainas…', qc_fixed:'Pirmame dizaine buvo klaidų, todėl jis perpieštas.',
   lg_title:'Prisijungimas', lg_sub:'Reklamos Studija yra privati. Prisijunkite savo biuro prisijungimu.', lg_email:'El. paštas', lg_pass:'Slaptažodis', lg_go:'Prisijungti', lg_bad:'Neteisingas el. paštas arba slaptažodis.', lg_noaccess:'Šis prisijungimas neturi prieigos prie Reklamos Studijos.', lg_net:'Nepavyko pasiekti serverio. Patikrinkite interneto ryšį ir bandykite dar kartą.',
@@ -985,7 +985,8 @@ function productRule(b, br) {
 - "ui": the app's main screen with one feature called out. "uiTitle": the screen name (2-4 words, like a real app header). "uiRows": 4-5 realistic records as they would appear in the app's main list, for this brand's real users (e.g. a job, an order, a customer, a cabinet), [{"n":"record name, max 5 words","m":"details, max 5 words","st":"status, 1-2 words"}]. "callout": max 6 words naming the feature that removes the pain.
 - "versus": before and after. "beforeTitle" (2-3 words, the old way, e.g. "Excel and phone calls"), "before": 3 concrete pains, max 6 words each; "afterTitle" (2-3 words, usually the brand name), "after": 3 concrete results, max 6 words each.
 - "metric": only if the Brand DNA facts contain a real number. "metric": {"v":"the number with its unit","l":"what it means, max 8 words"}. Never invent a number.
-All these texts in the copy language, concrete and specific to this brand's product (real features from the Brand DNA and website), never generic. Add the chosen fields to each item in the JSON.`;
+All these texts in the copy language, concrete and specific to this brand's product (real features from the Brand DNA and website), never generic. Add the chosen fields to each item in the JSON.${arr(b.photos).length ? `
+Real screenshots are available${arr(b.photos).some(p => p.name) ? ': ' + arr(b.photos).map(p => p.name).filter(Boolean).join(', ') : ''}. A "ui" piece shows one of them, zoomed in on the part that proves the point, so use "ui" only for an app or screen that has a screenshot, and name that app in the label ("eyebrow"). "callout" names the one thing on that screen the viewer should notice.` : ''}`;
 }
 const RULES = `HOW TO WRITE (applies to every piece)
 1. Think before writing (silently, do not output): who exactly is reading (one real person from the audience, in one real moment of their day); the problem in THEIR words, as they would complain about it to a friend; what changes for them after the brand; the single strongest proof for it from the Brand DNA or website (a real product detail, process, material, number, place or guarantee).
@@ -1015,6 +1016,52 @@ const ART_STYLES = {
   illus: 'bold modern editorial illustration — simplified shapes, confident forms, subtle paper grain, a limited palette built from the brand colours',
 };
 const styleLine = st => ART_STYLES[st] ? `Art style (required, name it in the first words): ${ART_STYLES[st]}.` : `Art style: pick the one that will stop the scroll for this brand's audience and name it in the first words. Options: (a) ${ART_STYLES['3d']} — for consumer apps, playful or lifestyle brands and anything about people's everyday frustrations; (b) ${ART_STYLES.photo} — for craft, premium, real products and B2B; (c) ${ART_STYLES.illus} — for abstract or technical topics.`;
+/* ================= product screenshots: pick the right screen, find the part worth enlarging ================= */
+const shotWords = p => str(p && p.name).toLowerCase().replace(/\.[a-z0-9]+$/, '').split(/[^a-z0-9ąčęėįšųūž]+/).filter(w => w.length > 2);
+function matchShot(it, shots, k) {
+  const txt = [it.uiTitle, it.eyebrow, it.hook, it.headline, it.callout, it.sub, it.subhead].map(str).join(' ').toLowerCase();
+  let best = null, bs = 0;
+  shots.forEach(p => { const sc = shotWords(p).filter(w => txt.includes(w)).length; if (sc > bs) { bs = sc; best = p; } });
+  return (best || shots[k % shots.length]).url;
+}
+async function shotBlob(ref) { const u = fileURL(ref); if (!u) return null; try { return await downscale(await (await fetch(u)).blob(), 1400, 'image/jpeg', .9); } catch { return null; } }
+async function focusUI(items, b, signal, onlyPic) {
+  const all = []; for (const p of arr(b.photos).slice(0, 8)) { const bl = await shotBlob(p.url); if (bl) all.push({ p, bl }); }
+  const prods = arr(b.products).map(x => x.name).filter(Boolean).join(', ');
+  await Promise.all(items.map(async it => {
+    const use = onlyPic ? all.filter(x => x.p.url === onlyPic) : all;
+    if (!use.length) return;
+    const list = use.map((x, i) => `Image ${i + 1}${x.p.name ? ` (file "${x.p.name}")` : ''}`).join('\n');
+    const prompt = `You are the art director of a product ad for ${b.name}${b.industry ? ' (' + b.industry + ')' : ''}. ${prods ? 'Its apps/products: ' + prods + '.' : ''}
+The ad shows a real screenshot of the product, zoomed in on one area so it is readable on a phone, with a pill-shaped callout pointing at one detail.
+The ad says:
+- label: "${str(it.eyebrow)}"
+- headline: "${str(it.hook || it.headline)}"
+- line under it: "${str(it.sub || it.subhead)}"
+- callout: "${str(it.callout)}"
+- screen: "${str(it.uiTitle)}"
+Attached: ${use.length} screenshot${use.length > 1 ? 's' : ''} of the real product, in this order:
+${list}
+${use.length > 1 ? `1. Pick the ONE screenshot that shows the app and feature this ad talks about. Read each image's app name, page title and menu to decide; the file name is a hint. Never pick a screen of a different app than the one named in the label or headline.
+2.` : '1.'} In that screenshot, find the hero area: the single panel, card, board, table section, drawing or chart that proves the headline and the callout — what a viewer must see. Not the whole screen; leave out the sidebar, top navigation and empty space. Its width is usually 30-60% of the screenshot, and it must still make sense on its own when enlarged.
+${use.length > 1 ? '3.' : '2.'} Find the exact element inside the hero area that the callout should point at (a value, status, button, row or drawing).
+Reply with only JSON: {"image": 1, "box": [ymin, xmin, ymax, xmax], "point": [y, x]} — box and point in 0-1000 coordinates of the chosen image.`;
+    try {
+      const d = await ask(prompt, { images: use.map(x => x.bl), signal });
+      const pick = use[Math.max(0, Math.min(use.length - 1, (+d.image || 1) - 1))], bx = arr(d.box).map(Number), pt = arr(d.point).map(Number);
+      it.pic = pick.p.url;
+      if (bx.length === 4 && bx.every(v => v >= 0 && v <= 1000) && bx[2] - bx[0] > 40 && bx[3] - bx[1] > 40) {
+        it.focus = { x: bx[1] / 1000, y: bx[0] / 1000, w: (bx[3] - bx[1]) / 1000, h: (bx[2] - bx[0]) / 1000 };
+        it.pt = pt.length === 2 && pt.every(v => v >= 0 && v <= 1000) ? { x: pt[1] / 1000, y: pt[0] / 1000 } : null;
+      } else { it.focus = null; it.pt = null; }
+    } catch (e) { if (e && e.code === 'cancelled') throw e; }
+  }));
+}
+async function refocus(id, pic) {
+  const e = S.idx.get(id); if (!e || !AI.ready()) return;
+  e.it.focus = null; e.it.pt = null; e.it._drawing = true; repaintItem(id);
+  try { await focusUI([e.it], brandOf(e.c), null, pic); } finally { e.it._drawing = false; persist(e.c); repaintItem(id); }
+}
 async function artDirect(b, br, type, list, signal) {
   const rows = list.map((it, i) => `${i}. headline: "${type === 'social' ? it.hook : it.headline}" | line under it: "${(type === 'social' ? it.sub : it.subhead) || ''}" | text: "${String((type === 'social' ? it.caption : it.primaryText) || '').slice(0, 260)}" | format: ${it.aspect || '4:5'}`).join('\n');
   const prompt = `You are an award-winning art director who makes social ads people stop scrolling for. Invent the visual for each piece below.
@@ -1041,6 +1088,7 @@ Two examples of the level expected (other brands — do not reuse their content)
 - Meal-kit brand, headline "Dinner again?": "Stylized 3D animated-feature look. 6 pm in a small city kitchen: a tired dad in a wrinkled work shirt stares into a blindingly bright, almost empty fridge holding only a lemon, a jar of mustard and a sticky note reading 'Buy food!!'; behind him two kids at the counter bang spoons on empty plates, a dog holds its bowl in its mouth. Low camera from inside the fridge looking out, cold fridge light on his face against a warm tomato-red (#E5482D) kitchen glow, cream (#FFF4E0) tiles, the dark upper cabinets fill the top third of the frame."
 - Bike repair shop, headline "That noise isn't normal.": "Cinematic editorial photography. A commuter in a rain jacket frozen mid-pedal at a red light, wincing, as every pedestrian at the crossing turns to look at her squealing rusty chain; a pigeon takes off in fright. Shot at wheel height with a 35mm lens, the orange-rusted chain sharp in the foreground, her face soft behind, wet asphalt reflecting teal (#0FA3B1) shop neon and amber (#F2A900) street light, dusk sky dark across the top third."
 For each piece also give "onImage": the headline to print on the image — 2-6 words, in the copy language, a question or punchy statement that the scene answers. Keep the given headline if it is already that short and sharp.
+Write each concept as one flowing paragraph (a scene description, never a keyword list) in this order, the way Google's Nano Banana guide recommends: (1) art style and shot type; (2) subject — who or what, with concrete materials and clothing ("birch plywood with white edge banding", not "furniture"); (3) action — the exact moment; (4) location with 2-3 concrete details; (5) composition — camera angle, lens and aperture (e.g. "low angle, 35mm, f/2.8, shallow depth of field"), what is sharp, and the calm darker top third for the headline; (6) lighting — a named setup ("soft window light from the left", "warm practical lamps with cool rim light"); (7) colour grading in the brand colours with hex codes. Describe what IS in the frame (positive wording: "bare white wall", not "no posters").
 Reply with only JSON: {"concepts":[{"i":0,"onImage":"","concept":"one English paragraph, 90-140 words, starting with the art style"}]}`;
   const d = await ask(prompt, { signal });
   pickList(d, ['concepts', 'items']).forEach(x => { const it = x && list[+x.i]; if (!it || !str(x.concept)) return; it.fullAdPrompt = str(x.concept); it.imagePrompt = str(x.concept); if (str(x.onImage)) it.onImg = str(x.onImage); });
@@ -1141,6 +1189,11 @@ async function downscale(blob, max, type = 'image/jpeg', q = 0.86) {
   const x = c.getContext('2d'); if (type === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
   x.drawImage(im, 0, 0, c.width, c.height);
   return await new Promise(r => c.toBlob(r, type, q));
+}
+// Screenshots and photos keep their full sharpness: small PNG/WebP files are stored as they are, the rest at up to 2560 px in high-quality WebP.
+async function keepSharp(f) {
+  try { const im = await decode(f); if (Math.max(im.width, im.height) <= 2560 && /png|webp/.test(f.type) && f.size < 6e6) return f; } catch {}
+  const out = await downscale(f, 2560, 'image/webp', .95); return out && out.type === 'image/webp' ? out : downscale(f, 2560, 'image/jpeg', .93);
 }
 const FILES = new Map();
 const fileURL = ref => { if (!ref) return ''; const r = String(ref); if (r.startsWith('idb:')) return FILES.get(r.slice(4)) || ''; return r; };
@@ -1319,6 +1372,20 @@ const softShadow = (ctx, m, on1) => { if (on1) { ctx.shadowColor = 'rgba(15,20,4
 function tick(ctx, cx, cy, r, color) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = r * .32; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - r * .45, cy + r * .02); ctx.lineTo(cx - r * .1, cy + r * .36); ctx.lineTo(cx + r * .5, cy - r * .34); ctx.stroke(); ctx.restore(); }
 function cross(ctx, cx, cy, r, color) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = r * .3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - r * .36, cy - r * .36); ctx.lineTo(cx + r * .36, cy + r * .36); ctx.moveTo(cx + r * .36, cy - r * .36); ctx.lineTo(cx - r * .36, cy + r * .36); ctx.stroke(); ctx.restore(); }
 function oneLine(ctx, text, maxW, weight, size, font, minSize) { let s2 = size; for (;;) { ctx.font = `${weight} ${s2}px ${font}`; if (ctx.measureText(text).width <= maxW || s2 <= minSize) break; s2 -= 1; } let tx = String(text); while (ctx.measureText(tx).width > maxW && tx.length > 2) tx = tx.slice(0, -2) + '…'; return tx; }
+// Part of a screenshot to show in a window of aspect A (w/h) that is destW canvas px wide: contains the focus area,
+// fills the window completely (no empty bands) and never enlarges the source more than 2.4x.
+function shotRect(img, f, A, destW) {
+  const W = img.width, H = img.height;
+  const fx = f ? f.x * W : 0, fy = f ? f.y * H : 0, fw = f ? f.w * W : (A >= 1.3 ? W : W * .6), fh = f ? f.h * H : (A >= 1.3 ? H : H * .6);
+  const padX = fw * .1, padY = fh * .1;
+  let w = Math.max(fw + padX * 2, (fh + padY * 2) * A, destW / 2.4);
+  let h = w / A;
+  if (w > W) { w = W; h = w / A; }
+  if (h > H) { h = H; w = h * A; }
+  const cx = f ? fx + fw / 2 : (A >= 1.3 ? W / 2 : w / 2), cy = f ? fy + fh / 2 : h / 2;
+  const x = Math.max(0, Math.min(W - w, cx - w / 2)), y = Math.max(0, Math.min(H - h, cy - h / 2));
+  return { x, y, w, h };
+}
 const PROD = {
   flow(ctx, o) {
     const { P, ad, hf, bf } = o, bg = lum(P.primary) < .45 ? P.primary : P.dark;
@@ -1369,10 +1436,30 @@ const PROD = {
     const uw = Math.min(bw * .5, m * .5), ux = bx + (bw - uw) / 2; ctx.fillStyle = '#FFFFFF'; rr(ctx, ux, by + barH * .2, uw, barH * .6, barH * .3); ctx.fill();
     ctx.fillStyle = '#6B7080'; ctx.font = `500 ${Math.round(barH * .3)}px ${bf}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(host, ux + uw / 2, by + barH / 2 + 1); ctx.textAlign = 'left';
     const cx0 = bx, cy0 = by + barH, cw = bw, chh = bh - barH;
-    let target = { x: cx0 + cw * .6, y: cy0 + chh * .35 };
+    let target = { x: cx0 + cw * .6, y: cy0 + chh * .35 }, spot = null;
     if (photo) {
-      const s4 = cw / photo.width, dh = photo.height * s4;
-      if (dh >= chh) ctx.drawImage(photo, 0, 0, photo.width, chh / s4, cx0, cy0, cw, chh); else { ctx.fillStyle = '#F7F7F9'; ctx.fillRect(cx0, cy0, cw, chh); ctx.drawImage(photo, cx0, cy0, cw, dh); }
+      // isolate and enlarge: show the hero area of the screen big enough to read on a phone, filling the whole window
+      const r = shotRect(photo, ad.focus, cw / chh, cw);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(photo, r.x, r.y, r.w, r.h, cx0, cy0, cw, chh);
+      const k = cw / r.w, map = (nx, ny) => ({ x: cx0 + (nx * photo.width - r.x) * k, y: cy0 + (ny * photo.height - r.y) * k });
+      if (ad.focus) {
+        const a = map(ad.focus.x, ad.focus.y), b2 = map(ad.focus.x + ad.focus.w, ad.focus.y + ad.focus.h);
+        const sx = Math.max(cx0, a.x), sy = Math.max(cy0, a.y), ex = Math.min(cx0 + cw, b2.x), ey = Math.min(cy0 + chh, b2.y);
+        if (ex - sx < cw * .9 || ey - sy < chh * .9) spot = { x: sx, y: sy, w: ex - sx, h: ey - sy };
+        target = ad.pt ? map(ad.pt.x, ad.pt.y) : { x: (sx + ex) / 2, y: (sy + ey) / 2 };
+      } else target = { x: cx0 + cw * .5, y: cy0 + chh * .4 };
+      if (spot) {
+        // fade everything around the hero area, then lift the hero area out as a slightly bigger card
+        ctx.fillStyle = 'rgba(244,244,246,.62)'; ctx.fillRect(cx0, cy0, cw, chh);
+        const g = 1.06, lw = Math.min(cw * .96, spot.w * g), lh = Math.min(chh * .94, spot.h * g);
+        const lx = Math.max(cx0 + cw * .02, Math.min(cx0 + cw * .98 - lw, spot.x + spot.w / 2 - lw / 2)), ly = Math.max(cy0 + chh * .03, Math.min(cy0 + chh * .97 - lh, spot.y + spot.h / 2 - lh / 2));
+        const sx0 = r.x + (spot.x - cx0) / k, sy0 = r.y + (spot.y - cy0) / k, sw0 = spot.w / k, sh0 = spot.h / k;
+        ctx.save(); ctx.shadowColor = 'rgba(15,20,40,.28)'; ctx.shadowBlur = m * .05; ctx.shadowOffsetY = m * .016; ctx.fillStyle = '#fff'; rr(ctx, lx, ly, lw, lh, m * .016); ctx.fill(); ctx.restore();
+        ctx.save(); rr(ctx, lx, ly, lw, lh, m * .016); ctx.clip(); ctx.drawImage(photo, sx0, sy0, sw0, sh0, lx, ly, lw, lh); ctx.restore();
+        const lk = lw / spot.w; if (ad.pt) { const tp = map(ad.pt.x, ad.pt.y); target = { x: lx + (tp.x - spot.x) * lk, y: ly + (tp.y - spot.y) * (lh / spot.h) }; } else target = { x: lx + lw / 2, y: ly + lh / 2 };
+        spot = { x: lx, y: ly, w: lw, h: lh };
+      }
     } else {
       // mock app built from the ad's own content
       const sw = Math.round(cw * .2), side = P.primary; ctx.fillStyle = side; ctx.fillRect(cx0, cy0, sw, chh);
@@ -1397,12 +1484,14 @@ const PROD = {
       });
     }
     ctx.restore();
+    if (spot) { ctx.strokeStyle = acc; ctx.lineWidth = Math.max(3, m * .004); rr(ctx, spot.x, spot.y, spot.w, spot.h, m * .016); ctx.stroke(); }
+    target.x = Math.min(bx + bw - m * .03, Math.max(bx + m * .03, target.x)); target.y = Math.min(by + bh - m * .05, Math.max(by + barH + m * .02, target.y));
     // callout
     if (ad.callout) {
       const sz = Math.round(m * .03); ctx.font = `800 ${sz}px ${bf}`; const tx = oneLine(ctx, ad.callout, bw * .75, 800, sz, bf, Math.round(m * .02)), tw = ctx.measureText(tx).width, ph = sz * 2.4, pw = tw + sz * 2;
-      const px = Math.min(bx + bw - pw + m * .02, Math.max(bx + bw * .25, target.x - pw * .2)), py = by + bh - ph - m * .04;
-      ctx.strokeStyle = acc; ctx.lineWidth = m * .006; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px + pw * .3, py); ctx.quadraticCurveTo(px + pw * .2, (py + target.y) / 2, target.x, target.y + m * .02); ctx.stroke();
-      ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(target.x, target.y + m * .02, m * .012, 0, 7); ctx.fill();
+      const px = Math.min(bx + bw - pw + m * .02, Math.max(bx - m * .02, target.x - pw * .2)), low = target.y > by + bh * .62, py = low ? by + barH + m * .04 : by + bh - ph - m * .04;
+      ctx.strokeStyle = acc; ctx.lineWidth = m * .006; ctx.lineCap = 'round'; ctx.beginPath(); const ay = low ? py + ph : py; ctx.moveTo(px + pw * .3, ay); ctx.quadraticCurveTo(px + pw * .2, (ay + target.y) / 2, target.x, target.y); ctx.stroke();
+      ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(target.x, target.y, m * .012, 0, 7); ctx.fill();
       softShadow(ctx, m, true); rr(ctx, px, py, pw, ph, ph / 2); ctx.fill(); softShadow(ctx, m, false);
       ctx.fillStyle = on(acc, P); ctx.textBaseline = 'middle'; ctx.fillText(tx, px + sz, py + ph / 2 + 1);
     }
@@ -1611,7 +1700,7 @@ async function paintAd(cv, ad, b, fk, sc = 1) {
 const visAd = (type, it) => type === 'social' ? Object.assign({}, it, { headline: it.hook, subhead: it.sub || '', cta: '' }) : it;
 const capText = (type, it) => type === 'social' ? (it.caption || '') + (arr(it.hashtags).length ? '\n\n' + it.hashtags.map(h => '#' + h).join(' ') : '') : (it.primaryText || '');
 const postFmt = it => it.format === 'reel' ? 'st' : 'pt';
-function paintCanvas(cv) { const e = S.idx.get(cv.dataset.item); if (!e) return; paintAd(cv, visAd(e.c.type, e.it), brandOf(e.c), cv.dataset.fk || 'pt', +cv.dataset.sc || 1); }
+function paintCanvas(cv) { const e = S.idx.get(cv.dataset.item); if (!e) return; paintAd(cv, visAd(e.c.type, e.it), brandOf(e.c), cv.dataset.fk || 'pt', Math.min(1, (+cv.dataset.sc || 1) * Math.min(2, window.devicePixelRatio || 1))); }
 function paintVisible(root = document) { $$('canvas[data-item]', root).forEach(paintCanvas); }
 const ovHTML = it => it && it._drawing ? `<span><i class="dot"></i>${esc(t('drawing'))}</span>` : '';
 function visCanvas(id, fk, sc, label) {
@@ -1676,17 +1765,18 @@ async function refBlob(ref) { const u = fileURL(ref); if (!u) return null; try {
 async function refBlobs(refs, max = 3) { const out = []; for (const r of arr(refs).slice(0, max)) { const bl = await refBlob(r); if (bl) out.push(bl); } return out; }
 function photoPrompt(it, b, nRefs, aspect) {
   const P = pal(b), base = str(it.imagePrompt);
-  const guard = `Brand: ${b.name} (${b.industry || ''}). Colour harmony with ${P.primary}, ${P.secondary} and ${P.accent}. ${ART_STYLES[it.style] ? 'Art style: ' + ART_STYLES[it.style] + '.' : 'Authentic, premium but believable.'} The image contains no text, no letters, no logos and no watermarks. Aspect ratio ${aspect}.`;
-  const refNote = nRefs ? `\nThe attached image${nRefs > 1 ? 's are' : ' is'} the brand's style reference: match ${nRefs > 1 ? 'their' : 'its'} photographic style, lighting, colour grading and mood. Do not copy ${nRefs > 1 ? 'their' : 'its'} content, people, text or logos.` : '';
-  return (base.length > 120 ? base : `${base || it.hook || it.headline || b.description || ''}\n${visualCtx(b)}`) + '\n' + guard + refNote;
+  const guard = `Brand: ${b.name} (${b.industry || ''}). Colour harmony with ${P.primary}, ${P.secondary} and ${P.accent}. ${ART_STYLES[it.style] ? 'Art style: ' + ART_STYLES[it.style] + '.' : 'Authentic, premium but believable.'}
+Finish: crisp professional detail, natural skin and material textures, realistic hands, believable proportions, clean plain surfaces (walls, screens and packaging carry no writing). The image contains no text, no letters, no logos and no watermarks. Aspect ratio ${aspect}.`;
+  const refNote = nRefs ? `\nUse the attached image${nRefs > 1 ? 's' : ''} as the style reference only: match ${nRefs > 1 ? 'their' : 'its'} lighting, colour grading, lens look and mood, while the people, place and objects come from the description above.` : '';
+  return 'Render this image. ' + (base.length > 120 ? base : `${base || it.hook || it.headline || b.description || ''}\n${visualCtx(b)}`) + '\n' + guard + refNote;
 }
-function fullPrompt(it, b, type, aspect, nRefs, logoOver) {
+function fullPrompt(it, b, type, aspect, nRefs, logoOver, shot) {
   const P = pal(b), lang = langName((b && b.language) || S.lang), tall = aspect === '9:16';
   const head = str(it.onImg) || str(type === 'social' ? it.hook : it.headline), sub = str(type === 'social' ? it.sub : it.subhead);
   const hl = str(it.highlight) && head.toLowerCase().includes(str(it.highlight).toLowerCase()) ? str(it.highlight) : '';
   const g1 = P.accent, g2 = contrast(P.secondary, '#1a1a1a') > 3 ? P.secondary : P.light;
   const font = (b.fonts && b.fonts.heading) || 'a geometric sans-serif';
-  return `Create a finished, scroll-stopping ${type === 'social' ? 'Instagram and Facebook post' : 'paid social ad'} for ${b.name} (${b.industry || ''}): ONE full-bleed image with the typography designed into it, at the level of a top creative agency.
+  return `Design a finished, scroll-stopping ${type === 'social' ? 'Instagram and Facebook post' : 'paid social ad'} for ${b.name} (${b.industry || ''}): ONE full-bleed image with the typography designed into it, at the level of a top creative agency.
 
 SCENE AND STYLE
 ${it.fullAdPrompt || it.imagePrompt || head}
@@ -1703,9 +1793,11 @@ ${type === 'ads' && it.cta ? `- Button: a rounded pill in ${P.accent} with the t
 
 BRANDING
 ${logoOver ? '- Keep the bottom-left corner (about 40% of the width and 11% of the height) free of text and busy detail: the real logo is added there afterwards. Do not draw any logo or brand name yourself.' : `- Bottom-left: the brand name "${b.name}" as a small clean bold white wordmark, about 4% of the image height. No invented icon or symbol.`}
-${nRefs ? `
-REFERENCE: the attached image${nRefs > 1 ? 's show' : ' shows'} the design style to match — copy the type treatment, text placement, colour mood and level of finish, but create a new scene for this brand and use only the text above.` : ''}
-COMPOSITION: full-bleed edge to edge; no borders, frames, rounded panels, collage or split layout; one clear focal story; rich believable detail; crisp professional finish. Aspect ratio ${aspect}.`;
+${shot ? `
+PRODUCT SCREEN: the FIRST attached image is a real screenshot of the ${b.name} app. Show it on one device in the scene (a laptop, monitor or tablet that fits the place), facing the viewer with gentle perspective, big enough to recognise (about 35-45% of the frame), sharp and well lit. Reproduce the screen faithfully — same layout, colours, panels and drawings; where text is too small to copy exactly, keep it as soft unreadable lines rather than inventing words. The device sits below the headline area.` : ''}
+${nRefs - (shot ? 1 : 0) > 0 ? `
+STYLE REFERENCE: the ${shot ? 'other attached images show' : nRefs > 1 ? 'attached images show' : 'attached image shows'} the design style to match — copy the type treatment, text placement, colour mood and level of finish, but create a new scene for this brand and use only the text above.` : ''}
+COMPOSITION: full-bleed edge to edge, one continuous scene, one clear focal story; rich believable detail with real materials and textures; natural hands and faces; a crisp professional finish like a top agency campaign shot on a full-frame camera. Aspect ratio ${aspect}.`;
 }
 async function checkDesign(blob, it, b, type) {
   const head = str(it.onImg) || str(type === 'social' ? it.hook : it.headline), sub = str(type === 'social' ? it.sub : it.subhead);
@@ -1717,7 +1809,7 @@ Check the attached image:
 2. Is there any other large text, gibberish lettering, watermark, or a logo or brand mark that was invented?
 3. Is the headline easy to read at phone size (big, high contrast, not covered, not cut off)?
 4. Any obvious visual defects (broken hands or faces, duplicated limbs, melted objects)?
-Small words on props inside the scene (sticky notes, labels, signs) are allowed.
+Small words on props inside the scene (sticky notes, labels, signs) and small or soft text inside a device screen showing the app are allowed.
 Reply with only JSON: {"ok":true|false,"problems":["short, concrete instruction to the designer for each problem"]}`, { images: [small] });
   return { ok: d && d.ok !== false, problems: arr(d && d.problems).map(str).filter(Boolean).slice(0, 5) };
 }
@@ -1727,9 +1819,11 @@ async function drawArt(id) {
   try {
     if (it.full) {
       if (!c.gkey) throw { code: 'no_key' };
-      const refs = await refBlobs(arr(it.refs).length ? it.refs : arr(b.styleRefs).map(r => r.url), 3);
+      const shots = arr(b.photos), useShot = isProductBrand(b) && shots.length;
+      const shotB = useShot ? await refBlob(it.shotRef || (it.shotRef = matchShot(it, shots, Math.floor(Math.random() * shots.length)))) : null;
+      const refs = (shotB ? [shotB] : []).concat(await refBlobs(arr(it.refs).length ? it.refs : arr(b.styleRefs).map(r => r.url), shotB ? 2 : 3));
       const logoOver = !!((b.logo && b.logo.url) || (b.logoDark && b.logoDark.url));
-      const fp = fullPrompt(it, b, e.c.type, aspect, refs.length, logoOver);
+      const fp = fullPrompt(it, b, e.c.type, aspect, refs.length, logoOver, !!shotB);
       let blob = await aiImage(fp, aspect, null, refs, { pro: true });
       try {
         const qc = await checkDesign(blob, it, b, e.c.type);
@@ -1790,8 +1884,10 @@ async function runGenerate(br) {
         const ok = l => (l === 'flow' && arr(it.steps).length >= 2) || (l === 'ui' && (arr(it.uiRows).length || shots.length)) || (l === 'versus' && arr(it.before).length && arr(it.after).length) || (l === 'metric' && it.metric);
         it.layout = ok(it.visual) ? it.visual : (order.concat(['metric']).find(ok) || 'card');
         it.full = false; it.pic = 'none';
-        if (it.layout === 'ui' && shots.length) { it.pic = shots[k % shots.length].url; k++; }
+        if (it.layout === 'ui' && shots.length) { it.pic = matchShot(it, shots, k); k++; }
       });
+      const uiItems = list.filter(it => it.layout === 'ui' && it.pic && it.pic !== 'none');
+      if (uiItems.length) { $$('.progText').forEach(pe => pe.textContent = t('focusing')); try { await focusUI(uiItems, b, S.gen.ctl.signal); } catch (e) { if (e && e.code === 'cancelled') throw e; } }
     }
     if ((type === 'ads' || type === 'social') && !prodMode) { $$('.progText').forEach(pe => pe.textContent = t('directing')); for (let k = 0; k < 2; k++) { try { await artDirect(b, br, type, list, S.gen.ctl.signal); break; } catch (e) { if (e && e.code === 'cancelled') throw e; } } }
     c.items = list; delete c.pending;
@@ -2384,7 +2480,7 @@ function itemModal(id) {
   const fk = type === 'social' ? postFmt(it) : S.fmt, F = FORMATS[fk];
   const layoutChips = `<div class="chips" role="group">${PROD_LAYOUTS.filter(l => (l === 'flow' && arr(it.steps).length) || (l === 'ui' && (arr(it.uiRows).length || PROD_LAYOUTS.includes(it.layout))) || (l === 'versus' && arr(it.before).length) || (l === 'metric' && it.metric) || it.layout === l).concat(LAYOUTS_LIST).concat(it.gen ? ['raw'] : []).map(l => `<button type="button" class="chip" data-act="layout" data-id="${esc(id)}" data-l="${l}" aria-pressed="${it.layout === l}">${esc(t('l_' + l))}</button>`).join('')}</div>`;
   const stage = `<div class="edstage" data-drop="${esc(id)}">
-      ${type === 'ads' ? `<div class="chips" role="group">${Object.entries(FORMATS).map(([k, v]) => `<button type="button" class="chip" data-act="fmt" data-f="${k}" aria-pressed="${k === S.fmt}">${v.ratio}</button>`).join('')}</div>` : ''}
+      ${type === 'ads' ? `<div class="chips" role="group">${Object.entries(FORMATS).map(([k, v]) => `<button type="button" class="chip" data-act="fmt" data-f="${k}" aria-pressed="${k === S.fmt}">${v.ratio}</button>`).join('')}</div>` : `<div class="chips" role="group">${[['single', 'pt'], ['reel', 'st']].map(([f, k]) => `<button type="button" class="chip" data-act="pfmt" data-id="${esc(id)}" data-f="${f}" aria-pressed="${postFmt(it) === k}">${FORMATS[k].ratio} ${esc(FORMATS[k].name)}</button>`).join('')}</div>`}
       ${igPreview(it, c, b, id, fk)}
       <span class="fmt">${F.w} × ${F.h} · ${F.ratio} ${esc(F.name)}</span></div>`;
   const imageSec = `<div class="edsec"><span class="lbl">${esc(t('image'))}</span><div class="picks" id="pick-${esc(id)}">${picksHTML(it, b)}</div>
@@ -3102,7 +3198,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 14;
+const APP_V = 15;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3152,10 +3248,10 @@ async function attachPhoto(id, file) {
   const e = S.idx.get(id); if (!e || !file || !/^image\//.test(file.type)) return;
   const b = brandOf(e.c);
   try {
-    const blob = await downscale(file, 1800, 'image/jpeg', .88);
+    const blob = await keepSharp(file);
     const img = await storeImage(blob);
     e.it.pic = img.url;
-    if (!img.temp) { b.photos = arr(b.photos).concat([{ id: img.id, url: img.url }]); persistBrand(b, true); }
+    if (!img.temp) { b.photos = arr(b.photos).concat([{ id: img.id, url: img.url, name: str(file.name).replace(/\.[a-z0-9]+$/i, '').slice(0, 60) }]); persistBrand(b, true); }
     else b._temp = arr(b._temp).concat([img]);
     toast(t('added_photo')); repaintItem(id); persist(e.c);
   } catch { toast(t('err_generic')); }
@@ -3163,9 +3259,9 @@ async function attachPhoto(id, file) {
 async function downloadItem(id) {
   const e = S.idx.get(id); if (!e) return;
   const { it, c } = e, b = brandOf(c), fk = c.type === 'social' ? postFmt(it) : S.fmt;
-  const cv = document.createElement('canvas'); await paintAd(cv, visAd(c.type, it), b, fk, 1);
+  const cv = document.createElement('canvas'); await paintAd(cv, visAd(c.type, it), b, fk, 4 / 3); // 1440 px wide: the largest size Instagram keeps
   const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const F = FORMATS[fk];
-  await saveFile(`${slug(b.name)}-${slug(it.headline || it.hook || c.type).slice(0, 40)}-${F.w}x${F.h}.png`, blob);
+  await saveFile(`${slug(b.name)}-${slug(it.headline || it.hook || c.type).slice(0, 40)}-${cv.width}x${cv.height}.png`, blob);
 }
 function deleteItem(id) {
   const e = S.idx.get(id); if (!e) return;
@@ -3228,9 +3324,10 @@ document.addEventListener('click', ev => {
     case 'sib': { const e = S.idx.get(S.modal && S.modal.id); if (!e) break; const sibs = e.c.items, i = sibs.indexOf(e.it); const n = sibs[(i + (+d.d) + sibs.length) % sibs.length]; S.modal = { type: 'item', id: n.id }; S.armed = null; renderModal(true); break; }
     case 'fmt': S.fmt = d.f; LS.set('fmt', S.fmt); renderModal(); break;
     case 'layout': { const e = S.idx.get(d.id); if (e) { e.it.layout = d.l; if (PROD_LAYOUTS.includes(d.l) && e.it.pic === 'art' && !e.it.art) e.it.pic = 'none'; persist(e.c); renderModal(); repaintItem(d.id); } break; }
+    case 'pfmt': { const e = S.idx.get(d.id); if (!e) break; e.it.format = d.f; e.it.aspect = d.f === 'reel' ? '9:16' : '4:5'; persist(e.c); renderModal(); break; }
     case 'pic': { const e = S.idx.get(d.id); if (!e) break;
       if (d.pic === 'art') { const photoEng = (AI.cfg.engine === 'photo' && AI.cfg.gkey) || e.it.full; if (photoEng && e.it.gen) { e.it.pic = e.it.gen; if (e.it.full) e.it.layout = 'raw'; } else if (!photoEng && e.it.art) { e.it.pic = 'art'; } else { queueArt(d.id); break; } }
-      else e.it.pic = d.pic;
+      else { e.it.pic = d.pic; if (e.it.layout === 'ui' && d.pic !== 'none') { refocus(d.id, d.pic); break; } }
       persist(e.c); repaintItem(d.id); break; }
     case 'redraw': { const e = S.idx.get(d.id); if (e) { if (e.c.type === 'ads') e.it.aspect = ASPECT[S.fmt] || '4:5'; e.it.pic = 'art'; queueArt(d.id); } break; }
     case 'cmode': readCreateForm(); S.create.brief.mode = d.m; if (isProductBrand(curBrand())) { const k = 'brief_' + S.create.brief.type, sv = LS.get(k, {}) || {}; sv.pmode = d.m; LS.set(k, sv); } renderModal(); break;
@@ -3369,7 +3466,7 @@ document.addEventListener('change', async ev => {
   }
   if (el.id === 'b-photos' && el.files) {
     readSrc(); const e = editTarget();
-    for (const f of Array.from(el.files).slice(0, 12)) { try { const blob = await downscale(f, 1800, 'image/jpeg', .88); const img = await storeImage(blob); if (img.temp) e._temp = arr(e._temp).concat([img]); else e.photos = arr(e.photos).concat([{ id: img.id, url: img.url }]); } catch {} }
+    for (const f of Array.from(el.files).slice(0, 12)) { try { const blob = await keepSharp(f); const img = await storeImage(blob); const name = str(f.name).replace(/\.[a-z0-9]+$/i, '').slice(0, 60); if (img.temp) e._temp = arr(e._temp).concat([Object.assign(img, { name })]); else e.photos = arr(e.photos).concat([{ id: img.id, url: img.url, name }]); } catch {} }
     brandChanged(); renderMain(); return;
   }
 });
