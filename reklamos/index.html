@@ -436,6 +436,10 @@ en:{
   acc:'Account', acc_out:'Sign out', key_srv:'{n} key is stored on the server, not in this browser.', key_local:'{n} key is stored in this browser.', key_move:'Move the key to the server', key_del:'Remove from the server', key_none:'No {n} key yet. Paste it above, then move it to the server.', key_moved:'Key saved on the server and removed from this browser.', key_on_srv:'stored on the server',
   pw_new:'New password (at least 8 characters)', pw_save:'Change password', pw_ok:'Password changed.', pw_short:'The password must be at least 8 characters.',
   site_colors:'Read the site: text, colours and fonts taken from its own code.', site_blocked:'The website could not be read. Paste its text below or add a screenshot.',
+  l_flow:'Process flow', l_ui:'App screen', l_versus:'Before / after', l_metric:'Number',
+  mode_product:'Product visuals: flows, app screens, before/after (for software)', vkind:'Visual direction for ads', vk_auto:'Automatic', vk_life:'Photos and scenes', vk_product:'Product: flows, screens, comparisons',
+  vk_hint:'Software and online services sell better with their product on show: the process, the app screen, before and after. Upload real app screenshots under “Your photos” and they appear inside the app-screen ads.',
+  p_steps:'Steps (one per line: Step — explanation)', p_before:'Before (one per line)', p_after:'After (one per line)', p_rows:'Rows in the app screen (one per line: Name — details — status)', p_callout:'Callout on the screen', p_metric:'Number', p_metric_l:'What the number means', p_bt:'Before title', p_at:'After title',
   ai:'AI connection', prov:'Writes the text', prov_gemini:'Google Gemini (free key)', prov_claude:'Claude API (paid key)',
   gkey:'Gemini API key', ckey:'Claude API key', get_key:'Get a key', key_note:'Keys are stored only in this browser on this computer.',
   tmodel:'Text model', imodel:'Image model', cmodel:'Claude model', auto:'Automatic', engine:'Images', eng_art:'Illustrations (drawn by the AI)', eng_photo:'AI photos (Gemini image model)',
@@ -533,6 +537,10 @@ lt:{
   acc:'Paskyra', acc_out:'Atsijungti', key_srv:'{n} raktas saugomas serveryje, ne šioje naršyklėje.', key_local:'{n} raktas saugomas šioje naršyklėje.', key_move:'Perkelti raktą į serverį', key_del:'Pašalinti iš serverio', key_none:'{n} rakto dar nėra. Įklijuokite jį aukščiau ir perkelkite į serverį.', key_moved:'Raktas išsaugotas serveryje ir pašalintas iš šios naršyklės.', key_on_srv:'saugomas serveryje',
   pw_new:'Naujas slaptažodis (bent 8 simboliai)', pw_save:'Pakeisti slaptažodį', pw_ok:'Slaptažodis pakeistas.', pw_short:'Slaptažodis turi būti bent 8 simbolių.',
   site_colors:'Svetainė nuskaityta: tekstas, spalvos ir šriftai paimti iš jos kodo.', site_blocked:'Svetainės nuskaityti nepavyko. Įklijuokite jos tekstą žemiau arba pridėkite ekrano nuotrauką.',
+  l_flow:'Procesas', l_ui:'Programos ekranas', l_versus:'Prieš / po', l_metric:'Skaičius',
+  mode_product:'Produkto vaizdai: procesai, ekranai, prieš / po (programinei įrangai)', vkind:'Reklamų vaizdų kryptis', vk_auto:'Automatiškai', vk_life:'Nuotraukos ir scenos', vk_product:'Produktas: procesai, ekranai, palyginimai',
+  vk_hint:'Programinė įranga ir internetinės paslaugos geriau parduodamos rodant patį produktą: procesą, programos ekraną, situaciją prieš ir po. Įkelkite tikras programos ekrano nuotraukas į „Jūsų nuotraukos“ – jos atsiras programos ekrano reklamose.',
+  p_steps:'Žingsniai (po vieną eilutėje: Žingsnis — paaiškinimas)', p_before:'Prieš (po vieną eilutėje)', p_after:'Po (po vieną eilutėje)', p_rows:'Eilutės programos ekrane (po vieną: Pavadinimas — detalės — būsena)', p_callout:'Paaiškinimas ant ekrano', p_metric:'Skaičius', p_metric_l:'Ką reiškia skaičius', p_bt:'„Prieš“ antraštė', p_at:'„Po“ antraštė',
   ai:'AI ryšys', prov:'Tekstą rašo', prov_gemini:'Google Gemini (nemokamas raktas)', prov_claude:'Claude API (mokamas raktas)',
   gkey:'Gemini API raktas', ckey:'Claude API raktas', get_key:'Gauti raktą', key_note:'Raktai saugomi tik šioje naršyklėje, šiame kompiuteryje.',
   tmodel:'Teksto modelis', imodel:'Vaizdų modelis', cmodel:'Claude modelis', auto:'Automatiškai', engine:'Vaizdai', eng_art:'Iliustracijos (piešia AI)', eng_photo:'AI nuotraukos (Gemini vaizdų modelis)',
@@ -612,6 +620,9 @@ const DEF_COUNT = { ads: 4, social: 5, email: 1, ideas: 6, video: 2 };
 const PLATFORMS = [['ig', 'Instagram', 'IG'], ['fb', 'Facebook', 'FB'], ['li', 'LinkedIn', 'in'], ['tt', 'TikTok', 'TT']];
 const FORMATS = { pt: { w: 1080, h: 1350, ratio: '4:5', name: 'Feed' }, sq: { w: 1080, h: 1080, ratio: '1:1', name: 'Feed' }, st: { w: 1080, h: 1920, ratio: '9:16', name: 'Story / Reel' }, ls: { w: 1200, h: 628, ratio: '1.91:1', name: 'Link' } };
 const LAYOUTS_LIST = ['card', 'photo', 'split', 'bold', 'frame'];
+const PROD_LAYOUTS = ['flow', 'ui', 'versus', 'metric'];
+const SOFT_RE = /software|saas|\bapps?\b|platform|cloud|\bcrm\b|\berp\b|\bmrp\b|online service|web service|programin|program[aėo]s?\b|sistem[aoų]|platform[aoų]|įrank/i;
+function isProductBrand(b) { if (!b) return false; if (b.visualKind === 'product') return true; if (b.visualKind === 'life') return false; return b.bizKind === 'software' || SOFT_RE.test([b.industry, b.description, b.tagline].join(' ')); }
 const STATUSES = ['draft', 'approval', 'scheduled', 'published'];
 const STYLES = {
   editorial: 'polished modern editorial vector illustration: flat shapes with soft linear and radial gradients, gentle shadows, depth and warm natural light, believable proportions, fine crafted details',
@@ -967,6 +978,15 @@ Website excerpt (use its real facts, services and wording; do not copy whole sen
 ${String(b.siteText).slice(0, 3500)}
 >>>` : ''}`;
 }
+function productRule(b, br) {
+  if (!br || br.mode !== 'product') return '';
+  return `PRODUCT VISUALS (this brand sells software or an online service, so the image shows the PRODUCT, the way Asana, Jira or MRPeasy advertise — never a lifestyle photo). For each piece choose "visual", and use a different one for each piece where possible:
+- "flow": the process the product runs, as 3-5 steps from the customer's start to the result. "steps": [{"t":"1-3 word step name","s":"max 6 words: what happens or what is saved"}]. The last step is the outcome.
+- "ui": the app's main screen with one feature called out. "uiTitle": the screen name (2-4 words, like a real app header). "uiRows": 4-5 realistic records as they would appear in the app's main list, for this brand's real users (e.g. a job, an order, a customer, a cabinet), [{"n":"record name, max 5 words","m":"details, max 5 words","st":"status, 1-2 words"}]. "callout": max 6 words naming the feature that removes the pain.
+- "versus": before and after. "beforeTitle" (2-3 words, the old way, e.g. "Excel and phone calls"), "before": 3 concrete pains, max 6 words each; "afterTitle" (2-3 words, usually the brand name), "after": 3 concrete results, max 6 words each.
+- "metric": only if the Brand DNA facts contain a real number. "metric": {"v":"the number with its unit","l":"what it means, max 8 words"}. Never invent a number.
+All these texts in the copy language, concrete and specific to this brand's product (real features from the Brand DNA and website), never generic. Add the chosen fields to each item in the JSON.`;
+}
 const RULES = `HOW TO WRITE (applies to every piece)
 1. Think before writing (silently, do not output): who exactly is reading (one real person from the audience, in one real moment of their day); the problem in THEIR words, as they would complain about it to a friend; what changes for them after the brand; the single strongest proof for it from the Brand DNA or website (a real product detail, process, material, number, place or guarantee).
 2. One idea per piece. Every piece uses a different angle AND a different kind of opening: a question the reader answers "yes, that's me" to; a specific everyday scene; a blunt contrarian statement; a concrete fact or number from the brand; a mistake people make; a before/after.
@@ -1046,6 +1066,7 @@ ${briefCtx(b, br)}
 Write ${n} distinct static ad concepts, each from a different angle (for example: core benefit, craftsmanship or story, problem → solution, social proof without invented numbers, offer or urgency only if the brief has an offer, comparison with the alternative).
 Field rules: headline max 7 words, punchy; subhead max 14 words; cta 1-3 words; primaryText 1-3 short sentences for the feed text above the ad; eyebrow is a 2-3 word label shown above the headline (a category, a proof point or the offer, e.g. "VERIFIED CONTRACTORS" in the copy language); highlight is 1-3 consecutive words copied exactly from the headline that carry the key benefit and are shown in the accent colour; layout is one of "card" (the most complete format: label, two-tone headline, subheadline, framed image, full-width button, logo — use it for about half of the concepts), "photo", "split", "bold", "frame".
 Copy craft for ads: the headline names the reader's problem or the outcome in their words (it must make sense alone, without the image); the subhead adds the concrete "how" or the proof; the cta says what happens next ("Get a quote", not "Learn more"); primaryText opens with a line that earns the second line, gives one concrete fact, and ends with the same action as the button. "imagePrompt" and "fullAdPrompt": one English sentence each naming the scene idea (an art director expands them later).
+${productRule(b, br)}
 ${RULES}
 Reply with only JSON: {"ads":[{"angle":"","headline":"","subhead":"","cta":"","primaryText":"","eyebrow":"","highlight":"","layout":"card","imagePrompt":"","fullAdPrompt":""}]}`,
   social: (b, br, n) => `You are the brand's social media lead.
@@ -1057,6 +1078,7 @@ ${briefCtx(b, br)}
 
 Write ${n} ready-to-publish post${n > 1 ? 's that work as a sequence over the coming days (mix single image, carousel and reel)' : ''}. Each caption starts with a scroll-stopping hook line. "hook" is that first line, max 9 words; it is also printed on the image as the headline, so make it a short question or punchy statement about the customer's problem (ideally 3-6 words). "sub" is one line printed under it, max 8 words, saying what the brand does about it (for example "Whossup finds the day everyone's free."). Also give "eyebrow" (2-3 word label for the image) and "highlight" (1-3 words copied exactly from the hook, shown in the accent colour). Hashtags: 3-8 relevant ones without the # sign. Carousels get 4-7 slides (title max 6 words, text max 20 words), otherwise slides is []. 
 Caption craft: line 1 is the hook. Then 2-4 short lines: the tension (the familiar annoying moment, told concretely), how the brand removes it, and one real detail or fact that makes it believable. End with ONE clear next step (comment, save, message, link in bio — whichever fits the goal). 40-90 words, blank lines between thoughts, no walls of text, hashtags only in the hashtags field. The posts in a sequence must not repeat each other's angle, opening type or wording. "imagePrompt" and "fullAdPrompt": one English sentence each naming the scene idea (an art director expands them later).
+${productRule(b, br)}
 ${RULES}
 Reply with only JSON: {"posts":[{"format":"single|carousel|reel","hook":"","sub":"","caption":"","hashtags":[""],"slides":[{"title":"","text":""}],"eyebrow":"","highlight":"","imagePrompt":"","fullAdPrompt":""}]}`,
 
@@ -1089,9 +1111,19 @@ ${RULES}
 ${visualCtx(b)}
 Reply with only JSON: {"videos":[{"title":"","duration":"","hook":"","cta":"","scenes":[{"seconds":"","visual":"","voiceover":"","onScreenText":"","imagePrompt":""}],"videoPrompt":"","ugcBrief":""}]}`
 };
+function prodFields(a) {
+  const o = {}, s2 = x => str(x).slice(0, 80);
+  if (PROD_LAYOUTS.includes(a.visual)) o.visual = a.visual;
+  if (arr(a.steps).length) o.steps = arr(a.steps).slice(0, 5).map(x => typeof x === 'string' ? { t: s2(x), s: '' } : { t: s2(x && (x.t || x.title)), s: s2(x && (x.s || x.text)) }).filter(x => x.t);
+  if (arr(a.uiRows).length) o.uiRows = arr(a.uiRows).slice(0, 6).map(x => typeof x === 'string' ? { n: s2(x), m: '', st: '' } : { n: s2(x && (x.n || x.name)), m: s2(x && (x.m || x.meta)), st: s2(x && (x.st || x.status)) }).filter(x => x.n);
+  ['before', 'after'].forEach(k => { if (arr(a[k]).length) o[k] = arr(a[k]).slice(0, 4).map(s2).filter(Boolean); });
+  ['uiTitle', 'callout', 'beforeTitle', 'afterTitle'].forEach(k => { if (str(a[k])) o[k] = s2(a[k]); });
+  if (a.metric && typeof a.metric === 'object' && str(a.metric.v)) o.metric = { v: s2(a.metric.v), l: s2(a.metric.l) };
+  return o;
+}
 const NORMAL = {
-  ads: d => pickList(d, ['ads', 'concepts', 'adConcepts', 'items', 'creatives']).filter(a => a && typeof a === 'object').map(a => ({ id: newId(), angle: str(a.angle), headline: str(a.headline || a.title || a.hook), subhead: str(a.subhead || a.subheadline || a.description), cta: str(a.cta || a.button), primaryText: str(a.primaryText), eyebrow: str(a.eyebrow), highlight: str(a.highlight), layout: LAYOUTS_LIST.includes(a.layout) ? a.layout : 'card', imagePrompt: str(a.imagePrompt), fullAdPrompt: str(a.fullAdPrompt), pic: 'art', art: null })),
-  social: d => pickList(d, ['posts', 'items', 'socialPosts']).filter(p => p && typeof p === 'object').map(p => ({ id: newId(), format: str(p.format) || 'single', hook: str(p.hook || p.title), sub: str(p.sub), caption: str(p.caption || p.text), hashtags: arr(p.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean), slides: arr(p.slides).map(s => ({ title: str(s && s.title), text: str(s && s.text) })), imagePrompt: str(p.imagePrompt), fullAdPrompt: str(p.fullAdPrompt), eyebrow: str(p.eyebrow), highlight: str(p.highlight), layout: 'card', pic: 'art', art: null, status: 'draft', date: null, time: '12:30', channels: ['ig', 'fb'] })),
+  ads: d => pickList(d, ['ads', 'concepts', 'adConcepts', 'items', 'creatives']).filter(a => a && typeof a === 'object').map(a => ({ id: newId(), angle: str(a.angle), headline: str(a.headline || a.title || a.hook), subhead: str(a.subhead || a.subheadline || a.description), cta: str(a.cta || a.button), primaryText: str(a.primaryText), eyebrow: str(a.eyebrow), highlight: str(a.highlight), layout: LAYOUTS_LIST.includes(a.layout) ? a.layout : 'card', imagePrompt: str(a.imagePrompt), fullAdPrompt: str(a.fullAdPrompt), pic: 'art', art: null, ...prodFields(a) })),
+  social: d => pickList(d, ['posts', 'items', 'socialPosts']).filter(p => p && typeof p === 'object').map(p => ({ id: newId(), format: str(p.format) || 'single', hook: str(p.hook || p.title), sub: str(p.sub), caption: str(p.caption || p.text), hashtags: arr(p.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean), slides: arr(p.slides).map(s => ({ title: str(s && s.title), text: str(s && s.text) })), imagePrompt: str(p.imagePrompt), fullAdPrompt: str(p.fullAdPrompt), eyebrow: str(p.eyebrow), highlight: str(p.highlight), layout: 'card', pic: 'art', art: null, status: 'draft', date: null, time: '12:30', channels: ['ig', 'fb'], ...prodFields(p) })),
   email: d => pickList(d, ['emails', 'items', 'sequence']).filter(e => e && typeof e === 'object').map(e => ({ id: newId(), purpose: str(e.purpose), subjects: arr(e.subjects).map(str).filter(Boolean), preheader: str(e.preheader), heading: str(e.heading), body: str(e.body), cta: str(e.cta), sendTip: str(e.sendTip) })),
   ideas: d => pickList(d, ['ideas', 'campaigns', 'items']).filter(i => i && typeof i === 'object').map(i => ({ id: newId(), name: str(i.name), angle: str(i.angle), hook: str(i.hook), why: str(i.why), channels: arr(i.channels).map(str), formats: arr(i.formats).map(str) })),
   video: d => pickList(d, ['videos', 'scripts', 'items']).filter(v => v && typeof v === 'object').map(v => ({ id: newId(), title: str(v.title), duration: str(v.duration), hook: str(v.hook), cta: str(v.cta), scenes: arr(v.scenes).map(s => ({ seconds: str(s && s.seconds), visual: str(s && s.visual), voiceover: str(s && s.voiceover), onScreenText: str(s && s.onScreenText), imagePrompt: str(s && s.imagePrompt) })), videoPrompt: str(v.videoPrompt), ugcBrief: str(v.ugcBrief) }))
@@ -1229,7 +1261,191 @@ function stack(ctx, o, box, opt) {
   ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
   if (ctaH) { y += g2; pill(ctx, ad.cta, box.x, y, ctaSz, opt.ctaBg, opt.ctaFg, bf); }
 }
+/* ---------- product visuals (software brands) ---------- */
+function headTwoTone(ctx, o, x, y, w, maxH, fg, acc, maxSize) {
+  const { ad, hf, bf, P, W, H } = o, m = Math.min(W, H);
+  const eyeSz = Math.round(m * .024);
+  if (ad.eyebrow) {
+    ctx.font = `800 ${eyeSz}px ${bf}`; const tx = String(ad.eyebrow).toUpperCase(), tw = ctx.measureText(tx).width + tx.length * eyeSz * .06;
+    const ph = Math.round(eyeSz * 2.3), pw = Math.min(w, tw + eyeSz * 2.2);
+    ctx.fillStyle = acc; rr(ctx, x, y, pw, ph, ph / 2); ctx.fill(); ctx.fillStyle = on(acc, P); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = (eyeSz * .06) + 'px';
+    ctx.fillText(tx, x + eyeSz * 1.1, y + ph / 2 + 1); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+    y += ph + Math.round(m * .026); maxH -= ph + m * .026;
+  }
+  const words = String(ad.headline || '').split(/\s+/).filter(Boolean), norm = s2 => s2.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const hw = String(ad.highlight || '').split(/\s+/).filter(Boolean).map(norm), hi = new Array(words.length).fill(false); let found = false;
+  if (hw.length) for (let i = 0; i + hw.length <= words.length && !found; i++) if (hw.every((h, j) => norm(words[i + j]) === h)) { for (let j = 0; j < hw.length; j++) hi[i + j] = true; found = true; }
+  let size = maxSize, lines;
+  for (;;) {
+    ctx.font = `800 ${size}px ${hf}`; const sp = ctx.measureText(' ').width; lines = [[]]; let lw = 0;
+    words.forEach((wd, i) => { const ww = ctx.measureText(wd).width; if (lw && lw + sp + ww > w) { lines.push([]); lw = 0; } lines[lines.length - 1].push({ wd, hi: hi[i], ww }); lw += (lw ? sp : 0) + ww; });
+    if ((lines.length * size * 1.06 <= maxH * .72 && lines.length <= 3) || size <= m * .036) break; size -= 2;
+  }
+  ctx.font = `800 ${size}px ${hf}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; const sp = ctx.measureText(' ').width;
+  lines.forEach(ln => { let xx = x; ln.forEach(q => { ctx.fillStyle = q.hi ? acc : fg; ctx.fillText(q.wd, xx, y); xx += q.ww + sp; }); y += size * 1.06; });
+  if (ad.subhead) {
+    y += Math.round(m * .016);
+    const sb = fitBlock(ctx, ad.subhead, { font: bf, weight: 400, maxW: w, maxH: maxH * .28, maxSize: Math.round(m * .03), minSize: Math.round(m * .02), maxLines: 2, lh: 1.3 });
+    ctx.fillStyle = fg; ctx.globalAlpha = .82; y = drawBlock(ctx, sb, x, y); ctx.globalAlpha = 1;
+  }
+  return y;
+}
+function prodFrame(ctx, o, bg) {
+  const { W, H, P, logo, ad, bf, hf } = o, m = Math.min(W, H), land = W / H > 1.2, tall = H / W > 1.6;
+  const pad = Math.round(m * .07), top = tall ? Math.round(H * .08) : pad, bottom = tall ? Math.round(H * .09) : pad;
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const fg = on(bg, P); let acc = P.accent; if (contrast(acc, bg) < 1.8) acc = contrast(P.primary, bg) >= 1.8 ? P.primary : fg;
+  // footer: logo or wordmark left, button right
+  const lh = Math.round(m * .06), fy = H - bottom - lh;
+  if (logo || LOGOS.dark) drawLogo(ctx, logo, pad, fy, W * .34, lh, null, bg);
+  else if (o.name) { ctx.font = `800 ${Math.round(lh * .62)}px ${hf}`; ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(o.name, pad, fy + lh / 2); }
+  if (ad.cta) {
+    const sz = Math.round(m * .028); ctx.font = `800 ${sz}px ${bf}`; const tw = ctx.measureText(ad.cta).width, h = Math.round(sz * 2.5), w = tw + sz * 2.4;
+    const [cb, cf] = ctaColors(bg, P); ctx.fillStyle = cb; rr(ctx, W - pad - w, fy + lh / 2 - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = cf; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ad.cta, W - pad - w / 2, fy + lh / 2 + 1); ctx.textAlign = 'left';
+  }
+  let box;
+  if (land) {
+    const hw = Math.round(W * .42); const hy = headTwoTone(ctx, o, pad, top, hw - pad, fy - top - pad, fg, acc, Math.round(H * .085));
+    box = { x: hw + pad * .5, y: top, w: W - hw - pad * 1.5, h: fy - top - pad * .6 }; void hy;
+  } else {
+    const hy = headTwoTone(ctx, o, pad, top, W - pad * 2, H * (tall ? .3 : .3), fg, acc, Math.round(W * (tall ? .085 : .078)));
+    const y0 = Math.round(hy + m * .045); box = { x: pad, y: y0, w: W - pad * 2, h: fy - pad * .7 - y0 };
+  }
+  return { fg, acc, box, m, pad };
+}
+const softShadow = (ctx, m, on1) => { if (on1) { ctx.shadowColor = 'rgba(15,20,40,.16)'; ctx.shadowBlur = m * .04; ctx.shadowOffsetY = m * .012; } else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; } };
+function tick(ctx, cx, cy, r, color) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = r * .32; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - r * .45, cy + r * .02); ctx.lineTo(cx - r * .1, cy + r * .36); ctx.lineTo(cx + r * .5, cy - r * .34); ctx.stroke(); ctx.restore(); }
+function cross(ctx, cx, cy, r, color) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = r * .3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - r * .36, cy - r * .36); ctx.lineTo(cx + r * .36, cy + r * .36); ctx.moveTo(cx + r * .36, cy - r * .36); ctx.lineTo(cx - r * .36, cy + r * .36); ctx.stroke(); ctx.restore(); }
+function oneLine(ctx, text, maxW, weight, size, font, minSize) { let s2 = size; for (;;) { ctx.font = `${weight} ${s2}px ${font}`; if (ctx.measureText(text).width <= maxW || s2 <= minSize) break; s2 -= 1; } let tx = String(text); while (ctx.measureText(tx).width > maxW && tx.length > 2) tx = tx.slice(0, -2) + '…'; return tx; }
+const PROD = {
+  flow(ctx, o) {
+    const { P, ad, hf, bf } = o, bg = lum(P.primary) < .45 ? P.primary : P.dark;
+    const { fg, acc, box, m } = prodFrame(ctx, o, bg);
+    const steps = arr(ad.steps).slice(0, 5); if (!steps.length) return;
+    const n = steps.length, horiz = o.W / o.H > 1.2;
+    const card = 'rgba(255,255,255,.10)', line = 'rgba(255,255,255,.28)';
+    if (!horiz) {
+      const gap = Math.round(m * .022), rowH = Math.min((box.h - gap * (n - 1)) / n, m * .2), r = Math.min(rowH * .3, m * .045), cx = box.x + r;
+      const total = rowH * n + gap * (n - 1); let y = box.y + Math.max(0, (box.h - total) / 2);
+      ctx.strokeStyle = line; ctx.lineWidth = Math.max(3, m * .005); ctx.setLineDash([m * .012, m * .01]); ctx.beginPath(); ctx.moveTo(cx, y + rowH / 2); ctx.lineTo(cx, y + total - rowH / 2); ctx.stroke(); ctx.setLineDash([]);
+      steps.forEach((st, i) => {
+        const last = i === n - 1, cy = y + rowH / 2, x0 = cx + r + m * .03, w = box.x + box.w - x0;
+        ctx.fillStyle = last ? acc : card; rr(ctx, x0, y, w, rowH, m * .022); ctx.fill();
+        ctx.fillStyle = last ? acc : bg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = acc; ctx.lineWidth = m * .006; ctx.stroke();
+        if (last) tick(ctx, cx, cy, r, on(acc, P)); else { ctx.fillStyle = acc; ctx.font = `800 ${Math.round(r * .95)}px ${hf}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), cx, cy + 1); }
+        const tf = last ? on(acc, P) : fg, ip = m * .03, tw = w - ip * 2, ts = Math.round(Math.min(rowH * .3, m * .04));
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const t1 = oneLine(ctx, st.t, tw, 800, ts, hf, Math.round(m * .022)); ctx.fillStyle = tf; ctx.fillText(t1, x0 + ip, st.s ? cy - rowH * .14 : cy);
+        if (st.s) { const t2 = oneLine(ctx, st.s, tw, 500, Math.round(ts * .66), bf, Math.round(m * .018)); ctx.globalAlpha = .78; ctx.fillText(t2, x0 + ip, cy + rowH * .17); ctx.globalAlpha = 1; }
+        y += rowH + gap;
+      });
+    } else {
+      const gap = Math.round(m * .03), cw = (box.w - gap * (n - 1)) / n, ch = Math.min(box.h * .72, cw * 1.15), y = box.y + (box.h - ch) / 2, r = Math.min(cw * .14, m * .05);
+      steps.forEach((st, i) => {
+        const x = box.x + i * (cw + gap), last = i === n - 1;
+        ctx.fillStyle = last ? acc : card; rr(ctx, x, y, cw, ch, m * .024); ctx.fill();
+        if (i < n - 1) { ctx.fillStyle = acc; const ax = x + cw + gap / 2, ay = y + ch / 2, s3 = gap * .32; ctx.beginPath(); ctx.moveTo(ax - s3, ay - s3); ctx.lineTo(ax + s3, ay); ctx.lineTo(ax - s3, ay + s3); ctx.fill(); }
+        const cx = x + cw * .14 + r, cy = y + ch * .2;
+        ctx.fillStyle = last ? on(acc, P) : acc; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+        if (last) tick(ctx, cx, cy, r, acc); else { ctx.fillStyle = on(acc, P); ctx.font = `800 ${Math.round(r)}px ${hf}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), cx, cy + 1); }
+        const tf = last ? on(acc, P) : fg, ix = x + cw * .14, tw = cw * .74; ctx.textAlign = 'left'; ctx.fillStyle = tf;
+        const tb = fitBlock(ctx, st.t, { font: hf, weight: 800, maxW: tw, maxH: ch * .3, maxSize: Math.round(m * .042), minSize: Math.round(m * .02), maxLines: 2, lh: 1.08 }); let yy = drawBlock(ctx, tb, ix, cy + r + ch * .08);
+        if (st.s) { const sb = fitBlock(ctx, st.s, { font: bf, weight: 500, maxW: tw, maxH: ch * .3, maxSize: Math.round(m * .026), minSize: Math.round(m * .016), maxLines: 3, lh: 1.25 }); ctx.globalAlpha = .8; drawBlock(ctx, sb, ix, yy + ch * .03); ctx.globalAlpha = 1; }
+      });
+    }
+  },
+  ui(ctx, o) {
+    const { P, ad, hf, bf, photo, W, H } = o, bg = P.light;
+    const { fg, acc, box, m } = prodFrame(ctx, o, bg);
+    // browser window
+    const bx = box.x, by = box.y, bw = box.w, bh = box.h, rad = m * .022, barH = Math.round(m * .05);
+    softShadow(ctx, m, true); ctx.fillStyle = '#FFFFFF'; rr(ctx, bx, by, bw, bh, rad); ctx.fill(); softShadow(ctx, m, false);
+    ctx.save(); rr(ctx, bx, by, bw, bh, rad); ctx.clip();
+    ctx.fillStyle = '#F1F2F5'; ctx.fillRect(bx, by, bw, barH);
+    ['#FF5F57', '#FEBC2E', '#28C840'].forEach((c2, i) => { ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(bx + barH * .5 + i * barH * .42, by + barH / 2, barH * .12, 0, 7); ctx.fill(); });
+    const host = String(o.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '') || (o.name || '').toLowerCase().replace(/\s+/g, '') + '.app';
+    const uw = Math.min(bw * .5, m * .5), ux = bx + (bw - uw) / 2; ctx.fillStyle = '#FFFFFF'; rr(ctx, ux, by + barH * .2, uw, barH * .6, barH * .3); ctx.fill();
+    ctx.fillStyle = '#6B7080'; ctx.font = `500 ${Math.round(barH * .3)}px ${bf}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(host, ux + uw / 2, by + barH / 2 + 1); ctx.textAlign = 'left';
+    const cx0 = bx, cy0 = by + barH, cw = bw, chh = bh - barH;
+    let target = { x: cx0 + cw * .6, y: cy0 + chh * .35 };
+    if (photo) {
+      const s4 = cw / photo.width, dh = photo.height * s4;
+      if (dh >= chh) ctx.drawImage(photo, 0, 0, photo.width, chh / s4, cx0, cy0, cw, chh); else { ctx.fillStyle = '#F7F7F9'; ctx.fillRect(cx0, cy0, cw, chh); ctx.drawImage(photo, cx0, cy0, cw, dh); }
+    } else {
+      // mock app built from the ad's own content
+      const sw = Math.round(cw * .2), side = P.primary; ctx.fillStyle = side; ctx.fillRect(cx0, cy0, sw, chh);
+      const sf = on(side, P), u = m * .018;
+      ctx.fillStyle = P.accent; rr(ctx, cx0 + u * 1.2, cy0 + u * 1.2, u * 2.4, u * 2.4, u * .6); ctx.fill();
+      ctx.fillStyle = on(P.accent, P); ctx.font = `800 ${Math.round(u * 1.4)}px ${hf}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((o.name || 'A').slice(0, 1).toUpperCase(), cx0 + u * 2.4, cy0 + u * 2.45); ctx.textAlign = 'left';
+      for (let i = 0; i < 6; i++) { const yy = cy0 + u * 5.5 + i * u * 2.6; ctx.globalAlpha = i === 1 ? 1 : .35; ctx.fillStyle = i === 1 ? P.accent : sf; rr(ctx, cx0 + u * 1.2, yy, (sw - u * 2.4) * (i === 1 ? 1 : .55 + (i % 3) * .12), u * 1.2, u * .6); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      const mx = cx0 + sw + u * 1.6, mw = cw - sw - u * 3.2; let yy = cy0 + u * 1.6;
+      ctx.fillStyle = '#16181D'; ctx.font = `800 ${Math.round(m * .03)}px ${hf}`; ctx.textBaseline = 'top'; ctx.fillText(oneLine(ctx, ad.uiTitle || o.name || '', mw * .6, 800, Math.round(m * .03), hf, Math.round(m * .018)), mx, yy);
+      ctx.fillStyle = P.accent; const bw2 = m * .1; rr(ctx, mx + mw - bw2, yy - u * .2, bw2, u * 2.2, u * .5); ctx.fill();
+      yy += u * 3.4;
+      const rows = arr(ad.uiRows).slice(0, 5), rh = Math.min((cy0 + chh - yy - u) / Math.max(rows.length, 1), m * .075), pillC = [P.accent, P.secondary, '#E7E8EC'];
+      rows.forEach((rw, i) => {
+        const ry = yy + i * rh; ctx.fillStyle = i % 2 ? '#FFFFFF' : '#F7F8FA'; rr(ctx, mx, ry, mw, rh - u * .4, u * .5); ctx.fill();
+        if (i === 0) target = { x: mx + mw * .45, y: ry + rh / 2 };
+        ctx.fillStyle = '#16181D'; ctx.textBaseline = 'middle'; const ts = Math.round(Math.min(rh * .3, m * .024));
+        ctx.fillText(oneLine(ctx, rw.n, mw * .42, 700, ts, bf, Math.round(m * .014)), mx + u, ry + rh * .48);
+        ctx.fillStyle = '#6B7080'; ctx.fillText(oneLine(ctx, rw.m, mw * .3, 500, Math.round(ts * .9), bf, Math.round(m * .013)), mx + mw * .46, ry + rh * .48);
+        if (rw.st) { const pc = pillC[i % 3], st2 = oneLine(ctx, rw.st, mw * .2, 700, Math.round(ts * .82), bf, Math.round(m * .012)), pw = ctx.measureText(st2).width + u * 1.6, ph = rh * .5;
+          ctx.fillStyle = pc; rr(ctx, mx + mw - pw - u, ry + (rh - u * .4 - ph) / 2, pw, ph, ph / 2); ctx.fill(); ctx.fillStyle = pc === '#E7E8EC' ? '#3A3D46' : on(pc, P); ctx.fillText(st2, mx + mw - pw - u * .2, ry + rh * .48); }
+      });
+    }
+    ctx.restore();
+    // callout
+    if (ad.callout) {
+      const sz = Math.round(m * .03); ctx.font = `800 ${sz}px ${bf}`; const tx = oneLine(ctx, ad.callout, bw * .75, 800, sz, bf, Math.round(m * .02)), tw = ctx.measureText(tx).width, ph = sz * 2.4, pw = tw + sz * 2;
+      const px = Math.min(bx + bw - pw + m * .02, Math.max(bx + bw * .25, target.x - pw * .2)), py = by + bh - ph - m * .04;
+      ctx.strokeStyle = acc; ctx.lineWidth = m * .006; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px + pw * .3, py); ctx.quadraticCurveTo(px + pw * .2, (py + target.y) / 2, target.x, target.y + m * .02); ctx.stroke();
+      ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(target.x, target.y + m * .02, m * .012, 0, 7); ctx.fill();
+      softShadow(ctx, m, true); rr(ctx, px, py, pw, ph, ph / 2); ctx.fill(); softShadow(ctx, m, false);
+      ctx.fillStyle = on(acc, P); ctx.textBaseline = 'middle'; ctx.fillText(tx, px + sz, py + ph / 2 + 1);
+    }
+    void fg;
+  },
+  versus(ctx, o) {
+    const { P, ad, hf, bf } = o, bg = P.light;
+    const { acc, box, m } = prodFrame(ctx, o, bg);
+    const side = box.w > box.h * .9, gap = Math.round(m * .026);
+    const panes = [{ title: ad.beforeTitle || '', items: arr(ad.before), good: false }, { title: ad.afterTitle || o.name || '', items: arr(ad.after), good: true }];
+    panes.forEach((pn, i) => {
+      const pw = side ? (box.w - gap) / 2 : box.w, ph = side ? box.h : (box.h - gap) / 2, px = box.x + (side ? i * (pw + gap) : 0), py = box.y + (side ? 0 : i * (ph + gap));
+      const pbg = pn.good ? P.primary : '#E9E9EC', pfg = pn.good ? on(P.primary, P) : '#2A2C33', ic = pn.good ? (contrast(P.accent, P.primary) > 1.8 ? P.accent : pfg) : '#D2453B';
+      if (pn.good) softShadow(ctx, m, true); ctx.fillStyle = pbg; rr(ctx, px, py, pw, ph, m * .026); ctx.fill(); softShadow(ctx, m, false);
+      const ip = m * .04; let y = py + ip;
+      ctx.fillStyle = pfg; ctx.globalAlpha = pn.good ? 1 : .8; const tb = fitBlock(ctx, pn.title, { font: hf, weight: 800, maxW: pw - ip * 2, maxH: ph * .22, maxSize: Math.round(m * .04), minSize: Math.round(m * .022), maxLines: 2, lh: 1.08 }); y = drawBlock(ctx, tb, px + ip, y) + m * .028; ctx.globalAlpha = 1;
+      const items = pn.items.slice(0, 4), rowH = Math.min((py + ph - ip - y) / Math.max(items.length, 1), m * .11), r = Math.min(rowH * .26, m * .024);
+      items.forEach((it2, k) => {
+        const cy = y + k * rowH + rowH * .4;
+        ctx.fillStyle = pn.good ? ic : 'rgba(210,69,59,.14)'; ctx.beginPath(); ctx.arc(px + ip + r, cy, r, 0, 7); ctx.fill();
+        if (pn.good) tick(ctx, px + ip + r, cy, r, on(ic, P)); else cross(ctx, px + ip + r, cy, r, ic);
+        ctx.fillStyle = pfg; ctx.globalAlpha = pn.good ? 1 : .75;
+        const sb = fitBlock(ctx, it2, { font: bf, weight: pn.good ? 700 : 500, maxW: pw - ip * 2 - r * 2.8, maxH: rowH * .9, maxSize: Math.round(m * .029), minSize: Math.round(m * .017), maxLines: 2, lh: 1.2 });
+        drawBlock(ctx, sb, px + ip + r * 2.8, cy - sb.h / 2); ctx.globalAlpha = 1;
+      });
+    });
+    void acc;
+  },
+  metric(ctx, o) {
+    const { P, ad, hf, bf } = o, bg = lum(P.primary) < .45 ? P.primary : P.dark;
+    const { fg, acc, box, m } = prodFrame(ctx, o, bg);
+    const mt = ad.metric || {}; if (!str(mt.v)) return;
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(ctx, box.x, box.y, box.w, box.h, m * .03); ctx.fill();
+    const vb = fitBlock(ctx, mt.v, { font: hf, weight: 800, maxW: box.w * .86, maxH: box.h * .5, maxSize: Math.round(m * .28), minSize: Math.round(m * .08), maxLines: 1, lh: 1 });
+    const lb = mt.l ? fitBlock(ctx, mt.l, { font: bf, weight: 600, maxW: box.w * .8, maxH: box.h * .25, maxSize: Math.round(m * .04), minSize: Math.round(m * .02), maxLines: 2, lh: 1.25 }) : null;
+    const tot = vb.h + (lb ? m * .03 + lb.h : 0); let y = box.y + (box.h - tot) / 2;
+    ctx.fillStyle = acc; ctx.font = vb.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(vb.lines[0] || '', box.x + box.w / 2, y); y += vb.h + m * .03;
+    if (lb) { ctx.fillStyle = fg; ctx.font = lb.font; lb.lines.forEach((l, i) => ctx.fillText(l, box.x + box.w / 2, y + i * lb.size * lb.lh)); }
+    ctx.textAlign = 'left';
+  }
+};
 const LAYOUTS = {
+  ...PROD,
   photo(ctx, o) {
     const { W, H, P, photo, logo } = o, land = W / H > 1.2, tall = H / W > 1.6, m = Math.min(W, H), pad = Math.round(m * .07);
     if (photo) {
@@ -1389,7 +1605,7 @@ async function paintAd(cv, ad, b, fk, sc = 1) {
   cv.width = Math.round(F.w * sc); cv.height = Math.round(F.h * sc);
   const ctx = cv.getContext('2d'); ctx.setTransform(sc, 0, 0, sc, 0, 0);
   LOGOS.dark = logoDark;
-  const o = { W: F.w, H: F.h, ad, name: (b && b.name) || '', P: pal(b), hf: fstack(b && b.fonts && b.fonts.heading), bf: fstack(b && b.fonts && b.fonts.body), photo, logo };
+  const o = { W: F.w, H: F.h, ad, name: (b && b.name) || '', url: (b && b.url) || '', P: pal(b), hf: fstack(b && b.fonts && b.fonts.heading), bf: fstack(b && b.fonts && b.fonts.body), photo, logo };
   (LAYOUTS[ad.layout] || LAYOUTS.photo)(ctx, o);
 }
 const visAd = (type, it) => type === 'social' ? Object.assign({}, it, { headline: it.hook, subhead: it.sub || '', cta: '' }) : it;
@@ -1535,7 +1751,7 @@ async function drawArt(id) {
 /* ================= generation ================= */
 function defBrief(type) {
   const s = LS.get('brief_' + type, {});
-  return { type, offer: '', notes: '', lang: '', goal: s.goal || 'sales', channel: CHANNELS[type].includes(s.channel) ? s.channel : CHANNELS[type][0], count: COUNTS[type].includes(+s.count) ? +s.count : DEF_COUNT[type], plan: s.plan !== false, planStart: ymd(addDays(new Date(), 1)), every: s.every || '2', time: s.time || '12:30', platforms: arr(s.platforms).length ? s.platforms.slice() : ['ig', 'fb'], mode: (s.mode || (AI.cfg.gkey ? 'full' : 'layout')) === 'full' ? 'full' : 'layout', style: LS.get('artstyle', 'auto'), refs: [] };
+  return { type, offer: '', notes: '', lang: '', goal: s.goal || 'sales', channel: CHANNELS[type].includes(s.channel) ? s.channel : CHANNELS[type][0], count: COUNTS[type].includes(+s.count) ? +s.count : DEF_COUNT[type], plan: s.plan !== false, planStart: ymd(addDays(new Date(), 1)), every: s.every || '2', time: s.time || '12:30', platforms: arr(s.platforms).length ? s.platforms.slice() : ['ig', 'fb'], mode: isProductBrand(curBrand()) ? (s.pmode || 'product') : ((s.mode || (AI.cfg.gkey ? 'full' : 'layout')) === 'full' ? 'full' : 'layout'), style: LS.get('artstyle', 'auto'), refs: [] };
 }
 function planPosts(list, br) {
   list.forEach(p => { p.time = br.time || '12:30'; p.channels = arr(br.platforms).slice(); });
@@ -1567,14 +1783,24 @@ async function runGenerate(br) {
       if (br.mode === 'full') { it.full = true; it.refs = arr(br.refs).slice(0, 3); }
     });
     if (type === 'ads' && tallChannel(br)) { S.fmt = 'st'; LS.set('fmt', 'st'); }
-    if (type === 'ads' || type === 'social') { $$('.progText').forEach(pe => pe.textContent = t('directing')); for (let k = 0; k < 2; k++) { try { await artDirect(b, br, type, list, S.gen.ctl.signal); break; } catch (e) { if (e && e.code === 'cancelled') throw e; } } }
+    const prodMode = (type === 'ads' || type === 'social') && br.mode === 'product';
+    if (prodMode) {
+      const shots = arr(b.photos); let k = 0, order = ['ui', 'flow', 'versus'];
+      list.forEach((it, i) => {
+        const ok = l => (l === 'flow' && arr(it.steps).length >= 2) || (l === 'ui' && (arr(it.uiRows).length || shots.length)) || (l === 'versus' && arr(it.before).length && arr(it.after).length) || (l === 'metric' && it.metric);
+        it.layout = ok(it.visual) ? it.visual : (order.concat(['metric']).find(ok) || 'card');
+        it.full = false; it.pic = 'none';
+        if (it.layout === 'ui' && shots.length) { it.pic = shots[k % shots.length].url; k++; }
+      });
+    }
+    if ((type === 'ads' || type === 'social') && !prodMode) { $$('.progText').forEach(pe => pe.textContent = t('directing')); for (let k = 0; k < 2; k++) { try { await artDirect(b, br, type, list, S.gen.ctl.signal); break; } catch (e) { if (e && e.code === 'cancelled') throw e; } } }
     c.items = list; delete c.pending;
     if (!str(br.offer)) { const f = list[0]; c.title = str(f.headline || f.hook || f.name || f.title || (f.subjects && f.subjects[0])) || c.title; }
     reindex(); persist(c, true);
     S.gen = null; S.modal = null; S.view = 'creation'; S.creationId = c.id; S.navOpen = false;
     render(); window.scrollTo(0, 0);
     if (type === 'social' && br.plan) toast(t('planned'));
-    if (type === 'ads' || type === 'social') list.forEach(it => queueArt(it.id));
+    if ((type === 'ads' || type === 'social') && !prodMode) list.forEach(it => queueArt(it.id));
     if (type === 'video') { list.forEach(v => { v.aspect = /16:9/.test(br.channel || '') ? '16:9' : /4:5/.test(br.channel || '') ? '4:5' : '9:16'; v.captions = true; v.voiceMode = 'none'; v.voice = 'Kore'; }); persist(c, true); (async () => { for (const v of list) await genAllScenes(v.id); })(); }
   } catch (e) {
     S.creations = S.creations.filter(x => x !== c); reindex(); S.gen = null;
@@ -1833,6 +2059,7 @@ function brandHTML() {
         <section class="card"><h2>${esc(t('sec_look'))}</h2>
           <div class="field"><span class="lbl">${esc(t('f_colors'))}</span><div class="colors">${['primary', 'secondary', 'accent', 'dark', 'light'].map(k => `<div class="field"><label for="b-c-${k}">${esc(t('c_' + k))}</label><input type="color" id="b-c-${k}" data-f="colors.${k}" value="${P[k]}"></div>`).join('')}</div></div>
           <div class="grid2">${f('b-fh', 'fonts.heading', t('f_hfont'), e.fonts && e.fonts.heading)}${f('b-fb', 'fonts.body', t('f_bfont'), e.fonts && e.fonts.body)}</div>
+          <div class="field"><span class="lbl">${esc(t('vkind'))}</span><div class="chips" role="group">${[['auto', 'vk_auto'], ['life', 'vk_life'], ['product', 'vk_product']].map(([k, l]) => `<button type="button" class="chip" data-act="vkind" data-k="${k}" aria-pressed="${(e.visualKind || 'auto') === k}">${esc(t(l))}${k === 'auto' ? ' · ' + esc(t(isProductBrand(Object.assign({}, e, { visualKind: 'auto' })) ? 'vk_product' : 'vk_life')) : ''}</button>`).join('')}</div><p class="muted" style="font-size:12.5px">${esc(t('vk_hint'))}</p></div>
           <div class="field"><span class="lbl">${esc(t('f_style'))}</span><div class="chips" role="group">${Object.keys(STYLES).map(k => `<button type="button" class="chip" data-act="artstyle" data-s="${k}" aria-pressed="${(e.artStyle || 'editorial') === k}">${esc(t('s_' + k))}</button>`).join('')}</div></div>
           <div class="field"><span class="lbl">${esc(t('f_logo'))}</span><div class="shots">${e.logo ? `<div class="shot logo"><img src="${esc(fileURL(e.logo.url))}" alt="${esc(t('f_logo'))}"><button type="button" data-act="rmlogo" aria-label="${esc(t('del'))}">${icon('x', 13)}</button></div>` : ''}<label class="addtile up">${icon('upload', 18)}<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" id="b-logo" aria-label="${esc(t('f_logo'))}"></label></div></div>
           <div class="field"><span class="lbl">${esc(t('f_logo_dark'))}</span><div class="shots">${e.logoDark ? `<div class="shot logo" style="background:#1d2333"><img src="${esc(fileURL(e.logoDark.url))}" alt="${esc(t('f_logo_dark'))}" style="background:transparent"><button type="button" data-act="rmlogodark" aria-label="${esc(t('del'))}">${icon('x', 13)}</button></div>` : ''}<label class="addtile up" style="background:#1d2333;color:#fff">${icon('upload', 18)}<input type="file" accept="image/png,image/svg+xml,image/webp" id="b-logo-dark" aria-label="${esc(t('f_logo_dark'))}"></label></div></div>
@@ -1956,7 +2183,8 @@ ${text || '(none provided)'}
 """
 Rules: base everything on the sources; where you infer, stay plausible and modest and list it in "notes" (1-3 short sentences in ${langName(S.lang)}). Colors: primary = dominant brand color, secondary = supporting, accent = buttons and highlights (must stand out against primary), dark = near-black text color, light = background tint. Fonts: closest Google Fonts families. tone: 3-5 adjectives. voice: 3-5 concrete writing rules. doNot: 3-6 concrete things to avoid. artStyle: one of "editorial", "cartoon", "3d", "minimal", whichever suits the brand. Write description, audience, products and selling points in the website's main language. language = its two-letter code.
 Also extract "facts": 8-15 concrete, checkable facts from the website (services, materials, machines and technology, process steps, area served, delivery or installation details, contact details, years or numbers only if stated). And "visual": how the brand's imagery should look, judged from the screenshots and the kind of business — photo (photography style), light (light and colour grading), composition, subjects (typical subjects, materials and settings), avoid (what breaks the style) — in English, concrete, max 30 words each. "colorNames": a short natural name for each colour (e.g. "walnut brown").
-Reply with only JSON: {"name":"","tagline":"","description":"","industry":"","audience":"","tone":[""],"voice":"","colors":{"primary":"#000000","secondary":"#000000","accent":"#000000","dark":"#000000","light":"#ffffff"},"colorNames":{"primary":"","secondary":"","accent":"","dark":"","light":""},"fonts":{"heading":"","body":""},"artStyle":"editorial","values":[""],"products":[{"name":"","desc":""}],"sellingPoints":[""],"facts":[""],"doNot":[""],"visual":{"photo":"","light":"","composition":"","subjects":"","avoid":""},"language":"lt","notes":""}`;
+Also "kind": "software" if the brand mainly sells software, an app or an online platform, "physical" for physical products, "service" for services.
+Reply with only JSON: {"kind":"","name":"","tagline":"","description":"","industry":"","audience":"","tone":[""],"voice":"","colors":{"primary":"#000000","secondary":"#000000","accent":"#000000","dark":"#000000","light":"#ffffff"},"colorNames":{"primary":"","secondary":"","accent":"","dark":"","light":""},"fonts":{"heading":"","body":""},"artStyle":"editorial","values":[""],"products":[{"name":"","desc":""}],"sellingPoints":[""],"facts":[""],"doNot":[""],"visual":{"photo":"","light":"","composition":"","subjects":"","avoid":""},"language":"lt","notes":""}`;
   try {
     const d = await ask(prompt, { images: shots, signal: dnaCtl.signal });
     if (!d || typeof d !== 'object') throw { code: 'invalid_json' };
@@ -1967,6 +2195,7 @@ Reply with only JSON: {"name":"","tagline":"","description":"","industry":"","au
     if (d.colors) ['primary', 'secondary', 'accent', 'dark', 'light'].forEach(k => { if (/^#[0-9a-f]{6}$/i.test(str(d.colors[k]))) e.colors[k] = str(d.colors[k]); });
     if (d.fonts) e.fonts = { heading: str(d.fonts.heading) || (e.fonts && e.fonts.heading) || '', body: str(d.fonts.body) || (e.fonts && e.fonts.body) || '' };
     if (STYLES[d.artStyle]) e.artStyle = d.artStyle;
+    if (['software', 'physical', 'service'].includes(d.kind)) e.bizKind = d.kind;
     if (arr(d.facts).length) e.facts = arr(d.facts).map(str).filter(Boolean);
     if (d.visual && typeof d.visual === 'object') { e.visual = Object.assign({}, e.visual || {}); ['photo', 'light', 'composition', 'subjects', 'avoid'].forEach(k => { if (str(d.visual[k])) e.visual[k] = str(d.visual[k]); }); }
     if (d.colorNames && typeof d.colorNames === 'object') e.colorNames = Object.assign({}, e.colorNames || {}, d.colorNames);
@@ -2039,7 +2268,7 @@ function createModal() {
       ${sel('cf-lang', t('clang'), LANGS.map(l => [l[0], l[1]]), br.lang || contentLang(b))}
     </div>
     <div class="field"><label class="lbl" for="cf-notes">${esc(t('notes'))}</label><input type="text" id="cf-notes" value="${esc(br.notes)}" placeholder="${esc(t('notes_ph'))}"></div>
-    ${type === 'ads' || type === 'social' ? `<div class="field"><span class="lbl">${esc(t('look_mode'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="cmode" data-m="layout" aria-pressed="${br.mode !== 'full'}">${esc(t('mode_layout'))}</button><button type="button" class="chip" data-act="cmode" data-m="full" aria-pressed="${br.mode === 'full'}">${esc(t('mode_full'))}</button></div></div>
+    ${type === 'ads' || type === 'social' ? `<div class="field"><span class="lbl">${esc(t('look_mode'))}</span><div class="chips" role="group">${isProductBrand(curBrand()) ? `<button type="button" class="chip" data-act="cmode" data-m="product" aria-pressed="${br.mode === 'product'}">${esc(t('mode_product'))}</button>` : ''}<button type="button" class="chip" data-act="cmode" data-m="layout" aria-pressed="${br.mode === 'layout'}">${esc(t('mode_layout'))}</button><button type="button" class="chip" data-act="cmode" data-m="full" aria-pressed="${br.mode === 'full'}">${esc(t('mode_full'))}</button></div></div>
     <div class="field"><span class="lbl">${esc(t('art_style'))}</span><div class="chips" role="group">${[['auto', 'sty_auto'], ['3d', 'sty_3d'], ['photo', 'sty_photo'], ['illus', 'sty_illus']].map(([k, l]) => `<button type="button" class="chip" data-act="cstyle" data-s="${k}" aria-pressed="${(br.style || 'auto') === k}">${esc(t(l))}</button>`).join('')}</div></div>
     ${br.mode === 'full' ? `<div class="plan"><span class="lbl">${esc(t('refs_lbl'))}</span><div class="shots">${arr(br.refs).map((r, i) => `<div class="shot"><img src="${esc(fileURL(r))}" alt=""><button type="button" data-act="rmcref" data-i="${i}" aria-label="${esc(t('del'))}">${icon('x', 13)}</button></div>`).join('')}<label class="addtile up">${icon('plus', 18)}<input type="file" accept="image/*" multiple id="cf-refs" aria-label="${esc(t('refs_lbl'))}"></label></div><p class="muted" style="font-size:12.5px">${esc(t('refs_hint'))}</p>${AI.cfg.gkey ? '' : `<div class="note err">${esc(t('need_gkey_full'))}</div>`}</div>` : ''}` : ''}
     ${type === 'social' ? `<div class="plan">
@@ -2153,7 +2382,7 @@ function itemModal(id) {
   }
   if (type !== 'ads' && type !== 'social') return {};
   const fk = type === 'social' ? postFmt(it) : S.fmt, F = FORMATS[fk];
-  const layoutChips = `<div class="chips" role="group">${LAYOUTS_LIST.concat(it.gen ? ['raw'] : []).map(l => `<button type="button" class="chip" data-act="layout" data-id="${esc(id)}" data-l="${l}" aria-pressed="${it.layout === l}">${esc(t('l_' + l))}</button>`).join('')}</div>`;
+  const layoutChips = `<div class="chips" role="group">${PROD_LAYOUTS.filter(l => (l === 'flow' && arr(it.steps).length) || (l === 'ui' && (arr(it.uiRows).length || PROD_LAYOUTS.includes(it.layout))) || (l === 'versus' && arr(it.before).length) || (l === 'metric' && it.metric) || it.layout === l).concat(LAYOUTS_LIST).concat(it.gen ? ['raw'] : []).map(l => `<button type="button" class="chip" data-act="layout" data-id="${esc(id)}" data-l="${l}" aria-pressed="${it.layout === l}">${esc(t('l_' + l))}</button>`).join('')}</div>`;
   const stage = `<div class="edstage" data-drop="${esc(id)}">
       ${type === 'ads' ? `<div class="chips" role="group">${Object.entries(FORMATS).map(([k, v]) => `<button type="button" class="chip" data-act="fmt" data-f="${k}" aria-pressed="${k === S.fmt}">${v.ratio}</button>`).join('')}</div>` : ''}
       ${igPreview(it, c, b, id, fk)}
@@ -2181,6 +2410,7 @@ function itemModal(id) {
         <div id="pub-${esc(id)}">${pubPanel(it, e.c)}</div></div>
       <div class="edsec"><div class="field"><label class="lbl" for="ed-eb">${esc(t('eyebrow'))}</label><input type="text" id="ed-eb" data-ef="eyebrow" data-id="${esc(id)}" value="${esc(it.eyebrow || '')}"></div>
         <div class="field"><label class="lbl" for="ed-hook">${esc(t('hook'))}</label><input type="text" id="ed-hook" data-ef="hook" data-id="${esc(id)}" value="${esc(it.hook)}"></div>
+        ${prodEditHTML(it, id)}
         <div class="field"><label class="lbl" for="ed-onimg">${esc(t('on_img'))}</label><input type="text" id="ed-onimg" data-ef="onImg" data-id="${esc(id)}" value="${esc(it.onImg || '')}"></div>
         <div class="field"><label class="lbl" for="ed-sub">${esc(t('sub_line'))}</label><input type="text" id="ed-sub" data-ef="sub" data-id="${esc(id)}" value="${esc(it.sub || '')}"></div>
         <div class="field"><label class="lbl" for="ed-hl">${esc(t('highlight'))}</label><input type="text" id="ed-hl" data-ef="highlight" data-id="${esc(id)}" value="${esc(it.highlight || '')}"></div>
@@ -2872,7 +3102,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 13;
+const APP_V = 14;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -2895,9 +3125,22 @@ async function makeFull(c, items) {
 }
 /* ================= item actions ================= */
 const edT = {};
+function prodEditHTML(it, id) {
+  const L = it.layout, ta = (k, lbl, val, rows) => `<div class="field"><label class="lbl" for="pe-${k}">${esc(t(lbl))}</label><textarea id="pe-${k}" rows="${rows}" data-ef="${k}" data-id="${esc(id)}">${esc(val)}</textarea></div>`, inp = (k, lbl, val) => `<div class="field"><label class="lbl" for="pe-${k}">${esc(t(lbl))}</label><input type="text" id="pe-${k}" data-ef="${k}" data-id="${esc(id)}" value="${esc(val || '')}"></div>`;
+  if (L === 'flow') return ta('steps', 'p_steps', arr(it.steps).map(x => x.t + (x.s ? ' — ' + x.s : '')).join('\n'), 5);
+  if (L === 'ui') return inp('uiTitle', 'l_ui', it.uiTitle) + ta('uiRows', 'p_rows', arr(it.uiRows).map(x => [x.n, x.m, x.st].filter(Boolean).join(' — ')).join('\n'), 5) + inp('callout', 'p_callout', it.callout);
+  if (L === 'versus') return inp('beforeTitle', 'p_bt', it.beforeTitle) + ta('before', 'p_before', arr(it.before).join('\n'), 3) + inp('afterTitle', 'p_at', it.afterTitle) + ta('after', 'p_after', arr(it.after).join('\n'), 3);
+  if (L === 'metric') return inp('metricV', 'p_metric', it.metric && it.metric.v) + inp('metricL', 'p_metric_l', it.metric && it.metric.l);
+  return '';
+}
 function editField(id, f, val) {
   const e = S.idx.get(id); if (!e) return;
-  if (f === 'hashtags') e.it.hashtags = val.split(/[\s,]+/).map(h => h.replace(/^#/, '').trim()).filter(Boolean);
+  const parts = l => l.split(/\s+[—–-]\s+|\s*\|\s*/).map(x => x.trim());
+  if (f === 'steps') { e.it.steps = val.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 5).map(l => { const q = parts(l); return { t: q[0], s: q.slice(1).join(' ') }; }); }
+  else if (f === 'uiRows') { e.it.uiRows = val.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6).map(l => { const q = parts(l); return { n: q[0], m: q[1] || '', st: q[2] || '' }; }); }
+  else if (f === 'before' || f === 'after') e.it[f] = val.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 4);
+  else if (f === 'metricV' || f === 'metricL') { e.it.metric = Object.assign({ v: '', l: '' }, e.it.metric || {}); e.it.metric[f === 'metricV' ? 'v' : 'l'] = val; }
+  else if (f === 'hashtags') e.it.hashtags = val.split(/[\s,]+/).map(h => h.replace(/^#/, '').trim()).filter(Boolean);
   else e.it[f] = val;
   e.it._edAt = Date.now();
   if (['caption', 'hashtags', 'primaryText'].includes(f)) { const cp = $('#igcap-' + id); if (cp) cp.innerHTML = capPreview(e.it, e.c, brandOf(e.c), false); }
@@ -2984,13 +3227,13 @@ document.addEventListener('click', ev => {
     case 'open': if (S.idx.get(d.id)) openModal({ type: 'item', id: d.id }); break;
     case 'sib': { const e = S.idx.get(S.modal && S.modal.id); if (!e) break; const sibs = e.c.items, i = sibs.indexOf(e.it); const n = sibs[(i + (+d.d) + sibs.length) % sibs.length]; S.modal = { type: 'item', id: n.id }; S.armed = null; renderModal(true); break; }
     case 'fmt': S.fmt = d.f; LS.set('fmt', S.fmt); renderModal(); break;
-    case 'layout': { const e = S.idx.get(d.id); if (e) { e.it.layout = d.l; persist(e.c); renderModal(); repaintItem(d.id); } break; }
+    case 'layout': { const e = S.idx.get(d.id); if (e) { e.it.layout = d.l; if (PROD_LAYOUTS.includes(d.l) && e.it.pic === 'art' && !e.it.art) e.it.pic = 'none'; persist(e.c); renderModal(); repaintItem(d.id); } break; }
     case 'pic': { const e = S.idx.get(d.id); if (!e) break;
       if (d.pic === 'art') { const photoEng = (AI.cfg.engine === 'photo' && AI.cfg.gkey) || e.it.full; if (photoEng && e.it.gen) { e.it.pic = e.it.gen; if (e.it.full) e.it.layout = 'raw'; } else if (!photoEng && e.it.art) { e.it.pic = 'art'; } else { queueArt(d.id); break; } }
       else e.it.pic = d.pic;
       persist(e.c); repaintItem(d.id); break; }
     case 'redraw': { const e = S.idx.get(d.id); if (e) { if (e.c.type === 'ads') e.it.aspect = ASPECT[S.fmt] || '4:5'; e.it.pic = 'art'; queueArt(d.id); } break; }
-    case 'cmode': readCreateForm(); S.create.brief.mode = d.m; renderModal(); break;
+    case 'cmode': readCreateForm(); S.create.brief.mode = d.m; if (isProductBrand(curBrand())) { const k = 'brief_' + S.create.brief.type, sv = LS.get(k, {}) || {}; sv.pmode = d.m; LS.set(k, sv); } renderModal(); break;
     case 'tofull': { const e = S.idx.get(d.id); if (e) makeFull(e.c, [e.it]); break; }
     case 'allfull': { const c = S.creations.find(x => x.id === d.id); if (c) makeFull(c, c.items.filter(x => !x.full)); break; }
     case 'cstyle': readCreateForm(); S.create.brief.style = d.s; LS.set('artstyle', d.s); renderModal(); break;
@@ -3049,6 +3292,7 @@ document.addEventListener('click', ev => {
     case 'rmlogo': readSrc(); editTarget().logo = null; brandChanged(); render(); break;
     case 'rmlogodark': readSrc(); editTarget().logoDark = null; brandChanged(); render(); break;
     case 'rmphoto': { readSrc(); const e = editTarget(), n = arr(e.photos).length, i = +d.i; if (i < n) e.photos.splice(i, 1); else e._temp.splice(i - n, 1); brandChanged(); renderMain(); break; }
+    case 'vkind': editTarget().visualKind = d.k; brandChanged(); renderMain(); break;
     case 'artstyle': editTarget().artStyle = d.s; brandChanged(); $$('[data-act="artstyle"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.s === d.s))); break;
     case 'delbrand': {
       if (!armBtn(el, 'delbrand')) return;
