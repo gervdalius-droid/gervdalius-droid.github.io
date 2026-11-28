@@ -3385,7 +3385,7 @@ document.addEventListener('click', ev => {
       if (d.pic === 'art') { const photoEng = (AI.cfg.engine === 'photo' && AI.cfg.gkey) || e.it.full; if (photoEng && e.it.gen) { e.it.pic = e.it.gen; if (e.it.full) e.it.layout = 'raw'; } else if (!photoEng && e.it.art) { e.it.pic = 'art'; } else { queueArt(d.id); break; } }
       else { e.it.pic = d.pic; if (e.it.layout === 'ui' && d.pic !== 'none') { refocus(d.id, d.pic); break; } }
       persist(e.c); repaintItem(d.id); break; }
-    case 'redraw': { const e = S.idx.get(d.id); if (e) { if (e.c.type === 'ads') e.it.aspect = ASPECT[S.fmt] || '4:5'; e.it.pic = 'art'; queueArt(d.id); } break; }
+    case 'redraw': { const e = S.idx.get(d.id); if (e) { if (e.c.type === 'ads') e.it.aspect = ASPECT[S.fmt] || '4:5'; e.it.pic = 'art'; delete e.it.shotRef; queueArt(d.id); } break; }
     case 'cmode': readCreateForm(); S.create.brief.mode = d.m; if (isProductBrand(curBrand())) { const k = 'brief_' + S.create.brief.type, sv = LS.get(k, {}) || {}; sv.pmode = d.m; LS.set(k, sv); } renderModal(); break;
     case 'tofull': { const e = S.idx.get(d.id); if (e) makeFull(e.c, [e.it]); break; }
     case 'allfull': { const c = S.creations.find(x => x.id === d.id); if (c) makeFull(c, c.items.filter(x => !x.full)); break; }
