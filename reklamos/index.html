@@ -900,7 +900,7 @@ async function aiImage(prompt, aspect, signal, refImgs = [], opts = {}) {
   const pro = !!opts.pro && c.iq !== 'fast' && !c.imodel && Date.now() - (+LS.get('nopro', 0) || 0) > 86400000;
   const model = await geminiModel(pro ? 'imagepro' : 'image'), isPro = pro && /pro/.test(model);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const parts0 = [{ text: prompt }]; for (const im of refImgs) parts0.push({ inline_data: { mime_type: im.type || 'image/jpeg', data: await b64(im) } });
+  const parts0 = []; for (const im of refImgs) parts0.push({ inline_data: { mime_type: im.type || 'image/jpeg', data: await b64(im) } }); parts0.push({ text: prompt }); // images first, then the prompt that names them
   const call = async gc => { const r = await fetchRetry(url, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': c.gkey }, body: JSON.stringify({ contents: [{ role: 'user', parts: parts0 }], generationConfig: gc }) }); return [r, await r.json().catch(() => ({}))]; };
   let [r, d] = await call({ responseModalities: ['IMAGE'], imageConfig: isPro ? { aspectRatio: aspect || '4:5', imageSize: '2K' } : { aspectRatio: aspect || '4:5' } });
   if (!r.ok && r.status === 400 && isPro) [r, d] = await call({ responseModalities: ['IMAGE'], imageConfig: { aspectRatio: aspect || '4:5' } });
@@ -1015,6 +1015,18 @@ const ART_STYLES = {
   '3d': 'premium stylized 3D animated-feature look — expressive characters with large eyes and clear, slightly exaggerated emotions, soft detailed textures (knit, wood, fabric), cinematic volumetric lighting, shallow depth of field',
   illus: 'bold modern editorial illustration — simplified shapes, confident forms, subtle paper grain, a limited palette built from the brand colours',
 };
+// 60-30-10 colour plan: on-brand without turning skin, wood and food into brand colours
+function colourRule(b, tone) {
+  const P = pal(b), n = b.colorNames || {}, c = k => `${n[k] ? n[k] + ' ' : ''}${P[k]}`;
+  return `Colour plan (60-30-10): about 60% of the frame is a calm base in ${tone === 'light' ? c('light') + ' (light, airy)' : tone === 'dark' ? c('dark') + ' (deep, moody)' : c('light') + ' or ' + c('dark')} tones; about 30% is the primary ${c('primary')} on one or two large surfaces (a wall, a garment, a machine housing, a sofa); about 10% is the accent ${c('accent')} on one small detail where the eye should land. Skin, wood, metal and food keep their natural colours.`;
+}
+// where the copy sits, so the image keeps that part calm
+function zoneRule(mode, layout, aspect) {
+  const tall = aspect === '9:16';
+  if (mode === 'full') return `Text area: the top ${tall ? '35%' : '30%'} of the frame is simple and calm (a plain wall, sky, ceiling or soft out-of-focus background) to hold a big headline; the subject and action sit in the lower two thirds; the bottom-left corner stays simple for the logo.`;
+  if (layout === 'photo') return `Text area: the bottom 45% of the frame is calm and low in detail (floor, table top, soft background) because the headline is printed there; the subject and action sit in the upper half.`;
+  return `Framing: the subject sits in the centre with generous space on every side, because the image is cropped into a box next to the text; nothing important touches the edges.`;
+}
 const styleLine = st => ART_STYLES[st] ? `Art style (required, name it in the first words): ${ART_STYLES[st]}.` : `Art style: pick the one that will stop the scroll for this brand's audience and name it in the first words. Options: (a) ${ART_STYLES['3d']} — for consumer apps, playful or lifestyle brands and anything about people's everyday frustrations; (b) ${ART_STYLES.photo} — for craft, premium, real products and B2B; (c) ${ART_STYLES.illus} — for abstract or technical topics.`;
 /* ================= product screenshots: pick the right screen, find the part worth enlarging ================= */
 const shotWords = p => str(p && p.name).toLowerCase().replace(/\.[a-z0-9]+$/, '').split(/[^a-z0-9ąčęėįšųūž]+/).filter(w => w.length > 2);
@@ -1063,7 +1075,8 @@ async function refocus(id, pic) {
   try { await focusUI([e.it], brandOf(e.c), null, pic); } finally { e.it._drawing = false; persist(e.c); repaintItem(id); }
 }
 async function artDirect(b, br, type, list, signal) {
-  const rows = list.map((it, i) => `${i}. headline: "${type === 'social' ? it.hook : it.headline}" | line under it: "${(type === 'social' ? it.sub : it.subhead) || ''}" | text: "${String((type === 'social' ? it.caption : it.primaryText) || '').slice(0, 260)}" | format: ${it.aspect || '4:5'}`).join('\n');
+  const full = br && br.mode === 'full', screen = full && isProductBrand(b) && arr(b.photos).length;
+  const rows = list.map((it, i) => `${i}. headline: "${type === 'social' ? it.hook : it.headline}" | line under it: "${(type === 'social' ? it.sub : it.subhead) || ''}" | text: "${String((type === 'social' ? it.caption : it.primaryText) || '').slice(0, 260)}" | format: ${it.aspect || '4:5'} | ${zoneRule(full ? 'full' : 'layout', it.layout, it.aspect || '4:5')}`).join('\n');
   const prompt = `You are an award-winning art director who makes social ads people stop scrolling for. Invent the visual for each piece below.
 Brand DNA:
 ${brandCtx(b)}
@@ -1076,22 +1089,24 @@ ${rows}
 How to work (silently): for each piece brainstorm three different concepts, score each on (1) stops the scroll, (2) the message is understood in one second with no caption, (3) could only be this brand's ad, never a stock photo, (4) emotion or humour — then keep only the winner.
 What a winning concept looks like:
 - ONE moment with tension or payoff: the customer's painfully familiar "before" (slightly exaggerated, a little funny) or the satisfying "after". People have clear faces, emotions and body language.
-- 2-4 story props that explain the situation by themselves. Tiny readable words on props are welcome (max 3 words each, in the copy language), e.g. sticky notes, a phone lock-screen notification, a label, a note on the fridge.
-- A specific place with 2-3 concrete details, lit and colour-graded in the brand colours (name them with hex codes) so the frame is recognisably on-brand.
-- The top third of the frame is calmer and darker, to hold a big headline.
+- 2-4 story props that explain the situation by themselves. ${full ? 'Tiny readable words on props are welcome (max 3 words each, in the copy language), e.g. sticky notes, a label, a note on the fridge — the image model renders them.' : 'No readable words anywhere in the image (the copy is added in the layout): signs, notes, packaging and screens stay blank or out of focus — tell the story with objects, faces and light.'}
+- A specific place with 2-3 concrete details. ${colourRule(b)} Name the colours with hex codes.
+- Respect each piece's text area or framing given in its row above.${screen ? `
+- REAL PRODUCT SCREEN: every scene includes ONE screen (laptop, monitor, tablet or a big workshop TV) that will show the real ${b.name} app — the image model receives the actual screenshot. Place it in the lower two thirds, angled towards the viewer, large enough to recognise (about a third of the frame), with the person using it or reacting to what it shows. Do not describe what is on the screen.` : ''}
 - Different cast, place and moment for every piece. Vary the camera too: one wide scene, one close-up on a telling detail, one unusual angle (from inside a cupboard, from above, over a shoulder).
 - If the brand sells a physical product or craft, the real product, material or work is the hero of at least half of the concepts — shown in use, in a real home or workshop, with a human reaction to it.
 - Describe it so a stranger could paint it: who (age, clothes, expression), doing what, where, with which props, in what light. No abstract words like "showcasing", "symbolizing", "conveying".
 - The image must still make sense with the sound off and the caption hidden: the headline asks or states, the scene answers.
-Forbidden: people smiling at a phone or laptop, friends chatting at a café, handshakes, a hand holding a phone with an app screen, flat-lay desks, coffee cups, generic offices, invented app screenshots, floating icons.
+Forbidden: people smiling at a phone or laptop, friends chatting at a café, handshakes, ${screen ? 'stock-style hands holding a phone' : 'a hand holding a phone with an app screen'}, flat-lay desks, coffee cups, generic offices, invented app screen contents, floating icons, holograms.
 Two examples of the level expected (other brands — do not reuse their content):
 - Meal-kit brand, headline "Dinner again?": "Stylized 3D animated-feature look. 6 pm in a small city kitchen: a tired dad in a wrinkled work shirt stares into a blindingly bright, almost empty fridge holding only a lemon, a jar of mustard and a sticky note reading 'Buy food!!'; behind him two kids at the counter bang spoons on empty plates, a dog holds its bowl in its mouth. Low camera from inside the fridge looking out, cold fridge light on his face against a warm tomato-red (#E5482D) kitchen glow, cream (#FFF4E0) tiles, the dark upper cabinets fill the top third of the frame."
 - Bike repair shop, headline "That noise isn't normal.": "Cinematic editorial photography. A commuter in a rain jacket frozen mid-pedal at a red light, wincing, as every pedestrian at the crossing turns to look at her squealing rusty chain; a pigeon takes off in fright. Shot at wheel height with a 35mm lens, the orange-rusted chain sharp in the foreground, her face soft behind, wet asphalt reflecting teal (#0FA3B1) shop neon and amber (#F2A900) street light, dusk sky dark across the top third."
 For each piece also give "onImage": the headline to print on the image — 2-6 words, in the copy language, a question or punchy statement that the scene answers. Keep the given headline if it is already that short and sharp.
-Write each concept as one flowing paragraph (a scene description, never a keyword list) in this order, the way Google's Nano Banana guide recommends: (1) art style and shot type; (2) subject — who or what, with concrete materials and clothing ("birch plywood with white edge banding", not "furniture"); (3) action — the exact moment; (4) location with 2-3 concrete details; (5) composition — camera angle, lens and aperture (e.g. "low angle, 35mm, f/2.8, shallow depth of field"), what is sharp, and the calm darker top third for the headline; (6) lighting — a named setup ("soft window light from the left", "warm practical lamps with cool rim light"); (7) colour grading in the brand colours with hex codes. Describe what IS in the frame (positive wording: "bare white wall", not "no posters").
-Reply with only JSON: {"concepts":[{"i":0,"onImage":"","concept":"one English paragraph, 90-140 words, starting with the art style"}]}`;
+And "tone": "light" if the text area of your scene is light (a bright wall, daylight, pale background — the headline will be dark) or "dark" if it is dark (night, shadow, dark wall — the headline will be white). Pick what suits the brand palette: brands with a light base colour usually look best bright and airy.
+The concepts go to Google's Nano Banana Pro image model, which understands full sentences and reasons about the scene. Write each concept as one flowing paragraph (a scene description, never a keyword list) in this order: (1) art style and shot type; (2) subject — who or what, with concrete materials and clothing ("birch plywood with white edge banding", not "furniture"; "a man in his 40s in a dusty navy work jacket", not "a worker"); (3) action — the exact moment; (4) location with 2-3 concrete details; (5) composition — camera angle, lens and aperture (e.g. "low angle, 35mm, f/2.8, shallow depth of field"), what is sharp, where the subject sits, and the calm text area for this piece; (6) lighting — a named setup ("soft window light from the left", "warm practical lamps with cool rim light"); (7) the colour plan with hex codes. Describe what IS in the frame (positive wording: "bare white wall", not "no posters").
+Reply with only JSON: {"concepts":[{"i":0,"onImage":"","tone":"dark","concept":"one English paragraph, 100-150 words, starting with the art style"}]}`;
   const d = await ask(prompt, { signal });
-  pickList(d, ['concepts', 'items']).forEach(x => { const it = x && list[+x.i]; if (!it || !str(x.concept)) return; it.fullAdPrompt = str(x.concept); it.imagePrompt = str(x.concept); if (str(x.onImage)) it.onImg = str(x.onImage); });
+  pickList(d, ['concepts', 'items']).forEach(x => { const it = x && list[+x.i]; if (!it || !str(x.concept)) return; it.fullAdPrompt = str(x.concept); it.imagePrompt = str(x.concept); if (str(x.onImage)) it.onImg = str(x.onImage); it.tone = x.tone === 'light' ? 'light' : 'dark'; });
 }
 function imgRule(b, br, ar) {
   return `"imagePrompt": one dense English paragraph (90-150 words) for an AI image model, describing ONE scroll-stopping image for THIS piece. It must dramatize the hook so the message is understood in one second: the customer's frustrating "before" moment or the relieving "after" moment, with 2-3 specific story props that make it obvious; for product and craft brands show the real product, material or work in action instead (real materials, machines, rooms, people at work, finished pieces in real homes). Never a generic stock scene such as smiling people holding a phone or shaking hands. ${styleLine(br && br.style)} Write it in this order:
@@ -1764,40 +1779,53 @@ function pumpArt() {
 async function refBlob(ref) { const u = fileURL(ref); if (!u) return null; try { const bl = await (await fetch(u)).blob(); return bl.size > 1.5e6 ? await downscale(bl, 1400, 'image/jpeg', .85) : bl; } catch { return null; } }
 async function refBlobs(refs, max = 3) { const out = []; for (const r of arr(refs).slice(0, max)) { const bl = await refBlob(r); if (bl) out.push(bl); } return out; }
 function photoPrompt(it, b, nRefs, aspect) {
-  const P = pal(b), base = str(it.imagePrompt);
-  const guard = `Brand: ${b.name} (${b.industry || ''}). Colour harmony with ${P.primary}, ${P.secondary} and ${P.accent}. ${ART_STYLES[it.style] ? 'Art style: ' + ART_STYLES[it.style] + '.' : 'Authentic, premium but believable.'}
-Finish: crisp professional detail, natural skin and material textures, realistic hands, believable proportions, clean plain surfaces (walls, screens and packaging carry no writing). The image contains no text, no letters, no logos and no watermarks. Aspect ratio ${aspect}.`;
-  const refNote = nRefs ? `\nUse the attached image${nRefs > 1 ? 's' : ''} as the style reference only: match ${nRefs > 1 ? 'their' : 'its'} lighting, colour grading, lens look and mood, while the people, place and objects come from the description above.` : '';
-  return 'Render this image. ' + (base.length > 120 ? base : `${base || it.hook || it.headline || b.description || ''}\n${visualCtx(b)}`) + '\n' + guard + refNote;
+  const base = str(it.imagePrompt), aud = str(b.audience).slice(0, 160).replace(/[\s.;,]+$/, '');
+  const scene = base.length > 120 ? base : `${base || it.hook || it.headline || b.description || ''}\n${visualCtx(b)}\n${styleLine(it.style)}`;
+  return `${nRefs ? `Image${nRefs > 1 ? 's 1-' + nRefs + ' are' : ' 1 is'} the brand's style reference: match ${nRefs > 1 ? 'their' : 'its'} lighting, colour grading, lens look and mood only — the people, place and objects come from the description below.\n\n` : ''}Create the image for a ${b.name} social media ad${b.industry ? ' (' + b.industry + ')' : ''}${aud ? ', made for ' + aud : ''}. The headline and logo are added later in the layout, so this is a clean picture without any type.
+
+SCENE
+${scene}
+
+${zoneRule('layout', it.layout, aspect)}
+${colourRule(b)}
+Finish: looks like a real campaign shot by a top photographer or studio — crisp focus on the subject, natural skin and material textures, realistic hands with five fingers, believable proportions, clean background without clutter.
+The frame contains no text, letters, numbers, logos or watermarks: signs, notes, packaging and screens are blank or softly out of focus.
+Aspect ratio ${aspect}.`;
 }
 function fullPrompt(it, b, type, aspect, nRefs, logoOver, shot) {
-  const P = pal(b), lang = langName((b && b.language) || S.lang), tall = aspect === '9:16';
+  const P = pal(b), lang = langName((b && b.language) || S.lang), tall = aspect === '9:16', light = it.tone === 'light';
   const head = str(it.onImg) || str(type === 'social' ? it.hook : it.headline), sub = str(type === 'social' ? it.sub : it.subhead);
   const hl = str(it.highlight) && head.toLowerCase().includes(str(it.highlight).toLowerCase()) ? str(it.highlight) : '';
-  const g1 = P.accent, g2 = contrast(P.secondary, '#1a1a1a') > 3 ? P.secondary : P.light;
-  const font = (b.fonts && b.fonts.heading) || 'a geometric sans-serif';
-  return `Design a finished, scroll-stopping ${type === 'social' ? 'Instagram and Facebook post' : 'paid social ad'} for ${b.name} (${b.industry || ''}): ONE full-bleed image with the typography designed into it, at the level of a top creative agency.
+  const font = (b.fonts && b.fonts.heading) || 'a geometric sans-serif', aud = str(b.audience).slice(0, 160).replace(/[\s.;,]+$/, '');
+  // headline colours that read on the scene's text area
+  const ink = light ? (contrast(P.dark, '#f4f4f4') > 7 ? P.dark : '#141414') : '#ffffff';
+  const pop = light ? [P.primary, P.accent].find(x => contrast(x, '#f4f4f4') >= 3) || ink : [P.accent, P.secondary, P.light].find(x => contrast(x, '#1a1a1a') >= 3) || '#ffffff';
+  const nStyle = nRefs - (shot ? 1 : 0);
+  const refs = [shot ? `Image 1 is a real screenshot of the ${b.name} app (the product screen, see below).` : '', nStyle > 0 ? `${shot ? (nStyle > 1 ? `Images 2-${nStyle + 1} show` : 'Image 2 shows') : (nStyle > 1 ? `Images 1-${nStyle} show` : 'Image 1 shows')} the design style to match: copy the type treatment, text placement, colour mood and level of finish, never their content or words.` : ''].filter(Boolean).join('\n');
+  return `${refs ? refs + '\n\n' : ''}Design a finished, scroll-stopping ${type === 'social' ? 'Instagram and Facebook post' : 'paid social ad'} for ${b.name}${b.industry ? ' (' + b.industry + ')' : ''}${aud ? ', made for ' + aud : ''}: ONE full-bleed image with the typography designed into it, at the level of a top creative agency's campaign.
 
-SCENE AND STYLE
+SCENE
 ${it.fullAdPrompt || it.imagePrompt || head}
 ${it.fullAdPrompt ? '' : styleLine(it.style)}
-Colour: the whole scene is lit and colour-graded with the brand palette — primary ${P.primary}, secondary ${P.secondary}, accent ${P.accent}, dark ${P.dark}, light ${P.light}. Ambient light, walls, clothing and props pick up these colours, so the image is recognisably this brand even without a logo.
+${colourRule(b, light ? 'light' : 'dark')}
+${zoneRule('full', null, aspect)}${shot ? `
+
+PRODUCT SCREEN
+Show Image 1 on the one screen in the scene (laptop, monitor, tablet or workshop TV), facing the viewer with gentle perspective, sharp and evenly lit, about a third of the frame. Reproduce it faithfully — same layout, colours, panels and drawings. Where its text is too small to copy exactly, render it as soft unreadable lines; never invent words on the screen.` : ''}
 
 TYPOGRAPHY — spell every word exactly as written (${lang}, keep every diacritic)
-- Headline: "${head}" — top-left, ${tall ? 'starting about 12% below the top edge' : 'inside a 6% margin'}, left-aligned, 2-3 lines, huge (each line about ${tall ? 6 : 8}% of the image height), extra-bold geometric sans-serif similar to ${font}, tight line spacing.
-- ${hl ? `The words "${hl}" are filled with a smooth gradient from ${g1} to ${g2}; all other headline words are solid white.` : `The first headline line is filled with a smooth gradient from ${g1} to ${g2}; the remaining lines are solid white.`}
-${sub ? `- Subline: "${sub}" — directly under the headline, one line, about 2.6% of the image height, semi-bold, white.` : ''}
-${type === 'ads' && it.cta ? `- Button: a rounded pill in ${P.accent} with the text "${it.cta}", bottom-right, about 6% of the image height.` : ''}
-- The headline sits over a naturally darker, calmer part of the scene with a soft vignette so it reads perfectly. Never put a box, card, banner or solid panel behind the text.
-- No other text anywhere, except the few prop words named in the scene. No hashtags, URLs, fake app screens or watermarks.
+- Headline: "${head}" — top-left, ${tall ? 'starting about 12% below the top edge' : 'inside a 6% margin'}, left-aligned, 2-3 lines, huge (each line about ${tall ? 6 : 8}% of the image height), extra-bold geometric sans-serif similar to ${font}, tight line spacing, ${light ? 'set in ' + ink : 'white'}.
+- ${hl ? `The words "${hl}" are set in ${pop}; all other headline words in ${light ? ink : 'white'}.` : `The last headline line is set in ${pop}; the other lines in ${light ? ink : 'white'}.`}
+${sub ? `- Subline: "${sub}" — directly under the headline, one line, about 2.6% of the image height, semi-bold, ${light ? ink : 'white'}.` : ''}
+${type === 'ads' && it.cta ? `- Button: a rounded pill in ${P.accent} with the text "${it.cta}" in ${contrast(P.accent, '#ffffff') >= 3 ? 'white' : '#141414'}, bottom-right, about 6% of the image height.` : ''}
+- The headline sits directly on the calm ${light ? 'light' : 'dark'} part of the scene${light ? '' : ' with a soft natural vignette'} so it reads perfectly at phone size — no box, card, banner, panel or outline behind any text.
+- No other text anywhere except the few prop words named in the scene: no hashtags, URLs, prices, fake labels or watermarks.
 
 BRANDING
-${logoOver ? '- Keep the bottom-left corner (about 40% of the width and 11% of the height) free of text and busy detail: the real logo is added there afterwards. Do not draw any logo or brand name yourself.' : `- Bottom-left: the brand name "${b.name}" as a small clean bold white wordmark, about 4% of the image height. No invented icon or symbol.`}
-${shot ? `
-PRODUCT SCREEN: the FIRST attached image is a real screenshot of the ${b.name} app. Show it on one device in the scene (a laptop, monitor or tablet that fits the place), facing the viewer with gentle perspective, big enough to recognise (about 35-45% of the frame), sharp and well lit. Reproduce the screen faithfully — same layout, colours, panels and drawings; where text is too small to copy exactly, keep it as soft unreadable lines rather than inventing words. The device sits below the headline area.` : ''}
-${nRefs - (shot ? 1 : 0) > 0 ? `
-STYLE REFERENCE: the ${shot ? 'other attached images show' : nRefs > 1 ? 'attached images show' : 'attached image shows'} the design style to match — copy the type treatment, text placement, colour mood and level of finish, but create a new scene for this brand and use only the text above.` : ''}
-COMPOSITION: full-bleed edge to edge, one continuous scene, one clear focal story; rich believable detail with real materials and textures; natural hands and faces; a crisp professional finish like a top agency campaign shot on a full-frame camera. Aspect ratio ${aspect}.`;
+${logoOver ? '- The real logo is added afterwards in the bottom-left corner (about 40% of the width, 11% of the height): keep that corner plain and free of text. Do not draw any logo, icon or brand name.' : `- Bottom-left: the brand name "${b.name}" as a small clean bold wordmark in ${light ? ink : 'white'}, about 4% of the image height. No invented icon or symbol.`}
+
+FINISH
+Full-bleed edge to edge, one continuous scene with one clear focal story, no borders, frames, collage or split panels. Real materials and textures, natural faces and hands with five fingers, crisp focus on the subject, shot like a premium campaign on a full-frame camera. Aspect ratio ${aspect}.`;
 }
 async function checkDesign(blob, it, b, type) {
   const head = str(it.onImg) || str(type === 'social' ? it.hook : it.headline), sub = str(type === 'social' ? it.sub : it.subhead);
@@ -1808,10 +1836,21 @@ Check the attached image:
 1. Is every expected text present and spelled exactly (every letter and diacritic)? Read the image text out letter by letter before judging.
 2. Is there any other large text, gibberish lettering, watermark, or a logo or brand mark that was invented?
 3. Is the headline easy to read at phone size (big, high contrast, not covered, not cut off)?
-4. Any obvious visual defects (broken hands or faces, duplicated limbs, melted objects)?
+4. Any obvious visual defects (broken hands or faces, extra or missing fingers, duplicated limbs, melted objects, warped straight lines)?
+5. Is there a solid box, banner or panel behind the headline, or a border, frame or collage layout?
 Small words on props inside the scene (sticky notes, labels, signs) and small or soft text inside a device screen showing the app are allowed.
 Reply with only JSON: {"ok":true|false,"problems":["short, concrete instruction to the designer for each problem"]}`, { images: [small] });
   return { ok: d && d.ok !== false, problems: arr(d && d.problems).map(str).filter(Boolean).slice(0, 5) };
+}
+async function checkPhoto(blob) {
+  const small = await downscale(blob, 1024, 'image/jpeg', .85);
+  const d = await ask(`You are a strict art director checking an AI-made photo for a social ad, before the headline is added.
+Check the attached image:
+1. Any text, letters, numbers, gibberish lettering, logos or watermarks?
+2. Any visual defects: broken or extra fingers, distorted faces, duplicated limbs, melted or impossible objects, warped straight lines?
+3. Does it look like a cheap stock photo or obviously artificial (plastic skin, over-smoothed, oversaturated)?
+Reply with only JSON: {"ok":true|false,"problems":["short, concrete instruction to the photographer for each problem"]}`, { images: [small] });
+  return { ok: d && d.ok !== false, problems: arr(d && d.problems).map(str).filter(Boolean).slice(0, 4) };
 }
 async function drawArt(id) {
   const e = S.idx.get(id); if (!e) return;
@@ -1833,7 +1872,12 @@ async function drawArt(id) {
     }
     if (c.engine === 'photo' && c.gkey) {
       const refs = await refBlobs(arr(b.styleRefs).map(r => r.url), 3);
-      const blob = await aiImage(photoPrompt(it, b, refs.length, aspect), aspect, null, refs);
+      const pp = photoPrompt(it, b, refs.length, aspect);
+      let blob = await aiImage(pp, aspect, null, refs, { pro: true });
+      try {
+        const qc = await checkPhoto(blob);
+        if (!qc.ok && qc.problems.length) blob = await aiImage(pp + '\n\nA previous attempt was rejected. Fix exactly these problems:\n- ' + qc.problems.join('\n- '), aspect, null, refs, { pro: true });
+      } catch {}
       const img = await storeImage(blob); it.gen = img.url; it.pic = img.url; return;
     }
     const txt = await aiText(artPrompt(it, b, e.c.type), { maxTokens: 32768 });
@@ -3198,7 +3242,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 15;
+const APP_V = 16;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
