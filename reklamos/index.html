@@ -1036,6 +1036,17 @@ function matchShot(it, shots, k) {
   shots.forEach(p => { const sc = shotWords(p).filter(w => txt.includes(w)).length; if (sc > bs) { bs = sc; best = p; } });
   return (best || shots[k % shots.length]).url;
 }
+// the screenshot of the app this piece is about: by file name first, otherwise the AI reads the screenshots
+async function bestShot(it, b, signal) {
+  const shots = arr(b.photos); if (!shots.length) return null;
+  const txt = [it.onImg, it.hook, it.headline, it.eyebrow, it.sub, it.subhead, it.caption, it.primaryText].map(str).join(' ').toLowerCase();
+  let best = null, bs = 0; shots.forEach(p => { const sc = shotWords(p).filter(w => txt.includes(w)).length; if (sc > bs) { bs = sc; best = p; } });
+  if (best) return best.url;
+  if (shots.length === 1) return shots[0].url;
+  const tmp = { eyebrow: it.eyebrow, hook: it.onImg || it.hook || it.headline, sub: [it.sub || it.subhead, str(it.caption || it.primaryText).slice(0, 200)].filter(Boolean).join(' — '), callout: '', uiTitle: '' };
+  try { await focusUI([tmp], b, signal); } catch {}
+  return tmp.pic || shots[0].url;
+}
 async function shotBlob(ref) { const u = fileURL(ref); if (!u) return null; try { return await downscale(await (await fetch(u)).blob(), 1400, 'image/jpeg', .9); } catch { return null; } }
 async function focusUI(items, b, signal, onlyPic) {
   const all = []; for (const p of arr(b.photos).slice(0, 8)) { const bl = await shotBlob(p.url); if (bl) all.push({ p, bl }); }
@@ -1859,7 +1870,8 @@ async function drawArt(id) {
     if (it.full) {
       if (!c.gkey) throw { code: 'no_key' };
       const shots = arr(b.photos), useShot = isProductBrand(b) && shots.length;
-      const shotB = useShot ? await refBlob(it.shotRef || (it.shotRef = matchShot(it, shots, Math.floor(Math.random() * shots.length)))) : null;
+      if (useShot && !it.shotRef) it.shotRef = await bestShot(it, b);
+      const shotB = useShot && it.shotRef ? await refBlob(it.shotRef) : null;
       const refs = (shotB ? [shotB] : []).concat(await refBlobs(arr(it.refs).length ? it.refs : arr(b.styleRefs).map(r => r.url), shotB ? 2 : 3));
       const logoOver = !!((b.logo && b.logo.url) || (b.logoDark && b.logoDark.url));
       const fp = fullPrompt(it, b, e.c.type, aspect, refs.length, logoOver, !!shotB);
@@ -3242,7 +3254,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 16;
+const APP_V = 17;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
