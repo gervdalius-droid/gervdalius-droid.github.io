@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T16:16:52+00:00",
+  "title": "Design System: Dalius Gervinskas",
+  "extensions": {
+    "colorMeta": {
+      "mat": {
+        "role": "neutral",
+        "displayName": "Cutting Mat Green",
+        "canonical": "oklch(40.9% 0.070 164.4)",
+        "tonalRamp": [
+          "#000f08",
+          "#0d2c20",
+          "#234b3a",
+          "#3b6d58",
+          "#5c8f78",
+          "#86b09c",
+          "#b0d2c2",
+          "#dcf6e9"
+        ]
+      },
+      "mat-deep": {
+        "role": "neutral",
+        "displayName": "Deep Mat"
+      },
+      "mat-ink": {
+        "role": "neutral",
+        "displayName": "Mat Chalk"
+      },
+      "mat-soft": {
+        "role": "neutral",
+        "displayName": "Mat Sage"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Drawing Paper",
+        "canonical": "oklch(99.1% 0.003 106.4)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#eeeeed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Drawing Ink",
+        "canonical": "oklch(20.8% 0.007 258.4)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Pencil Line",
+        "canonical": "oklch(83.7% 0.008 253.9)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232527",
+          "#404245",
+          "#5e6166",
+          "#7f8387",
+          "#a2a5a9",
+          "#c7c9cc",
+          "#edeff1"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Panel Fill"
+      },
+      "fill-2": {
+        "role": "neutral",
+        "displayName": "Panel Fill 2"
+      },
+      "dim": {
+        "role": "primary",
+        "displayName": "Dimension Blue",
+        "canonical": "oklch(48.5% 0.133 254.6)",
+        "tonalRamp": [
+          "#000a24",
+          "#02244b",
+          "#144277",
+          "#2962a5",
+          "#4b84ca",
+          "#78a8e4",
+          "#a5ccfe",
+          "#d4f1ff"
+        ]
+      },
+      "dim-deep": {
+        "role": "primary",
+        "displayName": "Deep Dimension Blue"
+      },
+      "dim-soft": {
+        "role": "primary",
+        "displayName": "Blue Wash"
+      },
+      "dowel": {
+        "role": "secondary",
+        "displayName": "Dowel Teal",
+        "canonical": "oklch(54.2% 0.088 177.7)",
+        "tonalRamp": [
+          "#00100b",
+          "#002d25",
+          "#054d42",
+          "#1c7061",
+          "#449282",
+          "#75b3a5",
+          "#a4d5c9",
+          "#d3f8ee"
+        ]
+      },
+      "dowel-ink": {
+        "role": "secondary",
+        "displayName": "Deep Teal"
+      },
+      "cam": {
+        "role": "tertiary",
+        "displayName": "Cam Orange",
+        "canonical": "oklch(62.7% 0.162 46.2)",
+        "tonalRamp": [
+          "#210000",
+          "#480c00",
+          "#732400",
+          "#a23d00",
+          "#c86026",
+          "#e48b5f",
+          "#ffb592",
+          "#ffe0c5"
+        ]
+      },
+      "cam-ink": {
+        "role": "tertiary",
+        "displayName": "Burnt Cam"
+      },
+      "panel-top": {
+        "role": "neutral",
+        "displayName": "Panel Top"
+      },
+      "panel-front": {
+        "role": "neutral",
+        "displayName": "Panel Front"
+      },
+      "panel-side": {
+        "role": "neutral",
+        "displayName": "Panel Side"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Sheet-1 h1 only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One per sheet."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Detail views, products, experience groups."
+      },
+      "dimension": {
+        "displayName": "Dimension",
+        "purpose": "Numbers inside dimension lines, always blue."
+      },
+      "view-title": {
+        "displayName": "View Title",
+        "purpose": "Underlined drawing label placed under its heading or view."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Opening paragraph, max 34ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running prose, max 62ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase definition terms in detail views."
+      },
+      "field-label": {
+        "displayName": "Field Label",
+        "purpose": "Caption above each title-block value."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-on-mat",
+        "value": "0 22px 48px -22px rgba(4,20,12,.65), 0 3px 8px -2px rgba(4,20,12,.35)",
+        "purpose": "Every paper sheet lifting off the mat."
+      },
+      {
+        "name": "lifted-sheet",
+        "value": "0 30px 80px -20px rgba(0,0,0,.6)",
+        "purpose": "Detail-sheet dialog, over a rgba(14,40,28,.72) backdrop."
+      },
+      {
+        "name": "pin",
+        "value": "0 3px 8px -2px rgba(0,0,0,.35)",
+        "purpose": "Numbered pins sitting over a screenshot."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "The one easing curve for transforms and the load explode."
+      },
+      {
+        "name": "load-explode",
+        "value": "1700ms after a 650ms delay",
+        "purpose": "The single authored load moment: assembled cabinet comes apart to exploded; reduced motion renders exploded static."
+      },
+      {
+        "name": "state",
+        "value": ".15s-.25s",
+        "purpose": "Colour, fill and border changes on hover, focus and hot linkage."
+      },
+      {
+        "name": "dialog-in",
+        "value": ".45s translateY(26px) to none",
+        "purpose": "Detail sheet rising; off under reduced motion."
+      },
+      {
+        "name": "row-flash",
+        "value": "1.6s blue-wash fade",
+        "purpose": "Marks a parts-list row jumped to from elsewhere."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "ga-stack",
+        "value": "1060px"
+      },
+      {
+        "name": "columns-stack",
+        "value": "900px"
+      },
+      {
+        "name": "rail-scroll",
+        "value": "760px"
+      },
+      {
+        "name": "phone",
+        "value": "620px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Blue squared action, one per view at most.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">See the work <svg width=\"16\" height=\"10\" viewBox=\"0 0 16 10\" aria-hidden=\"true\"><path d=\"M8 1v8M4 5l4 4 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></a>",
+      "css": ".ds-btn{font-family:var(--f,'Archivo',system-ui,sans-serif);display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;font-size:16px;font-weight:620;text-decoration:none;border:2px solid var(--ink,#16181b);background:var(--paper,#fcfcfa);color:var(--ink,#16181b);border-radius:0;transition:background .2s,color .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--dim,#1f5fa8);outline-offset:3px}.ds-btn-primary{background:var(--dim,#1f5fa8);border-color:var(--dim,#1f5fa8);color:#fff}.ds-btn-primary:hover{background:#174b86;border-color:#174b86}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper button with ink border; inverts to ink on hover.",
+      "html": "<a class=\"ds-btn2\" href=\"#\">Open detail sheet</a>",
+      "css": ".ds-btn2{font-family:var(--f,'Archivo',system-ui,sans-serif);display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;font-size:16px;font-weight:620;text-decoration:none;border:2px solid var(--ink,#16181b);background:var(--paper,#fcfcfa);color:var(--ink,#16181b);border-radius:0;transition:background .2s,color .2s}.ds-btn2:hover{background:var(--ink,#16181b);color:var(--paper,#fcfcfa)}.ds-btn2:focus-visible{outline:2px solid var(--dim,#1f5fa8);outline-offset:3px}"
+    },
+    {
+      "name": "On-mat Button",
+      "kind": "button",
+      "refersTo": "button-on-mat",
+      "description": "Chalk outline button used on the green mat top bar.",
+      "html": "<div class=\"ds-mat\"><a class=\"ds-btn-mat\" href=\"#\">Contact</a></div>",
+      "css": ".ds-mat{background:#164532;padding:16px}.ds-btn-mat{font-family:var(--f,'Archivo',system-ui,sans-serif);display:inline-flex;align-items:center;min-height:38px;padding:0 14px;font-size:14.5px;font-weight:620;text-decoration:none;border:2px solid #e6efe9;background:transparent;color:#e6efe9;transition:background .2s,color .2s}.ds-btn-mat:hover{background:#e6efe9;color:#164532}.ds-btn-mat:focus-visible{outline:2px solid #1f5fa8;outline-offset:3px}"
+    },
+    {
+      "name": "Sheet Index Nav",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Sticky deep-mat top bar; sheets as numbered rings plus labels.",
+      "html": "<nav class=\"ds-bar\"><b class=\"ds-me\">Dalius Gervinskas</b><a href=\"#\" aria-current=\"true\"><i>1</i>Arrangement</a><a href=\"#\"><i>2</i>Details</a><a href=\"#\"><i>3</i>Process</a></nav>",
+      "css": ".ds-bar{font-family:var(--f,'Archivo',system-ui,sans-serif);display:flex;align-items:center;gap:4px;height:60px;padding:0 20px;background:rgba(22,69,50,.94);color:#e6efe9}.ds-me{font-weight:700;font-stretch:80%;font-size:18px;margin-right:16px}.ds-bar a{display:flex;align-items:center;gap:8px;padding:7px 11px;font-size:14.5px;font-weight:520;text-decoration:none;color:#a9c6b6;border-radius:2px;transition:color .2s,background .2s}.ds-bar a i{font-style:normal;display:grid;place-items:center;width:21px;height:21px;border:1.5px solid currentColor;border-radius:50%;font-size:11.5px;font-weight:700}.ds-bar a:hover{color:#fff}.ds-bar a[aria-current=true]{color:#fff;background:rgba(255,255,255,.1)}.ds-bar a:focus-visible{outline:2px solid #1f5fa8;outline-offset:3px}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Square inked toggle with a muted count; pressed inverts.",
+      "html": "<div><button class=\"ds-chip\" aria-pressed=\"true\">All <small>26</small></button> <button class=\"ds-chip\" aria-pressed=\"false\">Production <small>8</small></button></div>",
+      "css": ".ds-chip{font-family:var(--f,'Archivo',system-ui,sans-serif);display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1.5px solid var(--ink,#16181b);font-size:14.5px;font-weight:600;background:var(--paper,#fcfcfa);color:var(--ink,#16181b);cursor:pointer;transition:background .2s,color .2s}.ds-chip small{font-size:12.5px;color:#6b717a;font-weight:600}.ds-chip:hover{background:#efefec}.ds-chip[aria-pressed=true]{background:var(--ink,#16181b);color:var(--paper,#fcfcfa)}.ds-chip[aria-pressed=true] small{color:#dfe1dd}.ds-chip:focus-visible{outline:2px solid #1f5fa8;outline-offset:3px}"
+    },
+    {
+      "name": "Status Marks",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Pattern plus colour plus word: in use, live, in progress, built.",
+      "html": "<div class=\"ds-sts\"><span class=\"ds-st use\"><i></i>In use</span><span class=\"ds-st live\"><i></i>Live</span><span class=\"ds-st prog\"><i></i>In progress</span><span class=\"ds-st built\"><i></i>Built</span></div>",
+      "css": ".ds-sts{font-family:var(--f,'Archivo',system-ui,sans-serif);display:flex;flex-wrap:wrap;gap:8px 20px}.ds-st{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:560}.ds-st i{width:12px;height:12px;border-radius:50%;border:1.75px solid #16181b}.ds-st.use i{background:#24806f;border-color:#24806f}.ds-st.use{color:#1b6457}.ds-st.live i{border-color:#1f5fa8;background:radial-gradient(circle,#1f5fa8 0 3px,transparent 3.5px)}.ds-st.live{color:#1f5fa8}.ds-st.prog i{border-color:#d4621f;background:linear-gradient(90deg,#d4621f 50%,transparent 50%)}.ds-st.prog{color:#a4460c}.ds-st.built i{border-color:#6b717a;border-style:dashed}.ds-st.built{color:#6b717a}"
+    },
+    {
+      "name": "Dimension Line",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "A key number drawn as a blue measurement with arrowheads.",
+      "html": "<div class=\"ds-dim\"><div class=\"m\"><i></i><b>~10%</b><i></i></div><span>less board material<em>with Nesting</em></span></div>",
+      "css": ".ds-dim{font-family:var(--f,'Archivo',system-ui,sans-serif);display:grid;gap:8px;width:220px;background:#fcfcfa}.ds-dim .m{position:relative;height:34px;display:grid;place-items:center;color:#1f5fa8}.ds-dim .m::before{content:'';position:absolute;left:1px;right:1px;top:50%;border-top:1.5px solid #1f5fa8}.ds-dim .m::after{content:'';position:absolute;inset:4px 0;border-left:1.5px solid #1f5fa8;border-right:1.5px solid #1f5fa8}.ds-dim .m i{position:absolute;top:50%;width:0;height:0;border-style:solid;margin-top:-4.5px}.ds-dim .m i:first-child{left:2px;border-width:4.5px 11px 4.5px 0;border-color:transparent #1f5fa8 transparent transparent}.ds-dim .m i:last-of-type{right:2px;border-width:4.5px 0 4.5px 11px;border-color:transparent transparent transparent #1f5fa8}.ds-dim .m b{position:relative;z-index:1;background:#fcfcfa;padding:0 10px;font-size:2rem;font-weight:700;font-stretch:76%;line-height:1;font-variant-numeric:tabular-nums}.ds-dim>span{font-size:15px;line-height:1.35;color:#474c54;text-align:center}.ds-dim>span em{display:block;font-style:normal;color:#6b717a;font-size:13.5px;margin-top:2px}"
+    },
+    {
+      "name": "Parts Table with Balloons",
+      "kind": "custom",
+      "refersTo": "table-row-hot",
+      "description": "Ruled parts table; hovering a row fills it blue-wash and turns its balloon blue.",
+      "html": "<table class=\"ds-parts\"><thead><tr><th>Pos.</th><th>worxmax app</th><th>Status</th></tr></thead><tbody><tr><td><span class=\"b\">1</span></td><td>Production</td><td>In use</td></tr><tr><td><span class=\"b\">2</span></td><td>Nesting</td><td>Live</td></tr></tbody></table>",
+      "css": ".ds-parts{font-family:var(--f,'Archivo',system-ui,sans-serif);border-collapse:collapse;font-size:14.5px;border:2px solid #16181b;background:#fcfcfa;color:#16181b;min-width:320px}.ds-parts th{text-align:left;font-weight:650;font-size:12px;padding:6px 10px;border-bottom:2px solid #16181b;background:#efefec}.ds-parts td{padding:0 10px;height:34px;border-bottom:1px solid #e1e3e5}.ds-parts tr:last-child td{border-bottom:0}.ds-parts tbody tr{cursor:pointer;transition:background .15s}.ds-parts .b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #16181b;font-size:12px;font-weight:750}.ds-parts tbody tr:hover{background:#e6eef8}.ds-parts tbody tr:hover .b{background:#1f5fa8;border-color:#1f5fa8;color:#fff}"
+    },
+    {
+      "name": "Title Block",
+      "kind": "card",
+      "refersTo": "title-block-go",
+      "description": "Ruled cells with small field labels, ending in the blue Get in touch bar.",
+      "html": "<div class=\"ds-tb\"><div class=\"nm\">Dalius Gervinskas</div><div><small>Sheet</small><b>1 of 6</b></div><div><small>Scale</small><b>1:1</b></div><div class=\"go\"><a href=\"#\">Get in touch <span>&rarr;</span></a></div></div>",
+      "css": ".ds-tb{font-family:var(--f,'Archivo',system-ui,sans-serif);display:grid;grid-template-columns:2fr 1fr 1fr;border:2px solid #16181b;background:#fcfcfa;color:#16181b;font-size:14px;min-width:420px}.ds-tb>div{padding:9px 14px;border-right:1px solid #16181b;border-bottom:1px solid #16181b}.ds-tb>div:nth-child(3){border-right:0}.ds-tb small{display:block;font-size:11px;color:#6b717a;line-height:1.25;margin-bottom:2px}.ds-tb b{font-weight:650}.ds-tb .nm{font-size:20px;font-weight:760;font-stretch:80%;text-transform:uppercase;display:flex;align-items:center}.ds-tb .go{grid-column:1/-1;padding:0;border:0}.ds-tb .go a{display:flex;justify-content:space-between;padding:14px;font-size:17px;font-weight:650;text-decoration:none;background:#1f5fa8;color:#fff;transition:background .2s}.ds-tb .go a:hover{background:#174b86}.ds-tb .go a:focus-visible{outline:2px solid #1f5fa8;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Shop Drawing Set",
+    "overview": "The site is a set of A3 manufacturing drawings laid on a green self-healing cutting mat. Each section is one sheet: off-white paper, a heavy black frame with zone ticks in the margin, linework in near-black ink at two weights, and a single measuring blue that carries every number, link and live state. The career reads as an exploded cabinet assembly whose panels are the tools; the title block, the corner of every real drawing that holds name and contact, is where the visitor gets in touch.\n\nDensity is that of a working drawing: ruled tables, small field labels, tabular figures, many thin hairlines, generous margins inside the frame. Nothing is rounded except the things a draughtsman draws round (balloons, status marks, pins). Depth exists in exactly two places: the paper lifting off the mat, and the isometric shading of the panels in the drawing. Colour beyond ink and blue is used by role only, borrowed from the cabinet creator's joint colours and recoloured to status.\n\nThe world rejects the dark card-grid developer portfolio and the cream editorial résumé. It is a document someone printed and laid down on a bench, not an app UI.",
+    "keyCharacteristics": [
+      "Green cutting mat ground with a 20px and 200px grid; paper sheets float on it.",
+      "Each sheet framed in 2px ink with A–F / 1–8 zone ticks in the margin.",
+      "Archivo variable: condensed width (72%) for lettering, normal width for text, tabular figures everywhere.",
+      "Dimension blue for measurements, links, primary actions and the hover link between drawing and table.",
+      "Status shown by mark pattern and colour together: solid teal, blue dot-in-ring, half-filled orange, dashed grey.",
+      "Numbered circle balloons, ruled parts tables, title blocks with small field labels.",
+      "Square corners, flat paper, one authored load motion."
+    ],
+    "rules": [
+      {
+        "name": "The Measured Blue Rule",
+        "body": "Blue belongs to measurement, links and the current pointer. Never use it as decoration, a section tint, or a heading colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pattern-Not-Tint Rule",
+        "body": "Status is a mark shape plus a colour plus a word: solid teal \"In use\", blue dot in a ring \"Live\", half-filled orange \"In progress\", dashed grey ring \"Built\". Never signal status by colour alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Role Colour Rule",
+        "body": "Teal and orange exist only as status marks and joint lines. They never fill a button, background or heading.",
+        "section": "colors"
+      },
+      {
+        "name": "The View Title Rule",
+        "body": "A view title sits under its heading or view, never above it as an eyebrow. It names the drawing (\"General arrangement\", \"Detail views\", \"Process sheet\") with a 2px ink underline, then an ink-3 note.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Widths Rule",
+        "body": "Condensed width is for lettering (headings, numbers, name, balloons). Text that is read in lines is never condensed.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Nothing on the paper casts a shadow except pins over screenshots. Tables, buttons, chips and title blocks are separated by ink lines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put every sheet on paper (#fcfcfa) inside a 2px ink frame on the mat, and close it with a title-block strip.",
+      "Do draw every stated number as a blue dimension line with arrowheads, not as a stat tile.",
+      "Do place the view title under its heading or view, underlined in 2px ink, with the scale or note in ink-3.",
+      "Do pair every status colour with its mark pattern and its word.",
+      "Do link drawings and tables with numbered balloons, and highlight both sides together on hover and focus.",
+      "Do use condensed Archivo (wdth 72–88) for lettering and normal width for prose, with tabular figures throughout.",
+      "Do keep corners square; keep circles for balloons, marks and pins.",
+      "Do show the reduced-motion state static and complete."
+    ],
+    "donts": [
+      "Don't build card grids with rounded corners, dark tech-portfolio panels or cream editorial résumé layouts.",
+      "Don't use blue for decoration, section tints or heading colour.",
+      "Don't let teal or orange fill a button, background or heading, or carry text in their bright form.",
+      "Don't add eyebrows or kickers above headings; the drawing's labels sit beneath.",
+      "Don't add shadows to anything on the paper except pins over screenshots; no hard offset shadows.",
+      "Don't add a second load animation or any bounce.",
+      "Don't set read-in-lines text in condensed width or below 11px."
+    ]
+  }
+}
