@@ -29,18 +29,18 @@ The tools were built for and tested in his own working furniture workshop, on re
 - Static site on GitHub Pages (repo gervdalius-droid/gervdalius-droid.github.io). Plain HTML/CSS/JS in `index.html` plus `img/`; no build step.
 - `/reklamos/` and `/p1/` are private sub-apps hosted in the same repo. They must not be linked or mentioned from the portfolio, and their files are not touched.
 - Projects shown: the ones on the previous site (floor plan, ShopFlow, Nesting, quote calculator, cabinet creator, automatic drawings, CNC operator interface, step2xxl, WorxLead, plus the full cut list), with **Whossup replacing CrewCal** everywhere and **worxmax added** (confirmed 2026-11-29).
-- Live links: ShopFlow demo gervdalius-droid.github.io/shopflow/, Whossup gervdalius-droid.github.io/whossup/ (demo with `?demo=1`), worxmax https://worxmax.com, WorxLead https://worxlead.lt.
+- Live links: ShopFlow demo gervdalius-droid.github.io/shopflow/, Whossup https://whossup.app, worxmax https://worxmax.com, WorxLead https://worxlead.lt.
 - All screenshots show sample data and say so.
 
 ## Brand Commitments
 
 - Name: Dalius Gervinskas, Vilnius, Lithuania. Contact dalius.gervinskas@gmail.com.
-- Employer company: Dėdės Baldai (keeps its name). Product brand: worxmax, lowercase. Group calendar: Whossup (ex-CrewCal; the old name is not used).
+- Employer company: Dėdės Baldai (keeps its name). Product brand: worxmax, lowercase. Group calendar: Whossup at whossup.app (the old CrewCal name is not used).
 - Voice: plain, first person, concrete numbers, no hype. English.
 
 ## Evidence on Hand
 
-- Screenshots in `img/` (sample data) for every case study; worxmax app screenshots in ~/github/db-hub/assets/apps/ (sample data); Whossup demo at `?demo=1`.
+- Screenshots in `img/` (sample data) for every case study; worxmax app screenshots in ~/github/db-hub/assets/apps/ (sample data); Whossup demo mode (`?demo=1`).
 - Numbers already stated by the user: 26 tools and products built; ~2 h a day saved for the technician; ~10% less board material with Nesting; 4–5 paid software products replaced; 2.5× revenue in two years with the same headcount; 1,284 real programs checked for the XXL rotation rule.
 - CV history: Vilnius University BSc (2013–2017), Modus Group (2017–2020), Dėdės Baldai (2020–now).
 - No testimonials, client logos or worxmax customer numbers exist. Do not invent them.
