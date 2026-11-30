@@ -1983,13 +1983,13 @@ function ring(pct, size = 22, stroke = 3) {
 const TICON = { ads: 'ads', social: 'social', email: 'email', ideas: 'ideas', video: 'video' };
 function renderSide() {
   const b = curBrand(), hist = myCreations().slice(0, 14);
-  const nav = [['home', 'nav_home'], ['ads', 'nav_ads'], ['social', 'nav_social'], ['email', 'nav_email'], ['ideas', 'nav_ideas'], ['video', 'nav_video'], ['lib', 'nav_lib'], ['brand', 'nav_brand']];
-  const navIcon = { home: 'home', ads: 'ads', social: 'social', email: 'email', ideas: 'ideas', video: 'video', lib: 'lib', brand: 'brand' };
+  const nav = [['home', 'nav_home'], ['launch', 'nav_launch'], ['ads', 'nav_ads'], ['social', 'nav_social'], ['email', 'nav_email'], ['ideas', 'nav_ideas'], ['video', 'nav_video'], ['lib', 'nav_lib'], ['brand', 'nav_brand']];
+  const navIcon = { home: 'home', launch: 'rocket', ads: 'ads', social: 'social', email: 'email', ideas: 'ideas', video: 'video', lib: 'lib', brand: 'brand' };
   const cur = S.view === 'creation' ? null : S.view;
   $('#side').innerHTML = `
     <div class="side-top"><div class="logo"><i>${icon('spark', 18)}</i><span>Reklamos Studija</span></div>
       <button type="button" class="iconbtn collapse-btn" data-act="collapse" aria-label="${esc(t(S.collapsed ? 'expand' : 'collapse'))}" title="${esc(t(S.collapsed ? 'expand' : 'collapse'))}">${icon(S.collapsed ? 'expand' : 'collapse', 20)}</button></div>
-    <nav class="nav">${nav.map(([v, k]) => `<button type="button" data-nav="${v}" ${cur === v ? 'aria-current="page"' : ''} title="${esc(t(k))}">${icon(navIcon[v], 22)}<span class="lbl-c">${esc(t(k))}</span>${v === 'brand' && b ? `<span class="badge lbl-c" title="${esc(t('dna_pct', { n: dnaPct(b) }))}">${ring(dnaPct(b))}</span>` : ''}</button>`).join('')}</nav>
+    <nav class="nav">${nav.map(([v, k]) => `<button type="button" data-nav="${v}" ${cur === v ? 'aria-current="page"' : ''} title="${esc(t(k))}">${icon(navIcon[v], 22)}<span class="lbl-c">${esc(t(k))}</span>${v === 'launch' && L.loaded && lWaiting().length ? `<span class="badge lbl-c"><span class="lpill" style="background:var(--accent);color:#fff">${lWaiting().length}</span></span>` : ''}${v === 'brand' && b ? `<span class="badge lbl-c" title="${esc(t('dna_pct', { n: dnaPct(b) }))}">${ring(dnaPct(b))}</span>` : ''}</button>`).join('')}</nav>
     <button type="button" class="cta" data-act="create" ${b ? '' : 'disabled'} title="${esc(t('create'))}">${icon('plus', 20)}<span class="lbl-c">${esc(t('create'))}</span></button>
     <div class="hist-h"><span>${esc(t('history'))}</span></div>
     <div class="hist">${hist.length ? hist.map(c => `<button type="button" data-act="opencreation" data-id="${esc(c.id)}" ${S.view === 'creation' && S.creationId === c.id ? 'aria-current="page"' : ''}><span class="ti">${c.pending ? '<span class="spin"></span>' : icon(TICON[c.type], 15)}</span><span class="t">${esc(t('t_' + c.type))}: ${esc(c.title)}</span></button>`).join('') : `<div class="hist-empty">${esc(t('history_empty'))}</div>`}</div>
@@ -2013,7 +2013,8 @@ function renderMain() {
   if (!S.loaded) { main.innerHTML = `<div class="page"><div class="empty"><span class="spin"></span></div></div>`; return; }
   if (!S.brands.length && S.view !== 'brand') { main.innerHTML = welcomeHTML(); return; }
   const v = S.view;
-  main.innerHTML = v === 'ads' ? adsHTML() : v === 'social' ? socialHTML() : v === 'email' ? emailListHTML() : v === 'ideas' ? ideasHTML() : v === 'video' ? videoHTML() : v === 'lib' ? libHTML() : v === 'brand' ? brandHTML() : v === 'creation' ? creationHTML() : homeHTML();
+  if (v === 'launch' && !L.loaded && !L.loading && !L.err) setTimeout(() => lLoad(), 0);
+  main.innerHTML = v === 'launch' ? launchHTML() : v === 'ads' ? adsHTML() : v === 'social' ? socialHTML() : v === 'email' ? emailListHTML() : v === 'ideas' ? ideasHTML() : v === 'video' ? videoHTML() : v === 'lib' ? libHTML() : v === 'brand' ? brandHTML() : v === 'creation' ? creationHTML() : homeHTML();
   paintVisible(main);
 }
 function welcomeHTML() {
@@ -3254,7 +3255,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 17;
+const APP_V = 18;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3337,6 +3338,249 @@ function armBtn(el, key) {
   if (S.armed === key) return true;
   S.armed = key; const sp = el.querySelector('span:last-child') || el; sp.textContent = t('confirm_del'); return false;
 }
+
+/* ================= Launch: plan, posts, outreach and places, filled daily by the launch agent ================= */
+Object.assign(DICT.en, {
+  nav_launch: 'Launch', l_title: '{c} launch', l_sub: 'Your launch agent writes the plan, posts and outreach every morning. You approve with one tap.',
+  l_today: 'Today', l_plan: 'Plan', l_posts: 'Posts', l_leads: 'Outreach', l_places: 'Places',
+  l_progress: '{d} of {n} done', l_launch_in: 'Launch in {n} d', l_launch_today: 'Launch day!', l_launched: 'Launched {n} d ago',
+  l_report: 'Agent report', l_reload: 'Refresh', l_loading: 'Loading the launch plan…', l_err: 'Could not load the launch plan.', l_none_today: 'Nothing waiting for you today. The agent adds new work every morning.',
+  l_empty: 'Nothing here yet.', l_overdue: 'Overdue', l_due: 'Due', l_waiting: 'Waiting for you',
+  l_done: 'Done', l_skip: 'Skip', l_undo: 'Undo', l_edit: 'Edit', l_save: 'Save', l_cancel: 'Cancel', l_open: 'Open',
+  l_approve: 'Approve & schedule', l_sched: 'Scheduled {d} {t}', l_open_post: 'Edit picture', l_published: 'Published',
+  l_copy_open: 'Copy & open', l_posted: 'Mark posted', l_mail: 'Open email', l_sent: 'Mark sent', l_replied: 'Replied', l_reply_y: 'Replied ✓',
+  l_link_ph: 'Link to the post (optional)', l_notes: 'Notes', l_notes_ph: 'Notes for the agent (e.g. the final discount code)',
+  l_f_title: 'Title', l_f_body: 'Text', l_f_due: 'Date', l_f_time: 'Time', l_f_target: 'Link / address',
+  l_add: 'Add task', l_new_task: 'New task', l_st_todo: 'To do', l_st_draft: 'Draft', l_st_approved: 'Approved', l_st_scheduled: 'Scheduled', l_st_done: 'Done', l_st_skipped: 'Skipped',
+  l_brand_note: 'Facebook/Instagram posts go out as {b}.', l_need_brand: 'Create the worxmax brand first (Brand DNA → New brand). Until then Facebook/Instagram posts can’t be approved, so nothing goes out from the wrong page.',
+  l_meta_warn: 'Facebook is not connected for {b}: approved posts wait in the Social calendar until you connect it in Settings.',
+  l_ig_note: 'Facebook posts go out at the set time even with the app closed; Instagram goes out when the app is open.',
+  l_copied_open: 'Text copied — paste it and post.', l_saved: 'Saved', l_err_save: 'Could not save — check the connection.',
+  l_to_send: 'To send', l_sent_n: 'Sent', l_replied_n: 'Replied', l_subject: 'Subject',
+  ch_li: 'LinkedIn', ch_fbig: 'Facebook + Instagram', ch_fb: 'Facebook', ch_ig: 'Instagram', ch_reddit: 'Reddit', ch_forum: 'Forum', ch_ph: 'Product Hunt', ch_email: 'Email'
+});
+Object.assign(DICT.lt, {
+  nav_launch: 'Paleidimas', l_title: '{c} paleidimas', l_sub: 'Paleidimo agentas kiekvieną rytą paruošia planą, įrašus ir laiškus. Tu tvirtini vienu paspaudimu.',
+  l_today: 'Šiandien', l_plan: 'Planas', l_posts: 'Įrašai', l_leads: 'Kontaktai', l_places: 'Vietos',
+  l_progress: 'Atlikta {d} iš {n}', l_launch_in: 'Iki paleidimo {n} d.', l_launch_today: 'Paleidimo diena!', l_launched: 'Paleista prieš {n} d.',
+  l_report: 'Agento ataskaita', l_reload: 'Atnaujinti', l_loading: 'Kraunamas paleidimo planas…', l_err: 'Nepavyko įkelti paleidimo plano.', l_none_today: 'Šiandien nieko nelaukia. Agentas naujus darbus prideda kiekvieną rytą.',
+  l_empty: 'Kol kas tuščia.', l_overdue: 'Vėluoja', l_due: 'Iki', l_waiting: 'Laukia tavęs',
+  l_done: 'Atlikta', l_skip: 'Praleisti', l_undo: 'Atšaukti', l_edit: 'Redaguoti', l_save: 'Išsaugoti', l_cancel: 'Atšaukti', l_open: 'Atidaryti',
+  l_approve: 'Patvirtinti ir suplanuoti', l_sched: 'Suplanuota {d} {t}', l_open_post: 'Keisti vaizdą', l_published: 'Paskelbta',
+  l_copy_open: 'Kopijuoti ir atidaryti', l_posted: 'Pažymėti paskelbtu', l_mail: 'Atidaryti laišką', l_sent: 'Pažymėti išsiųstu', l_replied: 'Atsakė', l_reply_y: 'Atsakė ✓',
+  l_link_ph: 'Nuoroda į įrašą (nebūtina)', l_notes: 'Pastabos', l_notes_ph: 'Pastabos agentui (pvz., galutinis nuolaidos kodas)',
+  l_f_title: 'Pavadinimas', l_f_body: 'Tekstas', l_f_due: 'Data', l_f_time: 'Laikas', l_f_target: 'Nuoroda / adresas',
+  l_add: 'Pridėti užduotį', l_new_task: 'Nauja užduotis', l_st_todo: 'Daryti', l_st_draft: 'Juodraštis', l_st_approved: 'Patvirtinta', l_st_scheduled: 'Suplanuota', l_st_done: 'Atlikta', l_st_skipped: 'Praleista',
+  l_brand_note: 'Facebook/Instagram įrašai skelbiami kaip {b}.', l_need_brand: 'Pirmiau sukurk worxmax prekės ženklą (Prekės ženklo DNR → Naujas prekės ženklas). Iki tol Facebook/Instagram įrašų patvirtinti negalima — niekas neišeis iš ne to puslapio.',
+  l_meta_warn: '{b} neprijungtas prie Facebook: patvirtinti įrašai lauks Socialinių tinklų kalendoriuje, kol prijungsi Nustatymuose.',
+  l_ig_note: 'Facebook įrašai išeina nustatytu laiku net uždarius programą; Instagram — kai programa atidaryta.',
+  l_copied_open: 'Tekstas nukopijuotas — įklijuok ir paskelbk.', l_saved: 'Išsaugota', l_err_save: 'Nepavyko išsaugoti — patikrink ryšį.',
+  l_to_send: 'Siųsti', l_sent_n: 'Išsiųsta', l_replied_n: 'Atsakė', l_subject: 'Tema',
+  ch_li: 'LinkedIn', ch_fbig: 'Facebook + Instagram', ch_fb: 'Facebook', ch_ig: 'Instagram', ch_reddit: 'Reddit', ch_forum: 'Forumas', ch_ph: 'Product Hunt', ch_email: 'El. paštas'
+});
+IC.rocket = '<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2-.1-2.8a2 2 0 0 0-2.9-.2z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>';
+
+const L = { items: [], loaded: false, loading: false, err: '', tab: LS.get('ltab', 'today'), edit: null, campaign: 'worxmax', at: 0 };
+const L_FN = SB.url + '/rest/v1/launch_items';
+async function lApi(method, query, body) {
+  const r = await rawFetch(L_FN + (query || ''), { method, headers: { apikey: SB.key, authorization: 'Bearer ' + await sesToken(), 'content-type': 'application/json', prefer: 'return=representation' }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw { code: 'net', status: r.status };
+  return r.status === 204 ? [] : await r.json();
+}
+async function lLoad(quiet) {
+  if (!ONLINE || L.loading) return; L.loading = true; if (!quiet) { L.err = ''; if (S.view === 'launch') renderMain(); }
+  try {
+    L.items = await lApi('GET', `?campaign=eq.${encodeURIComponent(L.campaign)}&order=due.asc.nullsfirst,sort.asc,created_at.asc&limit=2000`);
+    L.loaded = true; L.err = ''; L.at = Date.now(); lSync();
+  } catch (e) { L.err = t('l_err'); }
+  finally { L.loading = false; renderSide(); if (S.view === 'launch') renderMain(); }
+}
+async function lPatch(it, patch) {
+  const before = Object.assign({}, it); Object.assign(it, patch, { updated_at: new Date().toISOString() });
+  renderSide(); if (S.view === 'launch') renderMain();
+  try { const [row] = await lApi('PATCH', '?id=eq.' + it.id, Object.assign({}, patch, { updated_at: it.updated_at })); if (row) Object.assign(it, row); }
+  catch { Object.assign(it, before); toast(t('l_err_save')); renderSide(); if (S.view === 'launch') renderMain(); }
+}
+const lData = it => (it.data && typeof it.data === 'object') ? it.data : (it.data = {});
+const lOpen = it => !['done', 'skipped'].includes(it.status);
+const lWaiting = () => L.items.filter(it => it.kind !== 'report' && lOpen(it) && it.due && it.due <= todayYmd());
+function lDays(a, b) { return Math.round((new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 86400000); }
+function lFmtDate(k) { if (!k) return ''; const d = new Date(k + 'T12:00'); return d.toLocaleDateString(loc(), { month: 'short', day: 'numeric', weekday: 'short' }); }
+// brand used for Facebook/Instagram: the worxmax brand when it exists
+function lBrand() { return S.brands.find(b => /worxmax/i.test(b.name || '')) || null; }
+const lIsMeta = it => ['fbig', 'fb', 'ig'].includes(it.channel);
+
+/* ---- approved Facebook/Instagram posts become Social calendar items, so the existing publisher sends them ---- */
+function lToSocial(it) {
+  const b = lBrand(); if (!b) { toast(t('l_need_brand')); return null; }
+  const d = lData(it), vis = prodFields(d);
+  const item = Object.assign({ id: newId(), format: 'single', hook: str(d.hook) || it.title, sub: str(d.sub), caption: it.body, hashtags: arr(d.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean), slides: [], imagePrompt: str(d.imagePrompt), fullAdPrompt: '', eyebrow: str(d.eyebrow), highlight: str(d.highlight), layout: vis.visual || 'card', pic: vis.visual ? 'none' : 'art', art: null, status: 'scheduled', date: it.due || todayYmd(), time: it.time || '12:30', channels: it.channel === 'fb' ? ['fb'] : it.channel === 'ig' ? ['ig'] : ['ig', 'fb'], launchId: it.id }, vis);
+  const c = { id: newId(), brandId: b.id, type: 'social', brief: { offer: it.title }, title: it.title, createdAt: Date.now(), items: [item] };
+  S.creations.push(c); reindex(); persist(c, true);
+  if (item.pic === 'art' && AI.ready()) queueArt(item.id);
+  return item.id;
+}
+function lSocial(it) { const id = lData(it).socialId; return id ? S.idx.get(id) : null; }
+// pick up what the publisher did: published Social items mark their launch post done
+function lSync() {
+  L.items.forEach(it => {
+    if (it.kind !== 'post' || !lIsMeta(it) || it.status !== 'scheduled') return;
+    const e = lSocial(it); if (!e || e.it.status !== 'published') return;
+    const P = e.it.pub || {}, url = (P.fb && P.fb.url) || (P.ig && P.ig.url) || '';
+    lPatch(it, { status: 'done', result_url: url || it.result_url || null });
+  });
+}
+
+/* ---- opening a composer with the text ready ---- */
+function lComposeUrl(it) {
+  const d = lData(it), body = it.body || '', title = str(d.subject) || it.title;
+  if (it.channel === 'li') return 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(body);
+  if (it.channel === 'reddit') return `https://old.reddit.com/r/${encodeURIComponent(str(it.target || 'cabinetry').replace(/^\/?r\//, ''))}/submit?selftext=true&title=${encodeURIComponent(title)}&text=${encodeURIComponent(body)}`;
+  if (it.kind === 'lead' && /@/.test(it.target || '')) return `mailto:${encodeURIComponent(str(it.target))}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  return /^https?:\/\//.test(it.target || '') ? it.target : '';
+}
+function lCopyOpen(it) {
+  const url = lComposeUrl(it);
+  if (it.body && !(it.kind === 'lead' && url.startsWith('mailto:'))) { try { navigator.clipboard.writeText(it.body); } catch {} toast(t('l_copied_open')); }
+  if (url) { if (url.startsWith('mailto:')) location.href = url; else window.open(url, '_blank', 'noopener'); }
+  const d = lData(it); d.openedAt = Date.now(); lPatch(it, { data: d });
+}
+
+/* ---- view ---- */
+const L_CSS = `
+.lhead{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media(max-width:900px){.lhead{grid-template-columns:1fr}}
+.lstat{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.lstat b{font-size:28px;line-height:1}
+.lrep{white-space:pre-line;font-size:14px;line-height:1.5;max-height:260px;overflow:auto}
+.lbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.lbar i{display:block;height:100%;background:var(--ok)}
+.lgrp{display:flex;flex-direction:column;gap:10px}.lgrp>h3{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+.litem{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.litem.is-done{opacity:.6}.litem .lt{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.litem h4{margin:0;font-size:15.5px}.litem .lmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+.lpill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.lpill.late{background:var(--bad-soft);color:var(--bad)}.lpill.st-draft{background:var(--draft-soft);color:var(--draft)}.lpill.st-scheduled{background:var(--info-soft);color:var(--info)}.lpill.st-done{background:var(--ok-soft);color:var(--ok)}
+.lbody{white-space:pre-line;font-size:14px;line-height:1.5;background:var(--soft);border-radius:12px;padding:10px 12px;max-height:180px;overflow:auto}
+.lbody.full{max-height:none}.litem .row{gap:8px;flex-wrap:wrap}
+.lform{display:flex;flex-direction:column;gap:10px}.lform textarea{min-height:160px}
+.ltabs{display:flex;gap:8px;flex-wrap:wrap}`;
+(() => { const st = document.createElement('style'); st.textContent = L_CSS; document.head.appendChild(st); })();
+
+function lStatusPill(it) {
+  const late = lOpen(it) && it.due && it.due < todayYmd();
+  return `<span class="lpill ${late ? 'late' : 'st-' + it.status}">${esc(late ? t('l_overdue') : t('l_st_' + it.status))}</span>`;
+}
+function lActions(it) {
+  const id = esc(it.id), b = (a, label, cls = 'btn sm', ic = '') => `<button type="button" class="${cls}" data-lact="${a}" data-id="${id}">${ic ? icon(ic, 15) : ''}${esc(label)}</button>`;
+  if (!lOpen(it)) return `<div class="row">${it.result_url ? `<a class="link" href="${esc(it.result_url)}" target="_blank" rel="noopener">${esc(t('l_open'))} ↗</a>` : ''}${it.kind === 'lead' && it.status === 'done' ? b('replied', lData(it).replied ? t('l_reply_y') : t('l_replied')) : ''}${b('undo', t('l_undo'), 'link')}</div>`;
+  const out = [];
+  if (it.kind === 'post' && lIsMeta(it)) {
+    if (it.status === 'scheduled') { const e = lSocial(it); out.push(`<span class="muted" style="font-size:13px">${esc(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' }))}</span>`); if (e) out.push(`<button type="button" class="btn sm" data-act="open" data-id="${esc(e.it.id)}">${icon('image', 15)}${esc(t('l_open_post'))}</button>`); out.push(b('done', t('l_done'))); }
+    else out.push(b('approve', t('l_approve'), 'cta sm', 'check'));
+  } else if (it.kind === 'post') { out.push(b('copyopen', t('l_copy_open'), 'cta sm', 'copy')); out.push(b('done', t('l_posted'))); }
+  else if (it.kind === 'lead') { out.push(b('copyopen', /@/.test(it.target || '') ? t('l_mail') : t('l_copy_open'), 'cta sm', 'email')); out.push(b('done', t('l_sent'))); }
+  else { if (/^https?:/.test(it.target || '')) out.push(b('copyopen', t('l_open'), 'btn sm', 'globe')); out.push(b('done', t('l_done'), 'cta sm', 'check')); }
+  out.push(b('edit', t('l_edit'), 'btn sm'));
+  if (it.status !== 'scheduled') out.push(b('skip', t('l_skip'), 'link'));
+  return `<div class="row">${out.join('')}</div>`;
+}
+function lEditHTML(it) {
+  const id = esc(it.id), d = lData(it), f = (k, label, v, type = 'text') => `<div class="field"><label class="lbl" for="lf-${k}">${esc(label)}</label><input type="${type}" id="lf-${k}" value="${esc(v || '')}"></div>`;
+  return `<div class="litem"><div class="lform">
+    ${f('title', t('l_f_title'), it.title)}
+    ${it.kind === 'lead' || ['reddit', 'forum'].includes(it.channel) ? f('subject', t('l_subject'), d.subject) : ''}
+    <div class="field"><label class="lbl" for="lf-body">${esc(t('l_f_body'))}</label><textarea id="lf-body" rows="8">${esc(it.body || '')}</textarea></div>
+    <div class="grid2">${f('due', t('l_f_due'), it.due, 'date')}${f('time', t('l_f_time'), it.time, 'time')}</div>
+    ${f('target', t('l_f_target'), it.target)}
+    <div class="field"><label class="lbl" for="lf-notes">${esc(t('l_notes'))}</label><textarea id="lf-notes" rows="2" placeholder="${esc(t('l_notes_ph'))}">${esc(it.notes || '')}</textarea></div>
+    ${it.kind === 'post' ? f('url', t('l_link_ph'), it.result_url) : ''}
+    <div class="row"><button type="button" class="cta sm" data-lact="save" data-id="${id}">${esc(t('l_save'))}</button><button type="button" class="btn sm" data-lact="cancel" data-id="${id}">${esc(t('l_cancel'))}</button></div>
+  </div></div>`;
+}
+function lItemHTML(it, full) {
+  if (L.edit === it.id) return lEditHTML(it);
+  const d = lData(it), ch = it.channel ? `<span class="lpill">${esc(t('ch_' + it.channel) === 'ch_' + it.channel ? it.channel : t('ch_' + it.channel))}</span>` : '';
+  const when = it.due ? `<span>${esc(lFmtDate(it.due))}${it.time ? ' · ' + esc(it.time) : ''}</span>` : '';
+  const tgt = it.target && !/^https?:/.test(it.target) ? `<span>${esc(it.kind === 'post' && it.channel === 'reddit' ? 'r/' + it.target.replace(/^\/?r\//, '') : it.target)}</span>` : '';
+  const subj = d.subject ? `<div style="font-size:13.5px"><b>${esc(t('l_subject'))}:</b> ${esc(d.subject)}</div>` : '';
+  const who = it.kind === 'lead' && d.company ? `<span>${esc([d.company, d.country].filter(Boolean).join(' · '))}</span>` : '';
+  return `<div class="litem${lOpen(it) ? '' : ' is-done'}" id="li-${esc(it.id)}">
+    <div class="lt"><div style="display:flex;flex-direction:column;gap:6px"><h4>${esc(it.title)}</h4><div class="lmeta">${lStatusPill(it)}${ch}${when}${who}${tgt}${d.site ? `<a class="link" style="font-size:12.5px" href="${esc(d.site)}" target="_blank" rel="noopener">${esc(d.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}</div></div></div>
+    ${subj}${it.body ? `<div class="lbody${full ? ' full' : ''}">${esc(it.body)}</div>` : ''}
+    ${it.notes ? `<div class="note" style="font-size:13px">${esc(it.notes)}</div>` : ''}
+    ${lActions(it)}</div>`;
+}
+function lGroup(title, items, full) { return items.length ? `<div class="lgrp">${title ? `<h3>${esc(title)}</h3>` : ''}${items.map(it => lItemHTML(it, full)).join('')}</div>` : ''; }
+function launchHTML() {
+  const head = phead(t('l_title', { c: L.campaign }), t('l_sub'), `<button type="button" class="btn sm" data-lact="reload">${L.loading ? '<span class="spin"></span>' : icon('refresh', 16)}${esc(t('l_reload'))}</button>`);
+  if (!L.loaded) return `<div class="page">${head}<div class="empty">${L.err ? `<div class="note err">${esc(L.err)}</div>` : `<span class="spin"></span><p class="muted">${esc(t('l_loading'))}</p>`}</div></div>`;
+  const work = L.items.filter(it => it.kind !== 'report'), done = work.filter(it => !lOpen(it)).length, pct = work.length ? Math.round(done * 100 / work.length) : 0;
+  const ms = L.items.find(it => lData(it).milestone === 'launch'), dd = ms && ms.due ? lDays(ms.due, todayYmd()) : null;
+  const rep = L.items.filter(it => it.kind === 'report').sort((a, z) => String(z.created_at).localeCompare(String(a.created_at)))[0];
+  const b = lBrand(), isWx = b && /worxmax/i.test(b.name || '');
+  const tabs = [['today', 'l_today', lWaiting().length], ['plan', 'l_plan'], ['posts', 'l_posts', L.items.filter(it => it.kind === 'post' && it.status === 'draft').length], ['leads', 'l_leads', L.items.filter(it => it.kind === 'lead' && lOpen(it)).length], ['places', 'l_places']];
+  const top = `<div class="lhead">
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="lstat"><div><b>${pct}%</b></div><div style="flex:1;min-width:160px"><div class="lbar"><i style="width:${pct}%"></i></div><p class="muted" style="font-size:13px;margin-top:6px">${esc(t('l_progress', { d: done, n: work.length }))}</p></div>
+      ${dd != null ? `<span class="lpill" style="font-size:13px;padding:6px 12px">${icon('rocket', 15)} ${esc(dd > 0 ? t('l_launch_in', { n: dd }) : dd === 0 ? t('l_launch_today') : t('l_launched', { n: -dd }))}</span>` : ''}</div>
+      <div class="note${isWx ? '' : ' err'}" style="font-size:13px">${esc(b ? t('l_brand_note', { b: b.name }) : t('l_need_brand'))}${b ? ' ' + esc(metaOn(b) ? t('l_ig_note') : t('l_meta_warn', { b: b.name })) : ''}</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>${icon('spark', 16)} ${esc(t('l_report'))}${rep ? ` <span class="muted" style="font-weight:400;font-size:12.5px">· ${esc(lFmtDate(rep.due || String(rep.created_at).slice(0, 10)))}</span>` : ''}</h3>${rep ? `<div class="lrep"><b>${esc(rep.title)}</b>\n${esc(rep.body)}</div>` : `<p class="muted">${esc(t('l_empty'))}</p>`}</div>
+  </div>`;
+  const tabBar = `<div class="ltabs" role="group">${tabs.map(([k, lab, n]) => `<button type="button" class="chip" data-lact="tab" data-tab="${k}" aria-pressed="${L.tab === k}">${esc(t(lab))}${n ? ` <span class="lpill" style="padding:1px 7px">${n}</span>` : ''}</button>`).join('')}</div>`;
+  let body = '';
+  const byDue = xs => xs.slice().sort((a, z) => String(a.due || '9').localeCompare(String(z.due || '9')) || String(a.time || '').localeCompare(String(z.time || '')) || a.sort - z.sort);
+  if (L.tab === 'today') {
+    const w = byDue(lWaiting()), soon = byDue(L.items.filter(it => it.kind === 'post' && it.status === 'draft' && it.due > todayYmd() && lDays(it.due, todayYmd()) <= 2));
+    body = w.length || soon.length ? lGroup(t('l_waiting'), w, true) + lGroup(t('l_posts') + ' · ' + t('l_due') + ' 2 d.', soon) : `<div class="empty"><p class="muted">${esc(t('l_none_today'))}</p></div>`;
+  } else if (L.tab === 'plan') {
+    const tasks = L.items.filter(it => it.kind === 'task'), phases = [...new Set(tasks.map(it => it.phase || ''))].sort();
+    body = phases.map(p => lGroup(p, tasks.filter(it => (it.phase || '') === p).sort((a, z) => a.sort - z.sort || String(a.due).localeCompare(String(z.due))))).join('') + `<div><button type="button" class="btn sm" data-lact="addtask">${icon('plus', 15)}${esc(t('l_add'))}</button></div>`;
+  } else if (L.tab === 'posts') {
+    const posts = byDue(L.items.filter(it => it.kind === 'post')), days = [...new Set(posts.map(it => it.due || ''))];
+    body = days.map(k => lGroup(k ? lFmtDate(k) : '—', posts.filter(it => (it.due || '') === k))).join('');
+  } else if (L.tab === 'leads') {
+    const ls = byDue(L.items.filter(it => it.kind === 'lead'));
+    body = lGroup(t('l_to_send'), ls.filter(lOpen), true) + lGroup(t('l_replied_n'), ls.filter(it => it.status === 'done' && lData(it).replied)) + lGroup(t('l_sent_n'), ls.filter(it => it.status === 'done' && !lData(it).replied)) + lGroup(t('l_st_skipped'), ls.filter(it => it.status === 'skipped'));
+  } else {
+    body = lGroup('', L.items.filter(it => it.kind === 'place').sort((a, z) => a.sort - z.sort));
+  }
+  return `<div class="page">${head}${top}${tabBar}<section style="display:flex;flex-direction:column;gap:14px">${body || `<div class="empty"><p class="muted">${esc(t('l_empty'))}</p></div>`}</section></div>`;
+}
+
+/* ---- actions ---- */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-lact]'); if (!el) return;
+  const a = el.dataset.lact, it = L.items.find(x => x.id === el.dataset.id);
+  if (a === 'tab') { L.tab = el.dataset.tab; LS.set('ltab', L.tab); L.edit = null; renderMain(); return; }
+  if (a === 'reload') { lLoad(); return; }
+  if (a === 'addtask') {
+    try { const [row] = await lApi('POST', '', { campaign: L.campaign, kind: 'task', phase: '6 ' + t('l_new_task'), title: t('l_new_task'), status: 'todo', due: todayYmd(), lang: S.lang, created_by: 'user', sort: 999 }); L.items.push(row); L.edit = row.id; renderMain(); } catch { toast(t('l_err_save')); }
+    return;
+  }
+  if (!it) return;
+  switch (a) {
+    case 'done': lPatch(it, { status: 'done' }); break;
+    case 'skip': lPatch(it, { status: 'skipped' }); break;
+    case 'undo': lPatch(it, { status: it.kind === 'post' || it.kind === 'lead' ? 'draft' : 'todo' }); break;
+    case 'replied': { const d = lData(it); d.replied = !d.replied; lPatch(it, { data: d }); break; }
+    case 'copyopen': lCopyOpen(it); break;
+    case 'approve': {
+      const sid = lToSocial(it); if (!sid) break;
+      const d = lData(it); d.socialId = sid; d.brandId = lBrand().id; lPatch(it, { status: 'scheduled', data: d }); toast(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' })); break;
+    }
+    case 'edit': L.edit = it.id; renderMain(); { const x = $('#lf-body'); if (x) x.focus(); } break;
+    case 'cancel': L.edit = null; renderMain(); break;
+    case 'save': {
+      const v = k => { const x = $('#lf-' + k); return x ? x.value : undefined; }, d = lData(it), patch = { title: str(v('title')) || it.title, body: v('body') ?? it.body, due: v('due') || null, time: v('time') || null, target: str(v('target')) || null, notes: str(v('notes')) || null };
+      if (v('subject') !== undefined) { d.subject = str(v('subject')); patch.data = d; }
+      if (v('url') !== undefined) patch.result_url = str(v('url')) || null;
+      L.edit = null; await lPatch(it, patch);
+      // an approved Facebook/Instagram post follows the edit
+      const e = lSocial(it); if (e && e.it.status !== 'published') { e.it.caption = it.body; if (it.due) e.it.date = it.due; if (it.time) e.it.time = it.time; persist(e.c, true); }
+      toast(t('l_saved')); break;
+    }
+  }
+});
+setInterval(() => { if (S.loaded && ONLINE && SRV.ok && Date.now() - L.at > 300000) lLoad(true); else if (L.loaded) lSync(); }, 60000);
 
 /* ================= events ================= */
 document.addEventListener('click', ev => {
@@ -3564,7 +3808,7 @@ render();
   if (!S.brands.some(b => b.id === S.brandId)) S.brandId = S.brands[0] ? S.brands[0].id : null;
   if (!LS.get('v8', 0)) { ['ads', 'social'].forEach(tp => { const sv = LS.get('brief_' + tp, null); if (sv && sv.mode) { delete sv.mode; LS.set('brief_' + tp, sv); } }); LS.set('v8', 1); }
   if (ONLINE) await authGate();
-  S.loaded = true; render(); setTimeout(pubTick, 4000);
+  S.loaded = true; render(); setTimeout(pubTick, 4000); if (ONLINE) lLoad(true);
   if (!AI.ready()) setTimeout(() => { if (!S.modal) { S.modal = { type: 'settings' }; renderModal(true); } }, 400);
 })();
 })();
