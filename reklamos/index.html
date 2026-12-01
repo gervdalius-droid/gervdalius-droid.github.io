@@ -431,7 +431,7 @@ en:{
   iq:'Quality of complete designs', iq_pro:'Best – Nano Banana Pro (about $0.13 per image)', iq_fast:'Fast – Nano Banana 2 (about $0.07 per image)', iq_note:'Pro draws text and details much better. If your key has no access to it, the fast model is used.', pro_fallback:'The Pro image model isn’t available for this key, so the fast model was used.',
   to_full:'Redo as a complete AI design', all_full:'Redo all as AI designs', directing:'Art director is inventing the visuals…', focusing:'Finding the right screen and the part worth zooming into…', on_img:'Headline on the image',
   new_ver:'A new version is ready.', reload:'Update now',
-  checking_img:'Checking the design…', qc_fixed:'The first design had mistakes, so it was redrawn.',
+  checking_img:'Checking the design…', qc_fixed:'The art director sent the first design back; the better one is kept.',
   lg_title:'Sign in', lg_sub:'Reklamos Studija is private. Sign in with your office login.', lg_email:'Email', lg_pass:'Password', lg_go:'Sign in', lg_bad:'Wrong email or password.', lg_noaccess:'This login has no access to Reklamos Studija.', lg_net:'Couldn’t reach the server. Check your internet connection and try again.',
   acc:'Account', acc_out:'Sign out', key_srv:'{n} key is stored on the server, not in this browser.', key_local:'{n} key is stored in this browser.', key_move:'Move the key to the server', key_del:'Remove from the server', key_none:'No {n} key yet. Paste it above, then move it to the server.', key_moved:'Key saved on the server and removed from this browser.', key_on_srv:'stored on the server',
   pw_new:'New password (at least 8 characters)', pw_save:'Change password', pw_ok:'Password changed.', pw_short:'The password must be at least 8 characters.',
@@ -532,7 +532,7 @@ lt:{
   iq:'Viso dizaino kokybė', iq_pro:'Geriausia – Nano Banana Pro (apie 0,13 $ už vaizdą)', iq_fast:'Greita – Nano Banana 2 (apie 0,07 $ už vaizdą)', iq_note:'Pro modelis daug geriau piešia tekstą ir detales. Jei jūsų raktas jo neturi, naudojamas greitasis modelis.', pro_fallback:'Pro vaizdų modelis šiam raktui nepasiekiamas, todėl panaudotas greitasis.',
   to_full:'Perdaryti kaip visą AI dizainą', all_full:'Perdaryti visus kaip AI dizainus', directing:'Meno vadovas kuria vaizdų idėjas…', focusing:'Ieškoma tinkamo programos ekrano ir vietos, kurią verta padidinti…', on_img:'Antraštė ant vaizdo',
   new_ver:'Paruošta nauja versija.', reload:'Atnaujinti dabar',
-  checking_img:'Tikrinamas dizainas…', qc_fixed:'Pirmame dizaine buvo klaidų, todėl jis perpieštas.',
+  checking_img:'Tikrinamas dizainas…', qc_fixed:'Meno vadovas pirmą dizainą grąžino perdaryti; paliktas geresnis.',
   lg_title:'Prisijungimas', lg_sub:'Reklamos Studija yra privati. Prisijunkite savo biuro prisijungimu.', lg_email:'El. paštas', lg_pass:'Slaptažodis', lg_go:'Prisijungti', lg_bad:'Neteisingas el. paštas arba slaptažodis.', lg_noaccess:'Šis prisijungimas neturi prieigos prie Reklamos Studijos.', lg_net:'Nepavyko pasiekti serverio. Patikrinkite interneto ryšį ir bandykite dar kartą.',
   acc:'Paskyra', acc_out:'Atsijungti', key_srv:'{n} raktas saugomas serveryje, ne šioje naršyklėje.', key_local:'{n} raktas saugomas šioje naršyklėje.', key_move:'Perkelti raktą į serverį', key_del:'Pašalinti iš serverio', key_none:'{n} rakto dar nėra. Įklijuokite jį aukščiau ir perkelkite į serverį.', key_moved:'Raktas išsaugotas serveryje ir pašalintas iš šios naršyklės.', key_on_srv:'saugomas serveryje',
   pw_new:'Naujas slaptažodis (bent 8 simboliai)', pw_save:'Pakeisti slaptažodį', pw_ok:'Slaptažodis pakeistas.', pw_short:'Slaptažodis turi būti bent 8 simbolių.',
@@ -1087,8 +1087,8 @@ async function refocus(id, pic) {
 }
 async function artDirect(b, br, type, list, signal) {
   const full = br && br.mode === 'full', screen = full && isProductBrand(b) && arr(b.photos).length;
-  const rows = list.map((it, i) => `${i}. headline: "${type === 'social' ? it.hook : it.headline}" | line under it: "${(type === 'social' ? it.sub : it.subhead) || ''}" | text: "${String((type === 'social' ? it.caption : it.primaryText) || '').slice(0, 260)}" | format: ${it.aspect || '4:5'} | ${zoneRule(full ? 'full' : 'layout', it.layout, it.aspect || '4:5')}`).join('\n');
-  const prompt = `You are an award-winning art director who makes social ads people stop scrolling for. Invent the visual for each piece below.
+  const rows = list.map((it, i) => `${i}. headline: "${type === 'social' ? it.hook : it.headline}" | line under it: "${(type === 'social' ? it.sub : it.subhead) || ''}" | text: "${String((type === 'social' ? it.caption : it.primaryText) || '').slice(0, 260)}" | format: ${it.aspect || '4:5'} | ${zoneRule(full ? 'full' : 'layout', it.layout, it.aspect || '4:5')}${str(it.direction) ? ` | strategist's direction: "${str(it.direction).slice(0, 500)}"` : ''}`).join('\n');
+  const prompt = `You are the executive creative director of a top independent agency, known for social ads that stop the thumb and are remembered for the right reason. Invent the visual for each piece below.
 Brand DNA:
 ${brandCtx(b)}
 ${visualCtx(b)}
@@ -1097,7 +1097,12 @@ ${styleLine(br && br.style)}
 Pieces:
 ${rows}
 
-How to work (silently): for each piece brainstorm three different concepts, score each on (1) stops the scroll, (2) the message is understood in one second with no caption, (3) could only be this brand's ad, never a stock photo, (4) emotion or humour — then keep only the winner.
+How to work (silently, do not output the steps):
+1. For each piece write down for yourself the single-minded proposition (one sentence: what the viewer should feel and believe after half a second) and the human insight behind it (the true, slightly uncomfortable thing this audience recognises about their own day).
+2. Brainstorm three concepts, each built on a DIFFERENT visual device: (a) the painfully familiar "before", exaggerated just enough to be funny; (b) the satisfying "after" payoff, shown through someone's reaction; (c) a visual twist: two things side by side that tell the story, a shift in scale, or an unexpected point of view.
+3. Score each concept 1-5 on: thumb-stop in half a second; understood with no caption; ownable (could only be this brand, never a stock photo); emotional charge (tension, relief or humour); easy for an image model to execute (one focal story, 2-4 props, one light source idea). Keep the highest total. If the winner scores below 4 on thumb-stop, push it further: raise the stakes, sharpen the one telling prop, or find a stranger camera angle.
+4. If a piece has a strategist's direction, that is its brief: keep the idea, and make the execution better.
+5. Check the set as a whole: different device, cast, place and camera for every piece.
 What a winning concept looks like:
 - ONE moment with tension or payoff: the customer's painfully familiar "before" (slightly exaggerated, a little funny) or the satisfying "after". People have clear faces, emotions and body language.
 - 2-4 story props that explain the situation by themselves. ${full ? 'Tiny readable words on props are welcome (max 3 words each, in the copy language), e.g. sticky notes, a label, a note on the fridge — the image model renders them.' : 'No readable words anywhere in the image (the copy is added in the layout): signs, notes, packaging and screens stay blank or out of focus — tell the story with objects, faces and light.'}
@@ -1106,6 +1111,8 @@ What a winning concept looks like:
 - REAL PRODUCT SCREEN: every scene includes ONE screen (laptop, monitor, tablet or a big workshop TV) that will show the real ${b.name} app — the image model receives the actual screenshot. Place it in the lower two thirds, angled towards the viewer, large enough to recognise (about a third of the frame), with the person using it or reacting to what it shows. Do not describe what is on the screen.` : ''}
 - Different cast, place and moment for every piece. Vary the camera too: one wide scene, one close-up on a telling detail, one unusual angle (from inside a cupboard, from above, over a shoulder).
 - If the brand sells a physical product or craft, the real product, material or work is the hero of at least half of the concepts — shown in use, in a real home or workshop, with a human reaction to it.
+- B2B and trade audiences: their real workplace with the working details only an insider would notice (the offcut pile, pencil marks, a label on a part, a worn tablet case, the machine's control panel), never a glossy showroom or a generic office.
+- Avoid the "AI look": plastic-smooth skin, everyone centred and symmetrical, glowing particles, lens flares and god rays, teal-and-orange grading by default, everything spotless and new, decorative props that tell no story.
 - Describe it so a stranger could paint it: who (age, clothes, expression), doing what, where, with which props, in what light. No abstract words like "showcasing", "symbolizing", "conveying".
 - The image must still make sense with the sound off and the caption hidden: the headline asks or states, the scene answers.
 Forbidden: people smiling at a phone or laptop, friends chatting at a café, handshakes, ${screen ? 'stock-style hands holding a phone' : 'a hand holding a phone with an app screen'}, flat-lay desks, coffee cups, generic offices, invented app screen contents, floating icons, holograms.
@@ -1799,7 +1806,7 @@ ${scene}
 
 ${zoneRule('layout', it.layout, aspect)}
 ${colourRule(b)}
-Finish: looks like a real campaign shot by a top photographer or studio — crisp focus on the subject, natural skin and material textures, realistic hands with five fingers, believable proportions, clean background without clutter.
+Finish: looks like a real campaign shot by a top photographer or studio — crisp focus on the subject, natural skin and material textures with real-world imperfection, realistic hands with five fingers, believable proportions, a background that recedes without clutter. Never plastic-smooth skin, glowing particles, lens flares or a spotless stock-photo look.
 The frame contains no text, letters, numbers, logos or watermarks: signs, notes, packaging and screens are blank or softly out of focus.
 Aspect ratio ${aspect}.`;
 }
@@ -1830,13 +1837,17 @@ TYPOGRAPHY — spell every word exactly as written (${lang}, keep every diacriti
 ${sub ? `- Subline: "${sub}" — directly under the headline, one line, about 2.6% of the image height, semi-bold, ${light ? ink : 'white'}.` : ''}
 ${type === 'ads' && it.cta ? `- Button: a rounded pill in ${P.accent} with the text "${it.cta}" in ${contrast(P.accent, '#ffffff') >= 3 ? 'white' : '#141414'}, bottom-right, about 6% of the image height.` : ''}
 - The headline sits directly on the calm ${light ? 'light' : 'dark'} part of the scene${light ? '' : ' with a soft natural vignette'} so it reads perfectly at phone size — no box, card, banner, panel or outline behind any text.
+- Set it like a senior designer would: even kerning, consistent stroke weight, crisp edges, optical left alignment, no warped, melted or doubled letters, no outlines, glows or drop shadows.
 - No other text anywhere except the few prop words named in the scene: no hashtags, URLs, prices, fake labels or watermarks.
+
+HIERARCHY
+The eye lands on the headline first, then on the person's face or the action, then on ${shot ? 'the product screen' : 'the story prop'}, and last on the brand. Nothing else competes: one light idea, one focal story, a background that recedes.
 
 BRANDING
 ${logoOver ? '- The real logo is added afterwards in the bottom-left corner (about 40% of the width, 11% of the height): keep that corner plain and free of text. Do not draw any logo, icon or brand name.' : `- Bottom-left: the brand name "${b.name}" as a small clean bold wordmark in ${light ? ink : 'white'}, about 4% of the image height. No invented icon or symbol.`}
 
 FINISH
-Full-bleed edge to edge, one continuous scene with one clear focal story, no borders, frames, collage or split panels. Real materials and textures, natural faces and hands with five fingers, crisp focus on the subject, shot like a premium campaign on a full-frame camera. Aspect ratio ${aspect}.`;
+Full-bleed edge to edge, one continuous scene with one clear focal story, no borders, frames, collage or split panels. Real materials and textures, natural faces and hands with five fingers, crisp focus on the subject, shot like a premium campaign on a full-frame camera. Real-world imperfection where it belongs (dust, wear, a slightly messy bench) — never plastic-smooth skin, glowing particles, lens flares or a spotless showroom look. Aspect ratio ${aspect}.`;
 }
 async function checkDesign(blob, it, b, type) {
   const head = str(it.onImg) || str(type === 'social' ? it.hook : it.headline), sub = str(type === 'social' ? it.sub : it.subhead);
@@ -1850,8 +1861,24 @@ Check the attached image:
 4. Any obvious visual defects (broken hands or faces, extra or missing fingers, duplicated limbs, melted objects, warped straight lines)?
 5. Is there a solid box, banner or panel behind the headline, or a border, frame or collage layout?
 Small words on props inside the scene (sticky notes, labels, signs) and small or soft text inside a device screen showing the app are allowed.
-Reply with only JSON: {"ok":true|false,"problems":["short, concrete instruction to the designer for each problem"]}`, { images: [small] });
-  return { ok: d && d.ok !== false, problems: arr(d && d.problems).map(str).filter(Boolean).slice(0, 5) };
+"ok" is false if any of checks 1-5 fails.
+Then score the design 1-10 as the creative director would, comparing it with the best social ads of the year: does it stop the thumb in half a second, is the story understood without the caption, does it feel unmistakably like ${b.name}, and is the craft (light, type, composition) premium? "score" is your overall mark; be strict — 7 means good enough to publish, 9 means award level.
+Reply with only JSON: {"ok":true|false,"score":1-10,"problems":["short, concrete instruction to the designer for each problem, or — when the score is below 8 — for the one or two changes that would lift it most"]}`, { images: [small] });
+  return qcOut(d, 5);
+}
+// a QC verdict: hard failures make ok false; a weak score asks for a better second attempt
+function qcOut(d, max) { const score = Math.max(0, Math.min(10, +(d && d.score) || 0)); return { ok: !!d && d.ok !== false, score: score || 7, problems: arr(d && d.problems).map(str).filter(Boolean).slice(0, max) }; }
+const qcRedo = q => q.problems.length && (!q.ok || q.score < 7);
+const qcBetter = (a, z) => (a.ok && !z.ok) || (a.ok === z.ok && a.score >= z.score);
+// draw, check, and when the check finds problems draw once more and keep the better of the two
+async function drawChecked(prompt, aspect, refs, check, fixLine) {
+  const first = await aiImage(prompt, aspect, null, refs, { pro: true });
+  let q1; try { q1 = await check(first); } catch { return first; }
+  if (!qcRedo(q1)) return first;
+  const second = await aiImage(prompt + `\n\n${fixLine} Keep everything that worked and fix exactly these problems:\n- ` + q1.problems.join('\n- '), aspect, null, refs, { pro: true });
+  let q2; try { q2 = await check(second); } catch { return second; }
+  if (!qcBetter(q2, q1)) return first;
+  toast(t('qc_fixed')); return second;
 }
 async function checkPhoto(blob) {
   const small = await downscale(blob, 1024, 'image/jpeg', .85);
@@ -1859,9 +1886,11 @@ async function checkPhoto(blob) {
 Check the attached image:
 1. Any text, letters, numbers, gibberish lettering, logos or watermarks?
 2. Any visual defects: broken or extra fingers, distorted faces, duplicated limbs, melted or impossible objects, warped straight lines?
-3. Does it look like a cheap stock photo or obviously artificial (plastic skin, over-smoothed, oversaturated)?
-Reply with only JSON: {"ok":true|false,"problems":["short, concrete instruction to the photographer for each problem"]}`, { images: [small] });
-  return { ok: d && d.ok !== false, problems: arr(d && d.problems).map(str).filter(Boolean).slice(0, 4) };
+3. Does it look like a cheap stock photo or obviously artificial (plastic skin, over-smoothed, oversaturated, glowing particles, lens flares)?
+"ok" is false if any of checks 1-3 fails.
+Then score the photo 1-10 as a photo editor at a top agency: a clear story in one moment, a strong focal point, light and colour that feel crafted, believable people and materials. Be strict — 7 means publishable, 9 means award level.
+Reply with only JSON: {"ok":true|false,"score":1-10,"problems":["short, concrete instruction to the photographer for each problem, or — when the score is below 8 — for the one or two changes that would lift it most"]}`, { images: [small] });
+  return qcOut(d, 4);
 }
 async function drawArt(id) {
   const e = S.idx.get(id); if (!e) return;
@@ -1875,21 +1904,13 @@ async function drawArt(id) {
       const refs = (shotB ? [shotB] : []).concat(await refBlobs(arr(it.refs).length ? it.refs : arr(b.styleRefs).map(r => r.url), shotB ? 2 : 3));
       const logoOver = !!((b.logo && b.logo.url) || (b.logoDark && b.logoDark.url));
       const fp = fullPrompt(it, b, e.c.type, aspect, refs.length, logoOver, !!shotB);
-      let blob = await aiImage(fp, aspect, null, refs, { pro: true });
-      try {
-        const qc = await checkDesign(blob, it, b, e.c.type);
-        if (!qc.ok && qc.problems.length) { blob = await aiImage(fp + '\n\nA previous attempt was rejected. Fix exactly these problems:\n- ' + qc.problems.join('\n- '), aspect, null, refs, { pro: true }); toast(t('qc_fixed')); }
-      } catch {}
+      const blob = await drawChecked(fp, aspect, refs, bl => checkDesign(bl, it, b, e.c.type), 'The art director reviewed a first attempt.');
       const img = await storeImage(blob); it.gen = img.url; it.pic = img.url; it.layout = 'raw'; it.logoOver = logoOver; return;
     }
     if (c.engine === 'photo' && c.gkey) {
       const refs = await refBlobs(arr(b.styleRefs).map(r => r.url), 3);
       const pp = photoPrompt(it, b, refs.length, aspect);
-      let blob = await aiImage(pp, aspect, null, refs, { pro: true });
-      try {
-        const qc = await checkPhoto(blob);
-        if (!qc.ok && qc.problems.length) blob = await aiImage(pp + '\n\nA previous attempt was rejected. Fix exactly these problems:\n- ' + qc.problems.join('\n- '), aspect, null, refs, { pro: true });
-      } catch {}
+      const blob = await drawChecked(pp, aspect, refs, checkPhoto, 'The photo editor reviewed a first attempt.');
       const img = await storeImage(blob); it.gen = img.url; it.pic = img.url; return;
     }
     const txt = await aiText(artPrompt(it, b, e.c.type), { maxTokens: 32768 });
@@ -3255,7 +3276,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 19;
+const APP_V = 20;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3269,7 +3290,7 @@ async function checkVersion() {
 setInterval(checkVersion, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 
 async function makeFull(c, items) {
-  const b = brandOf(c), br = Object.assign({}, c.brief || {}, { style: LS.get('artstyle', 'auto') });
+  const b = brandOf(c), br = Object.assign({}, c.brief || {}, { style: LS.get('artstyle', 'auto'), mode: 'full' });
   items.forEach(it => { it._drawing = true; it.aspect = it.aspect || '4:5'; }); render();
   toast(t('directing'));
   try { await artDirect(b, br, c.type, items); } catch (e) { toast(errText(e)); }
@@ -3358,6 +3379,7 @@ Object.assign(DICT.en, {
   l_copied_open: 'Text copied — paste it and post.', l_saved: 'Saved', l_err_save: 'Could not save — check the connection.',
   l_to_send: 'To send', l_sent_n: 'Sent', l_replied_n: 'Replied', l_subject: 'Subject',
   l_facts: 'Facts', l_facts_sub: 'The agent writes only what is confirmed here. Every post shows the facts it relies on. Answer the questions to unlock more real content.', l_fq: 'Waiting for your answer', l_fok: 'Confirmed: the agent may use these', l_fno: 'Not true / not allowed: never used', l_yes: 'Yes, correct', l_no: 'No', l_retire: 'No longer true', l_q: 'Question', l_ok: 'Confirmed', l_bad: 'Not used', l_src: 'Source', l_locked: 'Locked: confirm {c} in Facts first.', l_fact_missing: 'unknown fact', ch_fbgroup: 'Facebook group',
+  l_strategy: 'Strategy', l_strategy_sub: 'The agent rewrites the strategy every Monday from what worked. The daily plan follows it.', l_why: 'Why', l_pillar: 'Pillar', l_alt: 'Other openings the agent tried', l_stats: 'Results', l_stats_ph: 'e.g. 14 reactions, 3 comments, 2 trials', l_older: 'Earlier versions',
   ch_li: 'LinkedIn', ch_fbig: 'Facebook + Instagram', ch_fb: 'Facebook', ch_ig: 'Instagram', ch_reddit: 'Reddit', ch_forum: 'Forum', ch_ph: 'Product Hunt', ch_email: 'Email'
 });
 Object.assign(DICT.lt, {
@@ -3378,6 +3400,7 @@ Object.assign(DICT.lt, {
   l_copied_open: 'Tekstas nukopijuotas — įklijuok ir paskelbk.', l_saved: 'Išsaugota', l_err_save: 'Nepavyko išsaugoti — patikrink ryšį.',
   l_to_send: 'Siųsti', l_sent_n: 'Išsiųsta', l_replied_n: 'Atsakė', l_subject: 'Tema',
   l_facts: 'Faktai', l_facts_sub: 'Agentas rašo tik tai, kas čia patvirtinta. Kiekvienas įrašas rodo, kuriais faktais remiasi. Atsakyk į klausimus — atsiras daugiau tikro turinio.', l_fq: 'Laukia tavo atsakymo', l_fok: 'Patvirtinti — agentas gali naudoti', l_fno: 'Netiesa / negalima — nenaudojama', l_yes: 'Taip, teisinga', l_no: 'Ne', l_retire: 'Nebegalioja', l_q: 'Klausimas', l_ok: 'Patvirtinta', l_bad: 'Nenaudojama', l_src: 'Šaltinis', l_locked: 'Užrakinta: pirmiau patvirtink {c} skiltyje „Faktai“.', l_fact_missing: 'nežinomas faktas', ch_fbgroup: 'Facebook grupė',
+  l_strategy: 'Strategija', l_strategy_sub: 'Agentas kiekvieną pirmadienį perrašo strategiją pagal tai, kas suveikė. Kasdienis planas jos laikosi.', l_why: 'Kodėl', l_pillar: 'Kryptis', l_alt: 'Kitos agento išbandytos pradžios', l_stats: 'Rezultatai', l_stats_ph: 'pvz., 14 reakcijų, 3 komentarai, 2 bandymai', l_older: 'Ankstesnės versijos',
   ch_li: 'LinkedIn', ch_fbig: 'Facebook + Instagram', ch_fb: 'Facebook', ch_ig: 'Instagram', ch_reddit: 'Reddit', ch_forum: 'Forumas', ch_ph: 'Product Hunt', ch_email: 'El. paštas'
 });
 IC.rocket = '<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2-.1-2.8a2 2 0 0 0-2.9-.2z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>';
@@ -3405,6 +3428,7 @@ async function lPatch(it, patch) {
 }
 const lData = it => (it.data && typeof it.data === 'object') ? it.data : (it.data = {});
 const lOpen = it => !['done', 'skipped'].includes(it.status);
+const lIsStrat = it => it.kind === 'report' && lData(it).type === 'strategy';
 const lWaiting = () => L.items.filter(it => it.kind !== 'report' && lOpen(it) && it.due && it.due <= todayYmd());
 function lDays(a, b) { return Math.round((new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 86400000); }
 function lFmtDate(k) { if (!k) return ''; const d = new Date(k + 'T12:00'); return d.toLocaleDateString(loc(), { month: 'short', day: 'numeric', weekday: 'short' }); }
@@ -3436,7 +3460,7 @@ function lFactHTML(it) {
 function lToSocial(it) {
   const b = lBrand(); if (!b) { toast(t('l_need_brand')); return null; }
   const d = lData(it), vis = prodFields(d);
-  const item = Object.assign({ id: newId(), format: 'single', hook: str(d.hook) || it.title, sub: str(d.sub), caption: it.body, hashtags: arr(d.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean), slides: [], imagePrompt: str(d.imagePrompt), fullAdPrompt: '', eyebrow: str(d.eyebrow), highlight: str(d.highlight), layout: vis.visual || 'card', pic: vis.visual ? 'none' : 'art', art: null, status: 'scheduled', date: it.due || todayYmd(), time: it.time || '12:30', channels: it.channel === 'fb' ? ['fb'] : it.channel === 'ig' ? ['ig'] : ['ig', 'fb'], launchId: it.id }, vis);
+  const item = Object.assign({ id: newId(), format: 'single', hook: str(d.hook) || it.title, sub: str(d.sub), caption: it.body, hashtags: arr(d.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean), slides: [], imagePrompt: str(d.imagePrompt), fullAdPrompt: '', direction: str(d.imageDirection), eyebrow: str(d.eyebrow), highlight: str(d.highlight), layout: vis.visual || 'card', pic: vis.visual ? 'none' : 'art', art: null, status: 'scheduled', date: it.due || todayYmd(), time: it.time || '12:30', channels: it.channel === 'fb' ? ['fb'] : it.channel === 'ig' ? ['ig'] : ['ig', 'fb'], launchId: it.id }, vis);
   const c = { id: newId(), brandId: b.id, type: 'social', brief: { offer: it.title }, title: it.title, createdAt: Date.now(), items: [item] };
   S.creations.push(c); reindex(); persist(c, true);
   if (item.pic === 'art' && AI.ready()) queueArt(item.id);
@@ -3492,7 +3516,7 @@ function lStatusPill(it) {
 }
 function lActions(it) {
   const id = esc(it.id), b = (a, label, cls = 'btn sm', ic = '') => `<button type="button" class="${cls}" data-lact="${a}" data-id="${id}">${ic ? icon(ic, 15) : ''}${esc(label)}</button>`;
-  if (!lOpen(it)) return `<div class="row">${it.result_url ? `<a class="link" href="${esc(it.result_url)}" target="_blank" rel="noopener">${esc(t('l_open'))} ↗</a>` : ''}${it.kind === 'lead' && it.status === 'done' ? b('replied', lData(it).replied ? t('l_reply_y') : t('l_replied')) : ''}${b('undo', t('l_undo'), 'link')}</div>`;
+  if (!lOpen(it)) return `<div class="row">${it.result_url ? `<a class="link" href="${esc(it.result_url)}" target="_blank" rel="noopener">${esc(t('l_open'))} ↗</a>` : ''}${it.kind === 'lead' && it.status === 'done' ? b('replied', lData(it).replied ? t('l_reply_y') : t('l_replied')) : ''}${it.kind === 'post' && it.status === 'done' ? b('edit', t('l_stats'), 'btn sm') : ''}${b('undo', t('l_undo'), 'link')}</div>`;
   const out = [];
   if (lLocked(it)) return `<div class="note err" style="font-size:13px">${esc(t('l_locked', { c: lUnconfirmed(it).join(', ') }))}</div><div class="row">${b('edit', t('l_edit'), 'btn sm')}${b('skip', t('l_skip'), 'link')}</div>`;
   if (it.kind === 'post' && lIsMeta(it)) {
@@ -3514,7 +3538,7 @@ function lEditHTML(it) {
     ${it.kind === 'fact' ? '' : `<div class="grid2">${f('due', t('l_f_due'), it.due, 'date')}${f('time', t('l_f_time'), it.time, 'time')}</div>
     ${f('target', t('l_f_target'), it.target)}`}
     <div class="field"><label class="lbl" for="lf-notes">${esc(t('l_notes'))}</label><textarea id="lf-notes" rows="2" placeholder="${esc(t('l_notes_ph'))}">${esc(it.notes || '')}</textarea></div>
-    ${it.kind === 'post' ? f('url', t('l_link_ph'), it.result_url) : ''}
+    ${it.kind === 'post' ? f('url', t('l_link_ph'), it.result_url) + `<div class="field"><label class="lbl" for="lf-stats">${esc(t('l_stats'))}</label><input type="text" id="lf-stats" value="${esc(d.stats || '')}" placeholder="${esc(t('l_stats_ph'))}"></div>` : ''}
     <div class="row"><button type="button" class="cta sm" data-lact="save" data-id="${id}">${esc(t('l_save'))}</button><button type="button" class="btn sm" data-lact="cancel" data-id="${id}">${esc(t('l_cancel'))}</button></div>
   </div></div>`;
 }
@@ -3529,6 +3553,9 @@ function lItemHTML(it, full) {
   return `<div class="litem${lOpen(it) ? '' : ' is-done'}" id="li-${esc(it.id)}">
     <div class="lt"><div style="display:flex;flex-direction:column;gap:6px"><h4>${esc(it.title)}</h4><div class="lmeta">${lStatusPill(it)}${ch}${when}${who}${tgt}${d.site ? `<a class="link" style="font-size:12.5px" href="${esc(d.site)}" target="_blank" rel="noopener">${esc(d.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}</div></div></div>
     ${subj}${it.body ? `<div class="lbody${full ? ' full' : ''}">${esc(it.body)}</div>` : ''}
+    ${d.why ? `<div class="muted" style="font-size:13px">${d.pillar ? `<span class="lpill" style="margin-right:6px">${esc(t('l_pillar'))} ${esc(d.pillar)}</span>` : ''}<b>${esc(t('l_why'))}:</b> ${esc(d.why)}</div>` : ''}
+    ${arr(d.altHooks).length && lOpen(it) ? `<details style="font-size:13px"><summary class="muted">${esc(t('l_alt'))}</summary><ul style="margin:6px 0 0 18px">${arr(d.altHooks).map(h => `<li>${esc(h)}</li>`).join('')}</ul></details>` : ''}
+    ${d.stats ? `<div style="font-size:13px"><b>${esc(t('l_stats'))}:</b> ${esc(d.stats)}</div>` : ''}
     ${lFactPills(it)}
     ${it.notes ? `<div class="note" style="font-size:13px">${esc(it.notes)}</div>` : ''}
     ${lActions(it)}</div>`;
@@ -3539,9 +3566,9 @@ function launchHTML() {
   if (!L.loaded) return `<div class="page">${head}<div class="empty">${L.err ? `<div class="note err">${esc(L.err)}</div>` : `<span class="spin"></span><p class="muted">${esc(t('l_loading'))}</p>`}</div></div>`;
   const work = L.items.filter(it => it.kind !== 'report' && it.kind !== 'fact'), done = work.filter(it => !lOpen(it)).length, pct = work.length ? Math.round(done * 100 / work.length) : 0;
   const ms = L.items.find(it => lData(it).milestone === 'launch'), dd = ms && ms.due ? lDays(ms.due, todayYmd()) : null;
-  const rep = L.items.filter(it => it.kind === 'report').sort((a, z) => String(z.created_at).localeCompare(String(a.created_at)))[0];
+  const rep = L.items.filter(it => it.kind === 'report' && !lIsStrat(it)).sort((a, z) => String(z.created_at).localeCompare(String(a.created_at)))[0];
   const b = lBrand(), isWx = b && /worxmax/i.test(b.name || '');
-  const tabs = [['today', 'l_today', lWaiting().length], ['plan', 'l_plan'], ['posts', 'l_posts', L.items.filter(it => it.kind === 'post' && it.status === 'draft').length], ['leads', 'l_leads', L.items.filter(it => it.kind === 'lead' && lOpen(it)).length], ['places', 'l_places'], ['facts', 'l_facts', L.items.filter(it => it.kind === 'fact' && it.status === 'todo').length]];
+  const tabs = [['today', 'l_today', lWaiting().length], ['plan', 'l_plan'], ['posts', 'l_posts', L.items.filter(it => it.kind === 'post' && it.status === 'draft').length], ['leads', 'l_leads', L.items.filter(it => it.kind === 'lead' && lOpen(it)).length], ['places', 'l_places'], ['facts', 'l_facts', L.items.filter(it => it.kind === 'fact' && it.status === 'todo').length], ['strategy', 'l_strategy']];
   const top = `<div class="lhead">
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
       <div class="lstat"><div><b>${pct}%</b></div><div style="flex:1;min-width:160px"><div class="lbar"><i style="width:${pct}%"></i></div><p class="muted" style="font-size:13px;margin-top:6px">${esc(t('l_progress', { d: done, n: work.length }))}</p></div>
@@ -3568,6 +3595,9 @@ function launchHTML() {
   } else if (L.tab === 'facts') {
     const fs = L.items.filter(it => it.kind === 'fact').sort((a, z) => a.sort - z.sort);
     body = `<p class="muted" style="font-size:14px">${esc(t('l_facts_sub'))}</p>` + lGroup(t('l_fq'), fs.filter(it => it.status === 'todo')) + lGroup(t('l_fok'), fs.filter(it => it.status === 'done')) + lGroup(t('l_fno'), fs.filter(it => it.status === 'skipped'));
+  } else if (L.tab === 'strategy') {
+    const ss = L.items.filter(lIsStrat).sort((a, z) => String(z.created_at).localeCompare(String(a.created_at))), card = it => `<div class="litem"><h4>${esc(it.title)} <span class="muted" style="font-weight:400;font-size:12.5px">· ${esc(lFmtDate(it.due || String(it.created_at).slice(0, 10)))}</span></h4><div class="lbody full">${esc(it.body)}</div></div>`;
+    body = `<p class="muted" style="font-size:14px">${esc(t('l_strategy_sub'))}</p>` + (ss.length ? `<div class="lgrp">${card(ss[0])}</div>` + (ss.length > 1 ? `<details class="lgrp"><summary class="muted">${esc(t('l_older'))} (${ss.length - 1})</summary>${ss.slice(1).map(card).join('')}</details>` : '') : '');
   } else {
     body = lGroup('', L.items.filter(it => it.kind === 'place').sort((a, z) => a.sort - z.sort));
   }
@@ -3605,6 +3635,7 @@ document.addEventListener('click', async ev => {
       if (v('time') !== undefined) patch.time = v('time') || null;
       if (v('target') !== undefined) patch.target = str(v('target')) || null;
       if (v('subject') !== undefined) { d.subject = str(v('subject')); patch.data = d; }
+      if (v('stats') !== undefined) { d.stats = str(v('stats')); patch.data = d; }
       if (v('url') !== undefined) patch.result_url = str(v('url')) || null;
       L.edit = null; await lPatch(it, patch);
       // an approved Facebook/Instagram post follows the edit
