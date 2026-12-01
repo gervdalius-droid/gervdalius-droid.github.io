@@ -444,7 +444,7 @@ en:{
   gkey:'Gemini API key', ckey:'Claude API key', get_key:'Get a key', key_note:'Keys are stored only in this browser on this computer.',
   tmodel:'Text model', imodel:'Image model', cmodel:'Claude model', auto:'Automatic', engine:'Images', eng_art:'Illustrations (drawn by the AI)', eng_photo:'AI photos (Gemini image model)',
   eng_photo_hint:'AI photos use Google’s image model. If Google asks for billing, the illustrations still work for free.',
-  test:'Test connection', testing:'Testing…', test_ok:'Connected. Text model: {m}', data:'Your data', data_note:'Everything is saved in this browser. Export a backup now and then, or to move to another computer.',
+  test:'Test connection', testing:'Testing…', test_ok:'Connected. Text model: {m}', data:'Your data', data_note:'Everything is saved in this browser and synced to your account, so it shows up wherever you sign in. A backup file is still handy now and then.', sync_err:'Could not sync with the server — your work is saved in this browser and will sync when the connection is back.',
   export:'Export backup', import:'Import backup', imported:'Backup imported', ai_photo:'AI photo',
   no_key_t:'Connect the AI first', no_key_p:'Paste a free Gemini key (or a Claude API key) in Settings. It takes about a minute.', open_settings:'Open settings',
   elapsed:'{n} s…', read_need_gemini:'Reading a website needs a Gemini key. Paste the text instead.',
@@ -545,7 +545,7 @@ lt:{
   gkey:'Gemini API raktas', ckey:'Claude API raktas', get_key:'Gauti raktą', key_note:'Raktai saugomi tik šioje naršyklėje, šiame kompiuteryje.',
   tmodel:'Teksto modelis', imodel:'Vaizdų modelis', cmodel:'Claude modelis', auto:'Automatiškai', engine:'Vaizdai', eng_art:'Iliustracijos (piešia AI)', eng_photo:'AI nuotraukos (Gemini vaizdų modelis)',
   eng_photo_hint:'AI nuotraukoms naudojamas Google vaizdų modelis. Jei Google paprašys mokėjimo, iliustracijos vis tiek veiks nemokamai.',
-  test:'Tikrinti ryšį', testing:'Tikrinama…', test_ok:'Prisijungta. Teksto modelis: {m}', data:'Jūsų duomenys', data_note:'Viskas saugoma šioje naršyklėje. Kartais pasidarykite atsarginę kopiją arba perkelkite ją į kitą kompiuterį.',
+  test:'Tikrinti ryšį', testing:'Tikrinama…', test_ok:'Prisijungta. Teksto modelis: {m}', data:'Jūsų duomenys', data_note:'Viskas saugoma šioje naršyklėje ir sinchronizuojama su jūsų paskyra, todėl matosi visur, kur prisijungiate. Atsarginę kopiją vis tiek verta kartais pasidaryti.', sync_err:'Nepavyko sinchronizuoti su serveriu — darbas išsaugotas šioje naršyklėje ir susisinchronizuos, kai atsiras ryšys.',
   export:'Eksportuoti kopiją', import:'Importuoti kopiją', imported:'Kopija importuota', ai_photo:'AI nuotrauka',
   no_key_t:'Pirmiausia prijunkite AI', no_key_p:'Nustatymuose įklijuokite nemokamą Gemini raktą (arba Claude API raktą). Tai užtrunka apie minutę.', open_settings:'Atidaryti nustatymus',
   elapsed:'{n} s…', read_need_gemini:'Svetainei nuskaityti reikia Gemini rakto. Įklijuokite tekstą.',
@@ -707,15 +707,148 @@ const DB = {
   open() { return new Promise((res, rej) => { const r = indexedDB.open('reklamos-studija', 1); r.onupgradeneeded = () => { const d = r.result; ['brands', 'creations', 'files'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); }; r.onsuccess = () => { this.db = r.result; res(); }; r.onerror = () => rej(r.error); }); },
   all(store) { return new Promise((res, rej) => { const r = this.db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); },
   put(store, v) { return new Promise((res, rej) => { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).put(v); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); },
-  del(store, id) { return new Promise((res, rej) => { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+  del(store, id) { return new Promise((res, rej) => { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+  get(store, id) { return new Promise((res, rej) => { const r = this.db.transaction(store).objectStore(store).get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); }); }
 };
 const Store = {
   mode: 'mem',
   async init() { try { await DB.open(); this.mode = 'idb'; } catch { this.mode = 'mem'; } },
   async list(name) { if (this.mode !== 'idb') return []; try { return await DB.all(name); } catch { return []; } },
-  put(name, item) { return this.mode === 'idb' ? DB.put(name, clone(item)) : Promise.resolve(); },
-  del(name, id) { return this.mode === 'idb' ? DB.del(name, id) : Promise.resolve(); }
+  // every save is stamped and, once signed in, also sent to the server (see "server sync" below)
+  put(name, item) {
+    const v = clone(item);
+    if (name === 'brands' || name === 'creations') { v.savedAt = Date.now(); const m = (name === 'brands' ? S.brands : S.creations).find(x => x.id === v.id); if (m) m.savedAt = v.savedAt; syncQueue(name, v.id, v); }
+    return this.mode === 'idb' ? DB.put(name, v) : Promise.resolve();
+  },
+  del(name, id) { if (name === 'brands' || name === 'creations') syncQueue(name, id, null, true); return this.mode === 'idb' ? DB.del(name, id) : Promise.resolve(); }
 };
+
+/* ================= server sync: brands, creations and images follow the login to every browser =================
+   Each browser keeps its IndexedDB copy (fast, works offline) and mirrors it to Supabase: table studio_docs (one row per
+   brand or creation, only visible to its owner) and the private storage bucket "studio" (images, at <user id>/<file id>).
+   The newer copy wins, by savedAt. On sign-in the browser pulls everything and pushes what the server doesn't have yet. */
+const SYNC = { on: false, uid: '', q: new Map(), t: 0, busy: false, since: '', up: new Set(LS.get('synced_files', [])), warned: false };
+const sdUrl = () => SB.url + '/rest/v1/studio_docs', SST = () => SB.url + '/storage/v1/object/';
+const docTs = d => +(d && (d.savedAt || d.updatedAt || d.createdAt)) || 0;
+const fileRefs = o => [...new Set((JSON.stringify(o || {}).match(/idb:[A-Za-z0-9_-]+/g) || []).map(x => x.slice(4)))];
+function jwtSub(tok) { try { return JSON.parse(atob(String(tok).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch { return ''; } }
+async function sdFetch(url, opt = {}) {
+  const tok = await sesToken();
+  const r = await rawFetch(url, Object.assign({}, opt, { headers: Object.assign({ apikey: SB.key, authorization: 'Bearer ' + tok }, opt.headers || {}) }));
+  if (!r.ok) throw { code: 'net', status: r.status };
+  return r;
+}
+function docBody(kind, o) {
+  if (kind === 'brands') { const b = clone(Object.assign({}, o, { _temp: undefined })); delete b._temp; return b; }
+  const c = Object.assign({}, o, { items: arr(o.items).map(cleanItem) }); delete c.pending; return clone(c);
+}
+function syncQueue(kind, id, data, deleted) {
+  if (!SYNC.on) return;
+  SYNC.q.set(kind + ':' + id, { kind, id, data, deleted: !!deleted });
+  clearTimeout(SYNC.t); SYNC.t = setTimeout(syncPush, 1200);
+}
+async function syncUpFile(id) {
+  if (SYNC.up.has(id) || Store.mode !== 'idb') return;
+  const f = await DB.get('files', id).catch(() => null); if (!f || !f.blob) return;
+  await sdFetch(`${SST()}studio/${SYNC.uid}/${id}`, { method: 'POST', headers: { 'content-type': f.type || f.blob.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f.blob });
+  SYNC.up.add(id); LS.set('synced_files', [...SYNC.up]);
+}
+async function syncDownFile(id) {
+  if (FILES.has(id) || Store.mode !== 'idb') return false;
+  try {
+    const blob = await (await sdFetch(`${SST()}authenticated/studio/${SYNC.uid}/${id}`)).blob();
+    await DB.put('files', { id, blob, type: blob.type }); FILES.set(id, URL.createObjectURL(blob)); SYNC.up.add(id); return true;
+  } catch { return false; }
+}
+async function syncPush() {
+  if (!SYNC.on || SYNC.busy || !SYNC.q.size) return; SYNC.busy = true;
+  const batch = [...SYNC.q.values()]; SYNC.q.clear();
+  try {
+    for (const d of batch) if (!d.deleted) for (const f of fileRefs(d.data)) await syncUpFile(f);
+    const rows = batch.map(d => ({ owner: SYNC.uid, kind: d.kind, id: d.id, data: d.deleted ? null : d.data, deleted: d.deleted, saved_at: d.deleted ? Date.now() : docTs(d.data) }));
+    // send in chunks of about 2 MB
+    for (let i = 0; i < rows.length;) {
+      const part = []; let size = 0;
+      while (i < rows.length && (!part.length || size < 2e6)) { const n = JSON.stringify(rows[i]).length; part.push(rows[i++]); size += n; }
+      await sdFetch(sdUrl() + '?on_conflict=owner,kind,id', { method: 'POST', headers: { 'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(part) });
+    }
+    SYNC.warned = false;
+  } catch (e) {
+    batch.forEach(d => { const k = d.kind + ':' + d.id; if (!SYNC.q.has(k)) SYNC.q.set(k, d); });
+    if (!SYNC.warned) { SYNC.warned = true; toast(t('sync_err')); }
+    clearTimeout(SYNC.t); SYNC.t = setTimeout(syncPush, 20000); SYNC.busy = false; return;
+  }
+  SYNC.busy = false; if (SYNC.q.size) { clearTimeout(SYNC.t); SYNC.t = setTimeout(syncPush, 300); }
+}
+async function syncPull(query = '') {
+  const out = [];
+  for (let from = 0; ; from += 200) {
+    const r = await sdFetch(`${sdUrl()}?select=kind,id,data,deleted,saved_at,updated_at&order=updated_at.asc${query}`, { headers: { 'range-unit': 'items', range: `${from}-${from + 199}` } });
+    const rows = await r.json(); out.push(...rows); if (rows.length < 200) break;
+  }
+  out.forEach(r => { if (r.updated_at > SYNC.since) SYNC.since = r.updated_at; });
+  return out;
+}
+const busyDoc = (kind, o) => kind === 'creations' ? (o.pending || arr(o.items).some(it => it._drawing) || (S.gen && S.gen.cid === o.id)) : !!(S.edit && S.edit.id === o.id);
+// newer server copies replace local ones; local copies that are newer go back up
+async function syncApply(rows) {
+  let changed = false; const files = new Set();
+  for (const r of rows) {
+    const list = r.kind === 'brands' ? S.brands : S.creations, i = list.findIndex(x => x.id === r.id), loc = i >= 0 ? list[i] : null, ts = +r.saved_at || 0;
+    if (r.deleted) { if (loc && docTs(loc) <= ts && !busyDoc(r.kind, loc)) { list.splice(i, 1); await DB.del(r.kind, r.id).catch(() => {}); changed = true; } continue; }
+    if (!r.data) continue;
+    if (loc && docTs(loc) > ts) { syncQueue(r.kind, r.id, docBody(r.kind, loc)); continue; }
+    if (loc && docTs(loc) === ts) continue;
+    if (loc && busyDoc(r.kind, loc)) continue;
+    const d = r.kind === 'brands' ? Object.assign({ artStyle: 'editorial', photos: [], fonts: {} }, r.data, { colors: Object.assign({}, r.data.colors || {}) }) : r.data;
+    if (i >= 0) list[i] = d; else list.push(d);
+    if (Store.mode === 'idb') await DB.put(r.kind, clone(r.data)).catch(() => {});
+    fileRefs(r.data).forEach(f => files.add(f)); changed = true;
+  }
+  return { changed, files };
+}
+async function syncFiles(ids) {
+  const todo = [...ids].filter(id => !FILES.has(id)); let got = 0;
+  for (let i = 0; i < todo.length; i += 4) got += (await Promise.all(todo.slice(i, i + 4).map(syncDownFile))).filter(Boolean).length;
+  if (got) { imgCache.clear(); render(); paintVisible(); }
+}
+function syncRendered() {
+  S.brands.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)); reindex();
+  if (!S.brands.some(b => b.id === S.brandId)) S.brandId = S.brands[0] ? S.brands[0].id : null;
+  if (S.modal) { renderSide(); if (!S.modal || S.modal.type !== 'item') renderMain(); } else render();
+}
+async function syncStart() {
+  SYNC.uid = SRV.ses ? jwtSub(SRV.ses.at) : ''; if (!SYNC.uid || !ONLINE) return;
+  SYNC.on = true;
+  try {
+    const rows = await syncPull();
+    const seen = new Set(rows.map(r => r.kind + ':' + r.id));
+    const { changed, files } = await syncApply(rows);
+    // what only this browser has (its first sync) goes up
+    S.brands.forEach(b => { if (!seen.has('brands:' + b.id)) syncQueue('brands', b.id, docBody('brands', b)); });
+    S.creations.forEach(c => { if (!c.pending && !seen.has('creations:' + c.id)) syncQueue('creations', c.id, docBody('creations', c)); });
+    if (changed) syncRendered();
+    syncFiles(files);
+  } catch { toast(t('sync_err')); }
+}
+async function syncTick() {
+  if (!SYNC.on || document.hidden || SYNC.busy) return;
+  try {
+    const since = SYNC.since ? new Date(new Date(SYNC.since).getTime() - 5000).toISOString() : '';
+    const { changed, files } = await syncApply(await syncPull(since ? '&updated_at=gt.' + encodeURIComponent(since) : ''));
+    if (changed) syncRendered(); syncFiles(files);
+  } catch {}
+}
+// right before publishing: make sure no other browser already handled this post
+async function syncFresh(c) {
+  if (!SYNC.on) return true;
+  try {
+    const r = await sdFetch(`${sdUrl()}?select=kind,id,data,deleted,saved_at,updated_at&kind=eq.creations&id=eq.${encodeURIComponent(c.id)}`);
+    const [row] = await r.json(); if (!row || +row.saved_at <= docTs(c)) return true;
+    const { changed } = await syncApply([row]); if (changed) syncRendered(); return false;
+  } catch { return true; }
+}
+setInterval(syncTick, 45000); document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTick(); });
 function cleanItem(it) { const o = {}; for (const k in it) if (k[0] !== '_' && k !== 'artErr') o[k] = it[k]; if (Array.isArray(o.scenes)) o.scenes = o.scenes.map(sc => { const q = {}; for (const k in sc) if (k[0] !== '_' && k !== 'artErr') q[k] = sc[k]; return q; }); return o; }
 const saveT = {};
 function persist(c, now) {
@@ -3183,6 +3316,8 @@ async function pubTick() {
           continue;
         }
         if (it._drawing) continue;
+        if (!pubWhen(it)) continue;
+        if (!(await syncFresh(c))) break; // another browser changed this post: use its copy on the next tick
         PUB_BUSY.add(it.id);
         try { await pubItem(it, c, b, false); } catch (e) { toast(errText(e)); } finally { PUB_BUSY.delete(it.id); }
       }
@@ -3276,7 +3411,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 20;
+const APP_V = 21;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3864,7 +3999,7 @@ render();
   await Store.init();
   if (Store.mode === 'idb') { try { (await DB.all('files')).forEach(f => FILES.set(f.id, URL.createObjectURL(f.blob))); } catch {} }
   let brands = await Store.list('brands');
-  if (!brands.length && !LS.get('seeded', false)) { for (const b of SEED_BRANDS) await Store.put('brands', b); brands = SEED_BRANDS.map(clone); LS.set('seeded', true); }
+  if (!brands.length && !LS.get('seeded', false)) { for (const b of SEED_BRANDS) if (Store.mode === 'idb') await DB.put('brands', clone(b)); /* stored without a save stamp: the example brand never beats your own copy of it */ brands = SEED_BRANDS.map(clone); LS.set('seeded', true); }
   const creations = await Store.list('creations');
   S.brands = brands.map(b => Object.assign({ artStyle: 'editorial', photos: [], fonts: {} }, b, { colors: Object.assign({}, b.colors || {}) })).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
   S.creations = creations.filter(c => c && arr(c.items).length);
@@ -3872,7 +4007,7 @@ render();
   if (!S.brands.some(b => b.id === S.brandId)) S.brandId = S.brands[0] ? S.brands[0].id : null;
   if (!LS.get('v8', 0)) { ['ads', 'social'].forEach(tp => { const sv = LS.get('brief_' + tp, null); if (sv && sv.mode) { delete sv.mode; LS.set('brief_' + tp, sv); } }); LS.set('v8', 1); }
   if (ONLINE) await authGate();
-  S.loaded = true; render(); setTimeout(pubTick, 4000); if (ONLINE) lLoad(true);
+  S.loaded = true; render(); if (ONLINE) await syncStart(); setTimeout(pubTick, 4000); if (ONLINE) lLoad(true);
   if (!AI.ready()) setTimeout(() => { if (!S.modal) { S.modal = { type: 'settings' }; renderModal(true); } }, 400);
 })();
 })();
