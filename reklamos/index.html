@@ -1454,14 +1454,17 @@ function imgLum(img) {
   lumCache.set(img, v); return v;
 }
 function drawLogo(ctx, logo, x, y, maxW, maxH, align, bg) {
-  const darkBg = bg ? lum(bg) < .35 : false;
-  const img = darkBg ? (LOGOS.dark || logo) : (logo || LOGOS.dark);
+  const darkBg = bg ? lum(bg) < .35 : false, bgL = bg ? lum(bg) : null;
+  const crOf = im => { const l = im && imgLum(im); return l == null || bgL == null ? 0 : (Math.max(l, bgL) + .05) / (Math.min(l, bgL) + .05); };
+  // of the two logos, use the one that stands out more on this background
+  let img = darkBg ? (LOGOS.dark || logo) : (logo || LOGOS.dark);
+  if (logo && LOGOS.dark && bgL != null) img = crOf(LOGOS.dark) > crOf(logo) ? LOGOS.dark : logo;
   if (!img) return 0;
   const s = Math.min(maxW / img.width, maxH / img.height), w = img.width * s, h = img.height * s, X = align === 'right' ? x - w : x;
   const il = imgLum(img);
-  if (bg && il != null) {
-    const bgL = lum(bg), cr = (Math.max(il, bgL) + .05) / (Math.min(il, bgL) + .05);
-    if (cr < 3) { const p = h * .28; ctx.save(); ctx.globalAlpha = .94; ctx.fillStyle = darkBg ? '#FFFFFF' : '#141418'; rr(ctx, X - p, y - p, w + p * 2, h + p * 2, (h + p * 2) * .22); ctx.fill(); ctx.restore(); }
+  if (bg && il != null && crOf(img) < 3) {
+    // the plate always takes the opposite tone of the logo drawn on it
+    const p = h * .28; ctx.save(); ctx.globalAlpha = .94; ctx.fillStyle = il > .4 ? '#141418' : '#FFFFFF'; rr(ctx, X - p, y - p, w + p * 2, h + p * 2, (h + p * 2) * .22); ctx.fill(); ctx.restore();
   }
   ctx.drawImage(img, X, y, w, h); return h;
 }
@@ -3411,7 +3414,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 21;
+const APP_V = 22;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3503,7 +3506,7 @@ Object.assign(DICT.en, {
   l_report: 'Agent report', l_reload: 'Refresh', l_loading: 'Loading the launch plan…', l_err: 'Could not load the launch plan.', l_none_today: 'Nothing waiting for you today. The agent adds new work every morning.',
   l_empty: 'Nothing here yet.', l_overdue: 'Overdue', l_due: 'Due', l_waiting: 'Waiting for you',
   l_done: 'Done', l_skip: 'Skip', l_undo: 'Undo', l_edit: 'Edit', l_save: 'Save', l_cancel: 'Cancel', l_open: 'Open',
-  l_approve: 'Approve & schedule', l_sched: 'Scheduled {d} {t}', l_open_post: 'Edit picture', l_published: 'Published',
+  l_approve: 'Approve & schedule', l_mkimg: 'Make AI image', l_redo_img: 'New AI image', l_sched: 'Scheduled {d} {t}', l_open_post: 'Edit picture', l_published: 'Published',
   l_copy_open: 'Copy & open', l_posted: 'Mark posted', l_mail: 'Open email', l_sent: 'Mark sent', l_replied: 'Replied', l_reply_y: 'Replied ✓',
   l_link_ph: 'Link to the post (optional)', l_notes: 'Notes', l_notes_ph: 'Notes for the agent (e.g. the final discount code)',
   l_f_title: 'Title', l_f_body: 'Text', l_f_due: 'Date', l_f_time: 'Time', l_f_target: 'Link / address',
@@ -3524,7 +3527,7 @@ Object.assign(DICT.lt, {
   l_report: 'Agento ataskaita', l_reload: 'Atnaujinti', l_loading: 'Kraunamas paleidimo planas…', l_err: 'Nepavyko įkelti paleidimo plano.', l_none_today: 'Šiandien nieko nelaukia. Agentas naujus darbus prideda kiekvieną rytą.',
   l_empty: 'Kol kas tuščia.', l_overdue: 'Vėluoja', l_due: 'Iki', l_waiting: 'Laukia tavęs',
   l_done: 'Atlikta', l_skip: 'Praleisti', l_undo: 'Atšaukti', l_edit: 'Redaguoti', l_save: 'Išsaugoti', l_cancel: 'Atšaukti', l_open: 'Atidaryti',
-  l_approve: 'Patvirtinti ir suplanuoti', l_sched: 'Suplanuota {d} {t}', l_open_post: 'Keisti vaizdą', l_published: 'Paskelbta',
+  l_approve: 'Patvirtinti ir suplanuoti', l_mkimg: 'Kurti AI vaizdą', l_redo_img: 'Naujas AI vaizdas', l_sched: 'Suplanuota {d} {t}', l_open_post: 'Keisti vaizdą', l_published: 'Paskelbta',
   l_copy_open: 'Kopijuoti ir atidaryti', l_posted: 'Pažymėti paskelbtu', l_mail: 'Atidaryti laišką', l_sent: 'Pažymėti išsiųstu', l_replied: 'Atsakė', l_reply_y: 'Atsakė ✓',
   l_link_ph: 'Nuoroda į įrašą (nebūtina)', l_notes: 'Pastabos', l_notes_ph: 'Pastabos agentui (pvz., galutinis nuolaidos kodas)',
   l_f_title: 'Pavadinimas', l_f_body: 'Tekstas', l_f_due: 'Data', l_f_time: 'Laikas', l_f_target: 'Nuoroda / adresas',
@@ -3592,10 +3595,10 @@ function lFactHTML(it) {
 }
 
 /* ---- approved Facebook/Instagram posts become Social calendar items, so the existing publisher sends them ---- */
-function lToSocial(it) {
+function lToSocial(it, draft) {
   const b = lBrand(); if (!b) { toast(t('l_need_brand')); return null; }
   const d = lData(it), vis = prodFields(d);
-  const item = Object.assign({ id: newId(), format: 'single', hook: str(d.hook) || it.title, sub: str(d.sub), caption: it.body, hashtags: arr(d.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean), slides: [], imagePrompt: str(d.imagePrompt), fullAdPrompt: '', direction: str(d.imageDirection), eyebrow: str(d.eyebrow), highlight: str(d.highlight), layout: vis.visual || 'card', pic: vis.visual ? 'none' : 'art', art: null, status: 'scheduled', date: it.due || todayYmd(), time: it.time || '12:30', channels: it.channel === 'fb' ? ['fb'] : it.channel === 'ig' ? ['ig'] : ['ig', 'fb'], launchId: it.id }, vis);
+  const item = Object.assign({ id: newId(), format: 'single', hook: str(d.hook) || it.title, sub: str(d.sub), caption: it.body, hashtags: arr(d.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean), slides: [], imagePrompt: str(d.imagePrompt), fullAdPrompt: '', direction: str(d.imageDirection), eyebrow: str(d.eyebrow), highlight: str(d.highlight), layout: vis.visual || 'card', pic: vis.visual ? 'none' : 'art', art: null, status: draft ? 'draft' : 'scheduled', date: it.due || todayYmd(), time: it.time || '12:30', channels: it.channel === 'fb' ? ['fb'] : it.channel === 'ig' ? ['ig'] : ['ig', 'fb'], launchId: it.id }, vis);
   const c = { id: newId(), brandId: b.id, type: 'social', brief: { offer: it.title }, title: it.title, createdAt: Date.now(), items: [item] };
   S.creations.push(c); reindex(); persist(c, true);
   if (item.pic === 'art' && AI.ready()) queueArt(item.id);
@@ -3656,7 +3659,7 @@ function lActions(it) {
   if (lLocked(it)) return `<div class="note err" style="font-size:13px">${esc(t('l_locked', { c: lUnconfirmed(it).join(', ') }))}</div><div class="row">${b('edit', t('l_edit'), 'btn sm')}${b('skip', t('l_skip'), 'link')}</div>`;
   if (it.kind === 'post' && lIsMeta(it)) {
     if (it.status === 'scheduled') { const e = lSocial(it); out.push(`<span class="muted" style="font-size:13px">${esc(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' }))}</span>`); if (e) out.push(`<button type="button" class="btn sm" data-act="open" data-id="${esc(e.it.id)}">${icon('image', 15)}${esc(t('l_open_post'))}</button>`); out.push(b('done', t('l_done'))); }
-    else out.push(b('approve', t('l_approve'), 'cta sm', 'check'));
+    else { const e = lSocial(it); out.push(b('approve', t('l_approve'), 'cta sm', 'check')); if (e) out.push(`<button type="button" class="btn sm" data-act="open" data-id="${esc(e.it.id)}">${icon('image', 15)}${esc(t('l_open_post'))}</button>`); out.push(b('mkimg', e && e.it.full ? t('l_redo_img') : t('l_mkimg'), 'btn sm', 'image')); }
   } else if (it.kind === 'post') { out.push(b('copyopen', t('l_copy_open'), 'cta sm', 'copy')); out.push(b('done', t('l_posted'))); }
   else if (it.kind === 'lead') { out.push(b('copyopen', /@/.test(it.target || '') ? t('l_mail') : t('l_copy_open'), 'cta sm', 'email')); out.push(b('done', t('l_sent'))); }
   else { if (/^https?:/.test(it.target || '')) out.push(b('copyopen', t('l_open'), 'btn sm', 'globe')); out.push(b('done', t('l_done'), 'cta sm', 'check')); }
@@ -3758,7 +3761,14 @@ document.addEventListener('click', async ev => {
     case 'undo': lPatch(it, { status: it.kind === 'post' || it.kind === 'lead' ? 'draft' : 'todo' }); break;
     case 'replied': { const d = lData(it); d.replied = !d.replied; lPatch(it, { data: d }); break; }
     case 'copyopen': lCopyOpen(it); break;
+    case 'mkimg': {
+      let e = lSocial(it);
+      if (!e) { const sid = lToSocial(it, true); if (!sid) break; const d = lData(it); d.socialId = sid; d.brandId = lBrand().id; await lPatch(it, { data: d }); e = S.idx.get(sid); }
+      if (e) makeFull(e.c, [e.it]); break;
+    }
     case 'approve': {
+      const ex = lSocial(it);
+      if (ex) { Object.assign(ex.it, { status: 'scheduled', date: it.due || todayYmd(), time: it.time || '12:30', caption: it.body }); persist(ex.c, true); lPatch(it, { status: 'scheduled' }); toast(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' })); break; }
       const sid = lToSocial(it); if (!sid) break;
       const d = lData(it); d.socialId = sid; d.brandId = lBrand().id; lPatch(it, { status: 'scheduled', data: d }); toast(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' })); break;
     }
