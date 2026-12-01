@@ -3414,7 +3414,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 22;
+const APP_V = 23;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3506,7 +3506,7 @@ Object.assign(DICT.en, {
   l_report: 'Agent report', l_reload: 'Refresh', l_loading: 'Loading the launch plan…', l_err: 'Could not load the launch plan.', l_none_today: 'Nothing waiting for you today. The agent adds new work every morning.',
   l_empty: 'Nothing here yet.', l_overdue: 'Overdue', l_due: 'Due', l_waiting: 'Waiting for you',
   l_done: 'Done', l_skip: 'Skip', l_undo: 'Undo', l_edit: 'Edit', l_save: 'Save', l_cancel: 'Cancel', l_open: 'Open',
-  l_approve: 'Approve & schedule', l_mkimg: 'Make AI image', l_redo_img: 'New AI image', l_sched: 'Scheduled {d} {t}', l_open_post: 'Edit picture', l_published: 'Published',
+  l_approve: 'Approve & schedule', l_mkimg: 'Make AI image', l_pubnow: 'Publish now to FB + IG', l_connect: 'Connect Facebook & Instagram', l_redo_img: 'New AI image', l_sched: 'Scheduled {d} {t}', l_open_post: 'Edit picture', l_published: 'Published',
   l_copy_open: 'Copy & open', l_posted: 'Mark posted', l_mail: 'Open email', l_sent: 'Mark sent', l_replied: 'Replied', l_reply_y: 'Replied ✓',
   l_link_ph: 'Link to the post (optional)', l_notes: 'Notes', l_notes_ph: 'Notes for the agent (e.g. the final discount code)',
   l_f_title: 'Title', l_f_body: 'Text', l_f_due: 'Date', l_f_time: 'Time', l_f_target: 'Link / address',
@@ -3527,7 +3527,7 @@ Object.assign(DICT.lt, {
   l_report: 'Agento ataskaita', l_reload: 'Atnaujinti', l_loading: 'Kraunamas paleidimo planas…', l_err: 'Nepavyko įkelti paleidimo plano.', l_none_today: 'Šiandien nieko nelaukia. Agentas naujus darbus prideda kiekvieną rytą.',
   l_empty: 'Kol kas tuščia.', l_overdue: 'Vėluoja', l_due: 'Iki', l_waiting: 'Laukia tavęs',
   l_done: 'Atlikta', l_skip: 'Praleisti', l_undo: 'Atšaukti', l_edit: 'Redaguoti', l_save: 'Išsaugoti', l_cancel: 'Atšaukti', l_open: 'Atidaryti',
-  l_approve: 'Patvirtinti ir suplanuoti', l_mkimg: 'Kurti AI vaizdą', l_redo_img: 'Naujas AI vaizdas', l_sched: 'Suplanuota {d} {t}', l_open_post: 'Keisti vaizdą', l_published: 'Paskelbta',
+  l_approve: 'Patvirtinti ir suplanuoti', l_mkimg: 'Kurti AI vaizdą', l_pubnow: 'Skelbti dabar į FB + IG', l_connect: 'Prijungti Facebook ir Instagram', l_redo_img: 'Naujas AI vaizdas', l_sched: 'Suplanuota {d} {t}', l_open_post: 'Keisti vaizdą', l_published: 'Paskelbta',
   l_copy_open: 'Kopijuoti ir atidaryti', l_posted: 'Pažymėti paskelbtu', l_mail: 'Atidaryti laišką', l_sent: 'Pažymėti išsiųstu', l_replied: 'Atsakė', l_reply_y: 'Atsakė ✓',
   l_link_ph: 'Nuoroda į įrašą (nebūtina)', l_notes: 'Pastabos', l_notes_ph: 'Pastabos agentui (pvz., galutinis nuolaidos kodas)',
   l_f_title: 'Pavadinimas', l_f_body: 'Tekstas', l_f_due: 'Data', l_f_time: 'Laikas', l_f_target: 'Nuoroda / adresas',
@@ -3658,7 +3658,21 @@ function lActions(it) {
   const out = [];
   if (lLocked(it)) return `<div class="note err" style="font-size:13px">${esc(t('l_locked', { c: lUnconfirmed(it).join(', ') }))}</div><div class="row">${b('edit', t('l_edit'), 'btn sm')}${b('skip', t('l_skip'), 'link')}</div>`;
   if (it.kind === 'post' && lIsMeta(it)) {
-    if (it.status === 'scheduled') { const e = lSocial(it); out.push(`<span class="muted" style="font-size:13px">${esc(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' }))}</span>`); if (e) out.push(`<button type="button" class="btn sm" data-act="open" data-id="${esc(e.it.id)}">${icon('image', 15)}${esc(t('l_open_post'))}</button>`); out.push(b('done', t('l_done'))); }
+    if (it.status === 'scheduled') {
+      const e = lSocial(it), on = e && metaOn(brandOf(e.c)), P = (e && e.it.pub) || {};
+      if (on) {
+        const ch = arr(e.it.channels), busy = PUB_BUSY.has(e.it.id), st = [];
+        if (ch.includes('fb')) st.push(pubLine('fb', P.fb, esc(P.fb && P.fb.sched ? t('pub_fb_sched', { d: fmtWhen(P.fb.at) }) : t('l_sched', { d: lFmtDate(it.due), t: it.time || '' }))));
+        if (ch.includes('ig')) st.push(brandOf(e.c).social.igId ? pubLine('ig', P.ig, esc(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' }))) : `<div class="publine err"><span class="ch ig">IG</span><span>${esc(t('pub_noig'))}</span></div>`);
+        out.push(`<div style="flex-basis:100%;display:flex;flex-direction:column;gap:4px">${st.join('')}</div>`);
+        out.push(`<button type="button" class="cta sm" data-lact="pubnow" data-id="${id}"${busy ? ' disabled' : ''}>${busy ? '<span class="spin"></span>' + esc(t('pub_working')) : icon('send', 15) + esc(t('l_pubnow'))}</button>`);
+      } else {
+        out.push(`<span class="muted" style="font-size:13px">${esc(t('l_sched', { d: lFmtDate(it.due), t: it.time || '' }))}</span>`);
+        if (e) out.push(`<button type="button" class="cta sm" data-act="settings">${icon('globe', 15)}${esc(t('l_connect'))}</button>`);
+      }
+      if (e) out.push(`<button type="button" class="btn sm" data-act="open" data-id="${esc(e.it.id)}">${icon('image', 15)}${esc(t('l_open_post'))}</button>`);
+      out.push(b('done', t('l_done')));
+    }
     else { const e = lSocial(it); out.push(b('approve', t('l_approve'), 'cta sm', 'check')); if (e) out.push(`<button type="button" class="btn sm" data-act="open" data-id="${esc(e.it.id)}">${icon('image', 15)}${esc(t('l_open_post'))}</button>`); out.push(b('mkimg', e && e.it.full ? t('l_redo_img') : t('l_mkimg'), 'btn sm', 'image')); }
   } else if (it.kind === 'post') { out.push(b('copyopen', t('l_copy_open'), 'cta sm', 'copy')); out.push(b('done', t('l_posted'))); }
   else if (it.kind === 'lead') { out.push(b('copyopen', /@/.test(it.target || '') ? t('l_mail') : t('l_copy_open'), 'cta sm', 'email')); out.push(b('done', t('l_sent'))); }
@@ -3765,6 +3779,17 @@ document.addEventListener('click', async ev => {
       let e = lSocial(it);
       if (!e) { const sid = lToSocial(it, true); if (!sid) break; const d = lData(it); d.socialId = sid; d.brandId = lBrand().id; await lPatch(it, { data: d }); e = S.idx.get(sid); }
       if (e) makeFull(e.c, [e.it]); break;
+    }
+    case 'pubnow': {
+      const e = lSocial(it); if (!e || PUB_BUSY.has(e.it.id)) break;
+      if (!metaOn(brandOf(e.c))) { toast(t('l_connect')); break; }
+      el.disabled = true; el.innerHTML = '<span class="spin"></span>' + esc(t('pub_working'));
+      e.it.caption = it.body; // publish the text as approved in Paleidimas
+      await publishNow(e.it.id);
+      lSync(); renderMain();
+      const P = e.it.pub || {}, err = (P.fb && P.fb.err) || (P.ig && P.ig.err);
+      if (e.it.status !== 'published' && err) toast(t('pub_err', { m: err }));
+      break;
     }
     case 'approve': {
       const ex = lSocial(it);
