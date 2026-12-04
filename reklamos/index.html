@@ -3720,7 +3720,7 @@ function launchHTML() {
   const ms = L.items.find(it => lData(it).milestone === 'launch'), dd = ms && ms.due ? lDays(ms.due, todayYmd()) : null;
   const rep = L.items.filter(it => it.kind === 'report' && !lIsStrat(it)).sort((a, z) => String(z.created_at).localeCompare(String(a.created_at)))[0];
   const b = lBrand(), isWx = b && /worxmax/i.test(b.name || '');
-  const tabs = [['today', 'l_today', lWaiting().length], ['plan', 'l_plan'], ['posts', 'l_posts', L.items.filter(it => it.kind === 'post' && it.status === 'draft').length], ['leads', 'l_leads', L.items.filter(it => it.kind === 'lead' && lOpen(it)).length], ['places', 'l_places'], ['facts', 'l_facts', L.items.filter(it => it.kind === 'fact' && it.status === 'todo').length], ['strategy', 'l_strategy']];
+  const tabs = [['today', 'l_today', lWaiting().length], ['plan', 'l_plan'], ['posts', 'l_posts', L.items.filter(it => it.kind === 'post' && it.status === 'draft').length], ['leads', 'l_leads', L.items.filter(it => it.kind === 'lead' && lOpen(it)).length], ['crm', 'l_crm'], ['places', 'l_places'], ['facts', 'l_facts', L.items.filter(it => it.kind === 'fact' && it.status === 'todo').length], ['strategy', 'l_strategy']];
   const top = `<div class="lhead">
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
       <div class="lstat"><div><b>${pct}%</b></div><div style="flex:1;min-width:160px"><div class="lbar"><i style="width:${pct}%"></i></div><p class="muted" style="font-size:13px;margin-top:6px">${esc(t('l_progress', { d: done, n: work.length }))}</p></div>
@@ -3744,6 +3744,8 @@ function launchHTML() {
   } else if (L.tab === 'leads') {
     const ls = byDue(L.items.filter(it => it.kind === 'lead'));
     body = lGroup(t('l_to_send'), ls.filter(lOpen), true) + lGroup(t('l_replied_n'), ls.filter(it => it.status === 'done' && lData(it).replied)) + lGroup(t('l_sent_n'), ls.filter(it => it.status === 'done' && !lData(it).replied)) + lGroup(t('l_st_skipped'), ls.filter(it => it.status === 'skipped'));
+  } else if (L.tab === 'crm') {
+    body = crmHTML();
   } else if (L.tab === 'facts') {
     const fs = L.items.filter(it => it.kind === 'fact').sort((a, z) => a.sort - z.sort);
     body = `<p class="muted" style="font-size:14px">${esc(t('l_facts_sub'))}</p>` + lGroup(t('l_fq'), fs.filter(it => it.status === 'todo')) + lGroup(t('l_fok'), fs.filter(it => it.status === 'done')) + lGroup(t('l_fno'), fs.filter(it => it.status === 'skipped'));
@@ -3815,6 +3817,220 @@ document.addEventListener('click', async ev => {
   }
 });
 setInterval(() => { if (S.loaded && ONLINE && SRV.ok && Date.now() - L.at > 300000) lLoad(true); else if (L.loaded) lSync(); }, 60000);
+
+/* ================= Launch CRM: manufacturers to contact (launch_companies + launch_messages) ================= */
+Object.assign(DICT.en, {
+  l_crm: 'Manufacturers', c_all_st: 'Any status', c_search: 'Search name, city, email…', c_all: 'All', c_kitchen: 'Kitchens', c_city: 'City', c_any_city: 'All cities',
+  c_st_new: 'New', c_st_to_contact: 'To contact', c_st_contacted: 'Contacted', c_st_replied: 'Replied', c_st_meeting: 'Meeting', c_st_trial: 'Trial', c_st_customer: 'Customer', c_st_not_interested: 'Not interested', c_st_do_not_contact: 'Do not contact',
+  c_none: 'No companies match.', c_pick: 'Pick a company on the left.', c_add: 'Add company', c_new_co: 'New company', c_export: 'Export CSV', c_back: 'All companies',
+  c_name: 'Name', c_web: 'Website', c_email: 'Email', c_phone: 'Phone', c_form: 'Legal form', c_next: 'Next step on', c_notes: 'Notes', c_save: 'Save', c_saved: 'Saved',
+  c_find: 'Find email on website', c_finding: 'Reading the website…', c_found: 'Found on the website:', c_use: 'Use', c_found_none: 'No email address found on the website.', c_src: 'Source', c_email_src: 'Email from',
+  c_person: 'May be a private person (sole trader). Marketing email to private persons needs their prior consent — write only if this is a company.',
+  c_compose: 'Write an email', c_tpl: 'Template', c_tpl_intro_lt: 'First email (LT)', c_tpl_follow_lt: 'Follow-up (LT)', c_tpl_intro_en: 'First email (EN)', c_to: 'To', c_subject: 'Subject', c_body: 'Text',
+  c_send: 'Send', c_sending: 'Sending…', c_draft: 'Save draft', c_mailto: 'Open in my mail app', c_mark_sent: 'I sent it — log it', c_sent_ok: 'Sent to {to}', c_optout_note: 'A line letting them opt out is added automatically if the text has none.',
+  c_thread: 'History', c_no_thread: 'Nothing sent yet.', c_out: 'Sent', c_in: 'Reply', c_note: 'Note', c_draft_l: 'Draft', c_failed: 'Failed', c_log_reply: 'They replied', c_reply_ph: 'Paste their reply or write a note (optional)', c_log: 'Save to history',
+  c_smtp_title: 'Send from hello@worxmax.com', c_smtp_text: 'To send emails from here, enter the password of your hello@worxmax.com mailbox (Hostinger). It is stored on the server only and never shown in the browser.', c_smtp_ph: 'Mailbox password', c_smtp_save: 'Save password', c_smtp_ok: 'Email sending is on: hello@worxmax.com', c_smtp_test: 'Send me a test email', c_test_ok: 'Test email sent to {to} — check the inbox.',
+  c_e_no_smtp: 'Enter the mailbox password first.', c_e_cap: 'Daily limit reached ({n} emails a day) — protects your domain from spam filters.', c_e_dnc: 'This company asked not to be contacted.', c_e_bad_to: 'The email address looks wrong.', c_e_send: 'The mail server refused: {d}', c_e_empty: 'Subject and text are needed.',
+  c_stats: '{n} companies · {e} with email · {c} contacted · {r} replied', c_dnc: 'Do not contact', c_ni: 'Not interested', c_del_draft: 'Delete draft'
+});
+Object.assign(DICT.lt, {
+  l_crm: 'Gamintojai', c_all_st: 'Visos būsenos', c_search: 'Ieškoti: pavadinimas, miestas, el. paštas…', c_all: 'Visi', c_kitchen: 'Virtuvės', c_city: 'Miestas', c_any_city: 'Visi miestai',
+  c_st_new: 'Nauja', c_st_to_contact: 'Susisiekti', c_st_contacted: 'Parašyta', c_st_replied: 'Atsakė', c_st_meeting: 'Susitikimas', c_st_trial: 'Bando', c_st_customer: 'Klientas', c_st_not_interested: 'Nesidomi', c_st_do_not_contact: 'Nekontaktuoti',
+  c_none: 'Įmonių nerasta.', c_pick: 'Pasirink įmonę kairėje.', c_add: 'Pridėti įmonę', c_new_co: 'Nauja įmonė', c_export: 'Eksportuoti CSV', c_back: 'Visos įmonės',
+  c_name: 'Pavadinimas', c_web: 'Svetainė', c_email: 'El. paštas', c_phone: 'Telefonas', c_form: 'Teisinė forma', c_next: 'Kitas žingsnis', c_notes: 'Pastabos', c_save: 'Išsaugoti', c_saved: 'Išsaugota',
+  c_find: 'Rasti el. paštą svetainėje', c_finding: 'Skaitoma svetainė…', c_found: 'Rasta svetainėje:', c_use: 'Naudoti', c_found_none: 'Svetainėje el. pašto adreso nerasta.', c_src: 'Šaltinis', c_email_src: 'El. paštas iš',
+  c_person: 'Gali būti fizinis asmuo (individuali veikla). Tiesioginei rinkodarai fiziniams asmenims reikia išankstinio sutikimo — rašyk tik jei tai įmonė.',
+  c_compose: 'Rašyti laišką', c_tpl: 'Šablonas', c_tpl_intro_lt: 'Pirmas laiškas (LT)', c_tpl_follow_lt: 'Priminimas (LT)', c_tpl_intro_en: 'Pirmas laiškas (EN)', c_to: 'Kam', c_subject: 'Tema', c_body: 'Tekstas',
+  c_send: 'Siųsti', c_sending: 'Siunčiama…', c_draft: 'Išsaugoti juodraštį', c_mailto: 'Atidaryti pašto programoje', c_mark_sent: 'Išsiunčiau — įrašyti', c_sent_ok: 'Išsiųsta: {to}', c_optout_note: 'Jei tekste nėra atsisakymo eilutės, ji pridedama automatiškai.',
+  c_thread: 'Istorija', c_no_thread: 'Dar nieko neišsiųsta.', c_out: 'Išsiųsta', c_in: 'Atsakymas', c_note: 'Pastaba', c_draft_l: 'Juodraštis', c_failed: 'Nepavyko', c_log_reply: 'Atsakė', c_reply_ph: 'Įklijuok atsakymą arba parašyk pastabą (nebūtina)', c_log: 'Įrašyti į istoriją',
+  c_smtp_title: 'Siuntimas iš hello@worxmax.com', c_smtp_text: 'Kad laiškus siųstum iš čia, įvesk hello@worxmax.com pašto dėžutės slaptažodį (Hostinger). Jis saugomas tik serveryje ir naršyklėje nerodomas.', c_smtp_ph: 'Pašto dėžutės slaptažodis', c_smtp_save: 'Išsaugoti slaptažodį', c_smtp_ok: 'Siuntimas įjungtas: hello@worxmax.com', c_smtp_test: 'Atsiųsti man bandomąjį laišką', c_test_ok: 'Bandomasis laiškas išsiųstas į {to} — patikrink paštą.',
+  c_e_no_smtp: 'Pirmiau įvesk pašto dėžutės slaptažodį.', c_e_cap: 'Pasiekta dienos riba ({n} laiškų per dieną) — saugo domeną nuo šlamšto filtrų.', c_e_dnc: 'Ši įmonė paprašė jos nekontaktuoti.', c_e_bad_to: 'Neteisingas el. pašto adresas.', c_e_send: 'Pašto serveris atmetė: {d}', c_e_empty: 'Reikia temos ir teksto.',
+  c_stats: '{n} įmonės · {e} su el. paštu · {c} parašyta · {r} atsakė', c_dnc: 'Nekontaktuoti', c_ni: 'Nesidomi', c_del_draft: 'Ištrinti juodraštį'
+});
+const C_ST = ['new', 'to_contact', 'contacted', 'replied', 'meeting', 'trial', 'customer', 'not_interested', 'do_not_contact'];
+const C = { list: [], loaded: false, loading: false, err: '', q: '', seg: LS.get('cseg', 'all'), st: '', city: '', sel: null, msgs: {}, found: null, finding: false, sending: false, tpl: 'intro_lt', smtpOpen: false };
+async function cApi(method, path, body, prefer = 'return=representation') {
+  const r = await rawFetch(SB.url + '/rest/v1/' + path, { method, headers: { apikey: SB.key, authorization: 'Bearer ' + await sesToken(), 'content-type': 'application/json', prefer }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw { code: 'net', status: r.status };
+  return r.status === 204 ? [] : await r.json();
+}
+async function cLoad() {
+  if (!ONLINE || C.loading) return; C.loading = true;
+  try { C.list = await cApi('GET', `launch_companies?campaign=eq.${encodeURIComponent(L.campaign)}&order=name.asc&limit=5000`); C.loaded = true; C.err = ''; }
+  catch { C.err = t('l_err'); } finally { C.loading = false; if (S.view === 'launch' && L.tab === 'crm') renderMain(); }
+}
+async function cLoadMsgs(id) {
+  try { C.msgs[id] = await cApi('GET', `launch_messages?company_id=eq.${id}&order=created_at.asc`); } catch { C.msgs[id] = C.msgs[id] || []; }
+  if (S.view === 'launch' && L.tab === 'crm' && C.sel === id) renderMain();
+}
+async function cPatch(co, patch) {
+  const before = Object.assign({}, co); Object.assign(co, patch);
+  try { const [row] = await cApi('PATCH', 'launch_companies?id=eq.' + co.id, Object.assign({}, patch, { updated_at: new Date().toISOString() })); if (row) Object.assign(co, row); return true; }
+  catch { Object.assign(co, before); toast(t('l_err_save')); return false; } finally { renderMain(); }
+}
+const cFlags = co => arr((co.data || {}).flags);
+// "BALDŲ VIZIJA, MB" -> "Baldų vizija" (for greetings inside an email)
+const cShort = n => {
+  const w = str(n).replace(/[„“"]/g, '').replace(/\(.*?\)/g, ' ').replace(/(^|[\s,])(UAB|MB|AB|IĮ|PĮ|IVV)(?=$|[\s,.])/g, ' ').replace(/[,.]+\s*$/, '').replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').trim();
+  const up = w === w.toLocaleUpperCase('lt'), x = up ? w.toLocaleLowerCase('lt') : w;
+  return x.charAt(0).toLocaleUpperCase('lt') + x.slice(1);
+};
+const cDom = w => str(w).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+function cFiltered() {
+  const q = C.q.trim().toLowerCase();
+  return C.list.filter(co => (C.seg !== 'kitchen' || co.segment === 'kitchen') && (!C.st || co.status === C.st) && (!C.city || co.city === C.city)
+    && (!q || [co.name, co.city, co.email, co.website, co.notes].some(v => str(v).toLowerCase().includes(q))));
+}
+/* ---- email templates: only confirmed worxmax facts (F02, F03, F05, F09, F11, F12, F24) ---- */
+const C_SIG = '\n\nPagarbiai,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com';
+function cTemplate(kind, co) {
+  const n = cShort(co.name) || 'jūsų dirbtuvės', last = (C.msgs[co.id] || []).filter(m => m.direction === 'out' && m.status === 'sent').pop();
+  if (kind === 'follow_lt') return { lang: 'lt', subject: 'Re: ' + (last ? last.subject.replace(/^Re:\s*/i, '') : 'worxmax'), body: 'Laba diena,\n\nnorėjau trumpai paklausti, ar pavyko pažiūrėti worxmax.com? Svetainės pradžioje galima pačiam pakeisti spintelę ir pamatyti, kaip keičiasi pasiūlymas, detalių sąrašas ir lapų išdėstymas.' + C_SIG };
+  if (kind === 'intro_en') return { lang: 'en', subject: 'One cabinet, entered once — from quote to CNC', body: `Hello,\n\nI'm Dalius Gervinskas. We run a furniture workshop in Lithuania and built our own software so a cabinet is entered once: the quote, part list with edge banding, CNC programs, nested sheets, labels and shop-floor tracking all work from the same numbers.\n\nWe've now opened it to other workshops: worxmax.com. It runs in the browser; you can take one app (from €19 a month + VAT) or all of them, and try it free for 5 days.\n\nHow do you prepare part lists and quotes today?\n\nBest regards,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com` };
+  return { lang: 'lt', subject: 'Spintelė įvedama vieną kartą — nuo pasiūlymo iki CNC', body: `Laba diena,\n\nesu Dalius Gervinskas. Turime baldų gamybos dirbtuves Lietuvoje ir savo darbui susikūrėme programas, kuriose spintelė įvedama vieną kartą: pasiūlymas, detalių sąrašas su briaunomis, CNC programos, lapų išdėstymas, etiketės ir gamybos sekimas skaičiuojami iš tų pačių skaičių.\n\nDabar jas atidarėme ir kitoms dirbtuvėms — worxmax.com. Veikia naršyklėje ir lietuviškai, galima imti vieną programą (nuo 19 € + PVM per mėnesį) arba visas. 5 dienos nemokamai.\n\nKaip dabar ruošiate detalių sąrašus ir pasiūlymus — rankiniu būdu ar jau naudojate kokią programą?` + C_SIG };
+}
+function cDraft(co) { return (C.msgs[co.id] || []).filter(m => m.status === 'draft' || m.status === 'failed').pop() || null; }
+
+/* ---- view ---- */
+const C_CSS = `
+.crm{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;align-items:start}@media(max-width:900px){.crm{grid-template-columns:1fr}.crm.has-sel .crm-list{display:none}.crm:not(.has-sel) .crm-det{display:none}}
+.crm-list{display:flex;flex-direction:column;gap:8px;position:sticky;top:12px;max-height:calc(100vh - 40px)}.crm-rows{overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.crow{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+.crow[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.crow b{font-size:14px}.crow .lmeta{font-size:12px}
+.crm-det{display:flex;flex-direction:column;gap:14px}.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.cgrid{grid-template-columns:1fr}}
+.cmsg{border-left:3px solid var(--line);padding:6px 10px;display:flex;flex-direction:column;gap:4px}.cmsg.out{border-color:var(--info)}.cmsg.in{border-color:var(--ok)}.cmsg.failed{border-color:var(--bad)}
+.cmsg pre{white-space:pre-wrap;font:inherit;font-size:13.5px;margin:0;max-height:220px;overflow:auto}
+.cfound{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crm .lmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}`;
+(() => { const st = document.createElement('style'); st.textContent = C_CSS; document.head.appendChild(st); })();
+
+function cStPill(s) { const cls = { replied: 'st-done', meeting: 'st-done', trial: 'st-done', customer: 'st-done', contacted: 'st-scheduled', not_interested: '', do_not_contact: 'late' }[s] || 'st-draft'; return `<span class="lpill ${cls}">${esc(t('c_st_' + s))}</span>`; }
+function cSmtpHTML() {
+  if (SRV.has.smtp && !C.smtpOpen) return `<div class="note" style="font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${icon('check', 15)} ${esc(t('c_smtp_ok'))} <button type="button" class="link" data-cact="smtptest">${esc(t('c_smtp_test'))}</button><button type="button" class="link" data-cact="smtpopen">${esc(t('l_edit'))}</button></div>`;
+  return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>${icon('email', 16)} ${esc(t('c_smtp_title'))}</h3><p class="muted" style="font-size:13.5px">${esc(t('c_smtp_text'))}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" id="c-smtp" autocomplete="new-password" placeholder="${esc(t('c_smtp_ph'))}" style="max-width:280px"><button type="button" class="cta sm" data-cact="smtpsave">${esc(t('c_smtp_save'))}</button></div></div>`;
+}
+function cListHTML() {
+  const rows = cFiltered(), cities = [...new Set(C.list.map(c => c.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lt'));
+  const cnt = s => C.list.filter(c => c.status === s && (C.seg !== 'kitchen' || c.segment === 'kitchen')).length;
+  return `<div class="crm-list">
+    <input type="text" role="searchbox" id="c-q" placeholder="${esc(t('c_search'))}" value="${esc(C.q)}">
+    <div class="ltabs"><button type="button" class="chip" data-cact="seg" data-v="all" aria-pressed="${C.seg !== 'kitchen'}">${esc(t('c_all'))}</button><button type="button" class="chip" data-cact="seg" data-v="kitchen" aria-pressed="${C.seg === 'kitchen'}">${esc(t('c_kitchen'))}</button>
+      <select id="c-city" style="max-width:160px"><option value="">${esc(t('c_any_city'))}</option>${cities.map(c => `<option${c === C.city ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="ltabs" style="gap:6px"><button type="button" class="chip" data-cact="st" data-v="" aria-pressed="${!C.st}">${esc(t('c_all_st'))}</button>${C_ST.filter(s => cnt(s)).map(s => `<button type="button" class="chip" data-cact="st" data-v="${s}" aria-pressed="${C.st === s}">${esc(t('c_st_' + s))} <span class="lpill" style="padding:1px 7px">${cnt(s)}</span></button>`).join('')}</div>
+    <div class="crm-rows">${rows.length ? rows.map(co => `<button type="button" class="crow" data-cact="pick" data-id="${esc(co.id)}" aria-current="${C.sel === co.id}"><b>${esc(co.name)}</b>
+      <span class="lmeta">${cStPill(co.status)}${co.segment === 'kitchen' ? `<span class="lpill">${esc(t('c_kitchen'))}</span>` : ''}${co.city ? `<span>${esc(co.city)}</span>` : ''}${cFlags(co).includes('maybe_person') ? '<span title="' + esc(t('c_person')) + '">⚠</span>' : ''}</span>
+      <span class="muted" style="font-size:12.5px">${esc(co.email || '—')}</span></button>`).join('') : `<p class="muted">${esc(t('c_none'))}</p>`}</div>
+    <div class="row" style="gap:8px"><button type="button" class="btn sm" data-cact="add">${icon('plus', 15)}${esc(t('c_add'))}</button><button type="button" class="link" data-cact="csv">${esc(t('c_export'))}</button></div>
+  </div>`;
+}
+function cDetailHTML() {
+  const co = C.list.find(c => c.id === C.sel);
+  if (!co) return `<div class="crm-det"><div class="empty"><p class="muted">${esc(t('c_pick'))}</p></div></div>`;
+  const msgs = C.msgs[co.id], d = cDraft(co), f = (k, label, v, type = 'text') => `<div class="field"><label class="lbl" for="cf-${k}">${esc(label)}</label><input type="${type}" id="cf-${k}" value="${esc(v || '')}"></div>`;
+  const tplKey = C.tplFor === co.id ? C.tpl : (msgs || []).some(m => m.direction === 'out' && ['sent', 'logged'].includes(m.status)) ? 'follow_lt' : 'intro_lt';
+  const comp = d ? { subject: d.subject, body: d.body, lang: (d.data || {}).lang || 'lt' } : cTemplate(tplKey, co);
+  const blocked = ['do_not_contact', 'not_interested'].includes(co.status);
+  const thread = !msgs ? '<span class="spin"></span>' : msgs.filter(m => m.status !== 'draft').length ? msgs.filter(m => m.status !== 'draft').map(m => `<div class="cmsg ${m.status === 'failed' ? 'failed' : m.direction}">
+      <div class="lmeta"><b>${esc(m.status === 'failed' ? t('c_failed') : m.direction === 'in' ? t('c_in') : m.direction === 'note' ? t('c_note') : t('c_out'))}</b><span>${esc(new Date(m.sent_at || m.created_at).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' }))}</span>${m.to_email ? `<span>→ ${esc(m.to_email)}</span>` : ''}</div>
+      ${m.subject ? `<div style="font-size:13.5px"><b>${esc(m.subject)}</b></div>` : ''}${m.body ? `<pre>${esc(m.body)}</pre>` : ''}${m.error ? `<div class="note err" style="font-size:12.5px">${esc(m.error)}</div>` : ''}</div>`).join('') : `<p class="muted" style="font-size:13.5px">${esc(t('c_no_thread'))}</p>`;
+  return `<div class="crm-det">
+    <div class="row" style="gap:8px"><button type="button" class="link" data-cact="back">← ${esc(t('c_back'))}</button></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="lt" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(co.name)}</h3><div class="lmeta" style="margin-top:6px">${cStPill(co.status)}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.legal_form ? `<span>${esc(co.legal_form)}</span>` : ''}${co.website ? `<a class="link" href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener">${esc(cDom(co.website))} ↗</a>` : ''}${co.phone ? `<a class="link" href="tel:${esc(co.phone.replace(/\s/g, ''))}">${esc(co.phone)}</a>` : ''}</div></div>
+        <select id="cf-status" data-cact="status" style="max-width:190px">${C_ST.map(s => `<option value="${s}"${s === co.status ? ' selected' : ''}>${esc(t('c_st_' + s))}</option>`).join('')}</select></div>
+      ${co.description ? `<p class="muted" style="font-size:13.5px;margin:0">${esc(co.description)}</p>` : ''}
+      ${cFlags(co).includes('maybe_person') ? `<div class="note err" style="font-size:13px">${esc(t('c_person'))}</div>` : ''}
+      <div class="cgrid">${f('name', t('c_name'), co.name)}${f('email', t('c_email'), co.email)}${f('website', t('c_web'), co.website)}${f('phone', t('c_phone'), co.phone)}${f('city', t('c_city'), co.city)}${f('next', t('c_next'), co.next_at, 'date')}</div>
+      <div class="cfound">${co.website ? `<button type="button" class="btn sm" data-cact="find"${C.finding ? ' disabled' : ''}>${C.finding ? '<span class="spin"></span>' + esc(t('c_finding')) : icon('globe', 15) + esc(t('c_find'))}</button>` : ''}
+        ${C.found && C.found.id === co.id ? (C.found.emails.length ? `<span class="muted" style="font-size:13px">${esc(t('c_found'))}</span>` + C.found.emails.map(e => `<button type="button" class="chip" data-cact="useemail" data-v="${esc(e.email)}" data-p="${esc(e.page)}" title="${esc(e.page)}">${esc(e.email)} · ${esc(t('c_use'))}</button>`).join('') : `<span class="muted" style="font-size:13px">${esc(t('c_found_none'))}</span>`) : ''}</div>
+      <div class="muted" style="font-size:12.5px">${co.source ? esc(t('c_src')) + ': ' + esc(co.source) : ''}${co.email_source ? ' · ' + esc(t('c_email_src')) + ': ' + esc(co.email_source) : ''}</div>
+      <div class="field"><label class="lbl" for="cf-notes">${esc(t('c_notes'))}</label><textarea id="cf-notes" rows="2">${esc(co.notes || '')}</textarea></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="save">${esc(t('c_save'))}</button><button type="button" class="link" data-cact="setst" data-v="not_interested">${esc(t('c_ni'))}</button><button type="button" class="link" data-cact="setst" data-v="do_not_contact">${esc(t('c_dnc'))}</button></div>
+    </div>
+    ${blocked ? '' : `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>${icon('email', 16)} ${esc(t('c_compose'))}</h3>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="lbl" for="cm-tpl" style="margin:0">${esc(t('c_tpl'))}</label><select id="cm-tpl" data-cact="tpl" style="max-width:220px">${['intro_lt', 'follow_lt', 'intro_en'].map(k => `<option value="${k}"${(!d && tplKey === k) ? ' selected' : ''}>${esc(t('c_tpl_' + k))}</option>`).join('')}</select>${d ? `<span class="lpill st-draft">${esc(d.status === 'failed' ? t('c_failed') : t('c_draft_l'))}${d.created_by === 'agent' ? ' · agent' : ''}</span>` : ''}</div>
+      <div class="field"><label class="lbl" for="cm-to">${esc(t('c_to'))}</label><input type="text" inputmode="email" id="cm-to" value="${esc((d && d.to_email) || co.email || '')}"></div>
+      <div class="field"><label class="lbl" for="cm-subject">${esc(t('c_subject'))}</label><input type="text" id="cm-subject" value="${esc(comp.subject)}"></div>
+      <div class="field"><label class="lbl" for="cm-body">${esc(t('c_body'))}</label><textarea id="cm-body" rows="12" data-lang="${esc(comp.lang)}">${esc(comp.body)}</textarea></div>
+      <p class="muted" style="font-size:12.5px;margin:0">${esc(t('c_optout_note'))}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="send"${C.sending || !SRV.has.smtp ? ' disabled' : ''} title="${SRV.has.smtp ? '' : esc(t('c_e_no_smtp'))}">${C.sending ? '<span class="spin"></span>' + esc(t('c_sending')) : icon('email', 15) + esc(t('c_send'))}</button>
+        <button type="button" class="btn sm" data-cact="draft">${esc(t('c_draft'))}</button><button type="button" class="btn sm" data-cact="mailto">${esc(t('c_mailto'))}</button><button type="button" class="link" data-cact="marksent">${esc(t('c_mark_sent'))}</button>${d ? `<button type="button" class="link" data-cact="deldraft" data-id="${esc(d.id)}">${esc(t('c_del_draft'))}</button>` : ''}</div>
+    </div>`}
+    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>${esc(t('c_thread'))}</h3>${thread}
+      <div class="field"><textarea id="cm-reply" rows="2" placeholder="${esc(t('c_reply_ph'))}"></textarea></div>
+      <div class="row" style="gap:8px"><button type="button" class="btn sm" data-cact="replied">${esc(t('c_log_reply'))}</button><button type="button" class="link" data-cact="note">${esc(t('c_log'))}</button></div></div>
+  </div>`;
+}
+function crmHTML() {
+  if (!C.loaded) { if (!C.loading && !C.err) setTimeout(cLoad, 0); return C.err ? `<div class="note err">${esc(C.err)}</div>` : `<div class="empty"><span class="spin"></span></div>`; }
+  const n = C.list.length, e = C.list.filter(c => c.email).length, c = C.list.filter(c => !['new', 'to_contact'].includes(c.status)).length, r = C.list.filter(c => ['replied', 'meeting', 'trial', 'customer'].includes(c.status)).length;
+  return `${cSmtpHTML()}<p class="muted" style="font-size:13.5px;margin:0">${esc(t('c_stats', { n, e, c, r }))}</p><div class="crm${C.sel ? ' has-sel' : ''}">${cListHTML()}${cDetailHTML()}</div>`;
+}
+function cCompose() { const v = k => { const x = $('#cm-' + k); return x ? x.value : ''; }; const b = $('#cm-body'); return { to: str(v('to')).toLowerCase(), subject: str(v('subject')), body: v('body'), lang: (b && b.dataset.lang) || 'lt' }; }
+async function cSaveDraft(co) {
+  const m = cCompose(), d = cDraft(co), row = { company_id: co.id, direction: 'out', to_email: m.to || null, subject: m.subject, body: m.body, status: 'draft', data: Object.assign({}, d && d.data, { lang: m.lang }), updated_at: new Date().toISOString() };
+  const [saved] = d ? await cApi('PATCH', 'launch_messages?id=eq.' + d.id, row) : await cApi('POST', 'launch_messages', Object.assign(row, { created_by: 'user' }));
+  const list = C.msgs[co.id] || (C.msgs[co.id] = []), i = list.findIndex(x => x.id === saved.id); if (i >= 0) list[i] = saved; else list.push(saved);
+  return saved;
+}
+async function cLog(co, direction, body, extra = {}) {
+  const [row] = await cApi('POST', 'launch_messages', Object.assign({ company_id: co.id, direction, body: body || null, status: 'logged', sent_at: new Date().toISOString(), created_by: 'user' }, extra));
+  (C.msgs[co.id] || (C.msgs[co.id] = [])).push(row);
+}
+
+/* ---- actions ---- */
+document.addEventListener('input', ev => { if (ev.target.id === 'c-q') { C.q = ev.target.value; const pos = ev.target.selectionStart; renderMain(); const x = $('#c-q'); if (x) { x.focus(); x.setSelectionRange(pos, pos); } } });
+document.addEventListener('change', async ev => {
+  const id = ev.target.id;
+  if (id === 'c-city') { C.city = ev.target.value; renderMain(); }
+  else if (id === 'cf-status') { const co = C.list.find(c => c.id === C.sel); if (co) cPatch(co, { status: ev.target.value }); }
+  else if (id === 'cm-tpl') { C.tpl = ev.target.value; C.tplFor = C.sel; const co = C.list.find(c => c.id === C.sel); if (!co) return; const tp = cTemplate(C.tpl, co); $('#cm-subject').value = tp.subject; $('#cm-body').value = tp.body; $('#cm-body').dataset.lang = tp.lang; }
+});
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-cact]'); if (!el || el.tagName === 'SELECT') return;
+  const a = el.dataset.cact, co = C.list.find(c => c.id === C.sel);
+  try {
+    switch (a) {
+      case 'seg': C.seg = el.dataset.v; LS.set('cseg', C.seg); renderMain(); break;
+      case 'st': C.st = el.dataset.v; renderMain(); break;
+      case 'pick': C.sel = el.dataset.id; C.found = null; renderMain(); if (!C.msgs[C.sel]) cLoadMsgs(C.sel); { const det = $('.crm-det'); if (det && innerWidth < 900) det.scrollIntoView(); } break;
+      case 'back': C.sel = null; renderMain(); break;
+      case 'add': { const [row] = await cApi('POST', 'launch_companies', { campaign: L.campaign, name: t('c_new_co') + ' ' + new Date().toLocaleTimeString(loc()), status: 'new', created_by: 'user', source: 'added by hand' }); C.list.push(row); C.sel = row.id; C.msgs[row.id] = []; renderMain(); break; }
+      case 'csv': {
+        const cols = ['name', 'city', 'status', 'email', 'phone', 'website', 'legal_form', 'segment', 'last_contact_at', 'next_at', 'notes', 'source'];
+        const q = v => '"' + str(v).replace(/"/g, '""') + '"', csv = [cols.join(',')].concat(cFiltered().map(c => cols.map(k => q(c[k])).join(','))).join('\n');
+        const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), aEl = document.createElement('a'); aEl.href = u; aEl.download = 'worxmax-gamintojai.csv'; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); break;
+      }
+      case 'smtpopen': C.smtpOpen = true; renderMain(); break;
+      case 'smtpsave': { const v = $('#c-smtp').value; if (!v) break; const r = await srv('setkey', { name: 'smtp_pass', value: v }); if (!r.ok) { toast(t('l_err_save')); break; } await srvMe(); C.smtpOpen = false; toast(t('c_smtp_ok')); renderMain(); break; }
+      case 'smtptest': { const r = await srv('mailtest'); toast(r.ok ? t('c_test_ok', { to: r.to }) : r.error === 'no_smtp' ? t('c_e_no_smtp') : t('c_e_send', { d: r.detail || r.error })); break; }
+      case 'useemail': if (co) { await cPatch(co, { email: el.dataset.v, email_source: el.dataset.p }); toast(t('c_saved')); } break;
+      case 'find': if (co && co.website) { C.finding = true; renderMain(); const r = await srv('emails', { url: co.website }).catch(() => ({})); C.finding = false; C.found = { id: co.id, emails: r.ok ? r.emails : [] }; renderMain(); } break;
+      case 'save': if (co) { const v = k => { const x = $('#cf-' + k); return x ? x.value : undefined; };
+        await cPatch(co, { name: str(v('name')) || co.name, email: str(v('email')).toLowerCase() || null, website: str(v('website')) || null, phone: str(v('phone')) || null, city: str(v('city')) || null, next_at: v('next') || null, notes: str(v('notes')) || null }); toast(t('c_saved')); } break;
+      case 'setst': if (co) cPatch(co, { status: el.dataset.v }); break;
+      case 'draft': if (co) { await cSaveDraft(co); toast(t('c_saved')); renderMain(); } break;
+      case 'deldraft': if (co) { await cApi('DELETE', 'launch_messages?id=eq.' + el.dataset.id, null, 'return=minimal'); C.msgs[co.id] = (C.msgs[co.id] || []).filter(m => m.id !== el.dataset.id); renderMain(); } break;
+      case 'send': {
+        if (!co || C.sending) break; const m = cCompose();
+        if (!m.subject || !m.body.trim()) { toast(t('c_e_empty')); break; }
+        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m.to)) { toast(t('c_e_bad_to')); break; }
+        C.sending = true; renderMain();
+        const d = await cSaveDraft(co); const r = await srv('mail', { message_id: d.id });
+        C.sending = false;
+        if (r.ok) { const list = C.msgs[co.id], i = list.findIndex(x => x.id === d.id); list[i] = r.message; if (r.company) Object.assign(co, r.company); toast(t('c_sent_ok', { to: r.message.to_email })); }
+        else { toast(r.error === 'no_smtp' ? t('c_e_no_smtp') : r.error === 'daily_cap' ? t('c_e_cap', { n: r.cap }) : r.error === 'do_not_contact' ? t('c_e_dnc') : r.error === 'bad_to' ? t('c_e_bad_to') : t('c_e_send', { d: r.detail || r.error || '?' })); await cLoadMsgs(co.id); }
+        renderMain(); break;
+      }
+      case 'mailto': if (co) { const m = cCompose(); await cSaveDraft(co); const opt = m.lang === 'en' ? "If this isn't relevant, just reply 'no' and I won't write again." : 'Jei neaktualu, tiesiog atsakykite „ne“ ir daugiau nerašysiu.'; const body = /nerašysiu|won't write again/.test(m.body) ? m.body : m.body.replace(/\s+$/, '') + '\n\n' + opt; location.href = `mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(body)}`; } break;
+      case 'marksent': if (co) { const m = cCompose(), d = cDraft(co); if (d) { await cApi('DELETE', 'launch_messages?id=eq.' + d.id, null, 'return=minimal'); C.msgs[co.id] = C.msgs[co.id].filter(x => x.id !== d.id); }
+        await cLog(co, 'out', m.body, { to_email: m.to, subject: m.subject, data: { lang: m.lang, manual: true } }); await cPatch(co, Object.assign({ last_contact_at: new Date().toISOString() }, ['new', 'to_contact'].includes(co.status) ? { status: 'contacted' } : {})); } break;
+      case 'replied': if (co) { const txt = str($('#cm-reply').value); await cLog(co, 'in', txt); await cPatch(co, { status: 'replied' }); } break;
+      case 'note': if (co) { const txt = str($('#cm-reply').value); if (!txt) break; await cLog(co, 'note', txt); renderMain(); } break;
+    }
+  } catch (e) { C.sending = false; C.finding = false; toast(t('l_err_save')); renderMain(); }
+});
 
 /* ================= events ================= */
 document.addEventListener('click', ev => {
