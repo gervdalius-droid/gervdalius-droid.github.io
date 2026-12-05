@@ -3414,7 +3414,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 24;
+const APP_V = 25;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3821,7 +3821,7 @@ setInterval(() => { if (S.loaded && ONLINE && SRV.ok && Date.now() - L.at > 3000
 /* ================= Launch CRM: manufacturers to contact (launch_companies + launch_messages) ================= */
 Object.assign(DICT.en, {
   l_crm: 'Manufacturers', c_all_st: 'Any status', c_all_c: 'All countries', c_tpl_intro_de: 'First email (DE, after consent)', c_tpl_intro_pl: 'First email (PL, after consent)', c_tpl_follow_en: 'Follow-up (EN)',
-  c_warm: 'Today: {s} of {c} emails · warm-up day {d}', c_e_consent: 'Email to this company needs their prior consent first.', c_consent_need: 'In Germany and Poland, marketing email to companies needs their prior consent (DE: UWG §7, PL: PKE art. 398). Email only after they agreed — e.g. they replied to your post or ad, asked for information, or agreed at a fair or by phone.', c_consent_btn: 'They agreed to receive emails', c_consent_how: 'How and when did they agree?', c_consent_ok: 'Consent recorded: {h}', c_rule_LT: 'Lithuania: email to companies is allowed with an opt-out line in every message (added automatically). Sole traders (⚠) need consent.', c_rule_other: 'Rules differ per country — check before mass emailing. Every email carries an opt-out line.', c_search: 'Search name, city, email…', c_all: 'All', c_kitchen: 'Kitchens', c_city: 'City', c_any_city: 'All cities',
+  c_warm: 'Today: {s} of {c} emails · warm-up day {d}', c_e_consent: 'Email to this company needs their prior consent first.', c_consent_need: 'In Germany and Poland, marketing email to companies needs their prior consent (DE: UWG §7, PL: PKE art. 398). Email only after they agreed — e.g. they replied to your post or ad, asked for information, or agreed at a fair or by phone.', c_consent_btn: 'They agreed to receive emails', c_consent_how: 'How and when did they agree?', c_consent_ok: 'Consent recorded: {h}', c_rule_LT: 'Lithuania: email to companies is allowed with an opt-out line in every message (added automatically). Sole traders (⚠) need consent.', c_rule_other: 'Rules differ per country — check before mass emailing. Every email carries an opt-out line.', c_search: 'Search name, city, email…', c_all: 'All', c_kitchen: 'Kitchens', c_size: 'People:', c_sz_all: 'Any size', c_sz_le20: 'Up to 20', c_sz_s5: '1–5', c_sz_s10: '6–10', c_sz_s20: '11–20', c_sz_big: '20+', c_sz_unk: 'Unknown', c_emp: '{n} people ({m})', c_emp_t: 'Insured employees, official register (Sodra)', c_code: 'Code', c_websearch: 'Search the web', c_city: 'City', c_any_city: 'All cities',
   c_st_new: 'New', c_st_to_contact: 'To contact', c_st_contacted: 'Contacted', c_st_replied: 'Replied', c_st_meeting: 'Meeting', c_st_trial: 'Trial', c_st_customer: 'Customer', c_st_not_interested: 'Not interested', c_st_do_not_contact: 'Do not contact',
   c_none: 'No companies match.', c_pick: 'Pick a company on the left.', c_add: 'Add company', c_new_co: 'New company', c_export: 'Export CSV', c_back: 'All companies',
   c_name: 'Name', c_web: 'Website', c_email: 'Email', c_phone: 'Phone', c_form: 'Legal form', c_next: 'Next step on', c_notes: 'Notes', c_save: 'Save', c_saved: 'Saved',
@@ -3836,7 +3836,7 @@ Object.assign(DICT.en, {
 });
 Object.assign(DICT.lt, {
   l_crm: 'Gamintojai', c_all_st: 'Visos būsenos', c_all_c: 'Visos šalys', c_tpl_intro_de: 'Pirmas laiškas (DE, po sutikimo)', c_tpl_intro_pl: 'Pirmas laiškas (PL, po sutikimo)', c_tpl_follow_en: 'Priminimas (EN)',
-  c_warm: 'Šiandien: {s} iš {c} laiškų · įšilimo {d} diena', c_e_consent: 'Šiai įmonei pirmiau reikia jos sutikimo gauti laiškus.', c_consent_need: 'Vokietijoje ir Lenkijoje reklaminiams el. laiškams net įmonėms reikia išankstinio sutikimo (DE: UWG §7, PL: PKE 398 str.). Rašyk tik jiems sutikus — pvz., atsakė į tavo įrašą ar reklamą, patys paprašė informacijos, sutiko parodoje ar telefonu.', c_consent_btn: 'Jie sutiko gauti laiškus', c_consent_how: 'Kaip ir kada jie sutiko?', c_consent_ok: 'Sutikimas įrašytas: {h}', c_rule_LT: 'Lietuva: įmonėms rašyti galima, kiekviename laiške — atsisakymo eilutė (pridedama automatiškai). Fiziniams asmenims (⚠) reikia sutikimo.', c_rule_other: 'Taisyklės skiriasi pagal šalį — prieš masinį siuntimą pasitikrink. Kiekviename laiške yra atsisakymo eilutė.', c_search: 'Ieškoti: pavadinimas, miestas, el. paštas…', c_all: 'Visi', c_kitchen: 'Virtuvės', c_city: 'Miestas', c_any_city: 'Visi miestai',
+  c_warm: 'Šiandien: {s} iš {c} laiškų · įšilimo {d} diena', c_e_consent: 'Šiai įmonei pirmiau reikia jos sutikimo gauti laiškus.', c_consent_need: 'Vokietijoje ir Lenkijoje reklaminiams el. laiškams net įmonėms reikia išankstinio sutikimo (DE: UWG §7, PL: PKE 398 str.). Rašyk tik jiems sutikus — pvz., atsakė į tavo įrašą ar reklamą, patys paprašė informacijos, sutiko parodoje ar telefonu.', c_consent_btn: 'Jie sutiko gauti laiškus', c_consent_how: 'Kaip ir kada jie sutiko?', c_consent_ok: 'Sutikimas įrašytas: {h}', c_rule_LT: 'Lietuva: įmonėms rašyti galima, kiekviename laiške — atsisakymo eilutė (pridedama automatiškai). Fiziniams asmenims (⚠) reikia sutikimo.', c_rule_other: 'Taisyklės skiriasi pagal šalį — prieš masinį siuntimą pasitikrink. Kiekviename laiške yra atsisakymo eilutė.', c_search: 'Ieškoti: pavadinimas, miestas, el. paštas…', c_all: 'Visi', c_kitchen: 'Virtuvės', c_size: 'Žmonių:', c_sz_all: 'Bet kiek', c_sz_le20: 'Iki 20', c_sz_s5: '1–5', c_sz_s10: '6–10', c_sz_s20: '11–20', c_sz_big: '20+', c_sz_unk: 'Nežinoma', c_emp: '{n} darbuot. ({m})', c_emp_t: 'Apdraustųjų skaičius, Sodros duomenys', c_code: 'Kodas', c_websearch: 'Ieškoti internete', c_city: 'Miestas', c_any_city: 'Visi miestai',
   c_st_new: 'Nauja', c_st_to_contact: 'Susisiekti', c_st_contacted: 'Parašyta', c_st_replied: 'Atsakė', c_st_meeting: 'Susitikimas', c_st_trial: 'Bando', c_st_customer: 'Klientas', c_st_not_interested: 'Nesidomi', c_st_do_not_contact: 'Nekontaktuoti',
   c_none: 'Įmonių nerasta.', c_pick: 'Pasirink įmonę kairėje.', c_add: 'Pridėti įmonę', c_new_co: 'Nauja įmonė', c_export: 'Eksportuoti CSV', c_back: 'Visos įmonės',
   c_name: 'Pavadinimas', c_web: 'Svetainė', c_email: 'El. paštas', c_phone: 'Telefonas', c_form: 'Teisinė forma', c_next: 'Kitas žingsnis', c_notes: 'Pastabos', c_save: 'Išsaugoti', c_saved: 'Išsaugota',
@@ -3852,7 +3852,7 @@ Object.assign(DICT.lt, {
 const C_ST = ['new', 'to_contact', 'contacted', 'replied', 'meeting', 'trial', 'customer', 'not_interested', 'do_not_contact'];
 const C_FLAG = { LT: '🇱🇹', LV: '🇱🇻', EE: '🇪🇪', FI: '🇫🇮', SE: '🇸🇪', NO: '🇳🇴', DK: '🇩🇰', GB: '🇬🇧', IE: '🇮🇪', PL: '🇵🇱', DE: '🇩🇪' }, C_CONSENT = ['DE', 'PL'];
 const cNeedsConsent = co => C_CONSENT.includes(str(co.country).toUpperCase()) || cFlags(co).includes('consent_required');
-const C = { list: [], loaded: false, loading: false, err: '', q: '', country: LS.get('ccountry', 'LT'), seg: LS.get('cseg', 'all'), st: '', city: '', sel: null, msgs: {}, found: null, finding: false, sending: false, tpl: 'intro_lt', smtpOpen: false };
+const C = { list: [], loaded: false, loading: false, err: '', q: '', country: LS.get('ccountry', 'LT'), seg: LS.get('cseg', 'all'), size: LS.get('csize', ''), st: '', city: '', sel: null, msgs: {}, found: null, finding: false, sending: false, tpl: 'intro_lt', smtpOpen: false };
 async function cApi(method, path, body, prefer = 'return=representation') {
   const r = await rawFetch(SB.url + '/rest/v1/' + path, { method, headers: { apikey: SB.key, authorization: 'Bearer ' + await sesToken(), 'content-type': 'application/json', prefer }, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw { code: 'net', status: r.status };
@@ -3880,10 +3880,14 @@ const cShort = n => {
   return x.charAt(0).toLocaleUpperCase('lt') + x.slice(1);
 };
 const cDom = w => str(w).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+/* company size from the official employer register (insured people, latest month) */
+const C_SIZES = ['s5', 's10', 's20', 'big', 'unk'];
+function cSize(co) { const n = co.employees; return n == null ? 'unk' : n <= 5 ? 's5' : n <= 10 ? 's10' : n <= 20 ? 's20' : 'big'; }
+const cSizeOk = co => !C.size || (C.size === 'le20' ? co.employees != null && co.employees <= 20 : cSize(co) === C.size);
 function cFiltered() {
   const q = C.q.trim().toLowerCase();
-  return C.list.filter(co => (!C.country || co.country === C.country) && (C.seg !== 'kitchen' || co.segment === 'kitchen') && (!C.st || co.status === C.st) && (!C.city || co.city === C.city)
-    && (!q || [co.name, co.city, co.email, co.website, co.notes].some(v => str(v).toLowerCase().includes(q))));
+  return C.list.filter(co => (!C.country || co.country === C.country) && (C.seg !== 'kitchen' || co.segment === 'kitchen') && cSizeOk(co) && (!C.st || co.status === C.st) && (!C.city || co.city === C.city)
+    && (!q || [co.name, co.city, co.email, co.website, co.notes, co.company_code].some(v => str(v).toLowerCase().includes(q))));
 }
 /* ---- email templates: only confirmed worxmax facts (F02, F03, F05, F09, F11, F12, F24) ---- */
 const C_SIG = '\n\nPagarbiai,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com';
@@ -3919,7 +3923,7 @@ function cSmtpHTML() {
 }
 function cListHTML() {
   const rows = cFiltered(), cities = [...new Set(C.list.filter(c => !C.country || c.country === C.country).map(c => c.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lt'));
-  const inC = c => !C.country || c.country === C.country, cnt = s => C.list.filter(c => inC(c) && c.status === s && (C.seg !== 'kitchen' || c.segment === 'kitchen')).length;
+  const inC = c => !C.country || c.country === C.country, cnt = s => C.list.filter(c => inC(c) && c.status === s && (C.seg !== 'kitchen' || c.segment === 'kitchen') && cSizeOk(c)).length;
   const countries = [...new Set(C.list.map(c => c.country))].sort((a, b) => (a === 'LT' ? -1 : b === 'LT' ? 1 : C.list.filter(c => c.country === b).length - C.list.filter(c => c.country === a).length));
   return `<div class="crm-list">
     <div class="ltabs" style="gap:6px">${countries.map(k => `<button type="button" class="chip" data-cact="country" data-v="${esc(k)}" aria-pressed="${C.country === k}">${C_FLAG[k] || ''} ${esc(k)} <span class="lpill" style="padding:1px 7px">${C.list.filter(c => c.country === k).length}</span></button>`).join('')}<button type="button" class="chip" data-cact="country" data-v="" aria-pressed="${!C.country}">${esc(t('c_all_c'))}</button></div>
@@ -3927,9 +3931,10 @@ function cListHTML() {
     <input type="text" role="searchbox" id="c-q" placeholder="${esc(t('c_search'))}" value="${esc(C.q)}">
     <div class="ltabs"><button type="button" class="chip" data-cact="seg" data-v="all" aria-pressed="${C.seg !== 'kitchen'}">${esc(t('c_all'))}</button><button type="button" class="chip" data-cact="seg" data-v="kitchen" aria-pressed="${C.seg === 'kitchen'}">${esc(t('c_kitchen'))}</button>
       <select id="c-city" style="max-width:160px"><option value="">${esc(t('c_any_city'))}</option>${cities.map(c => `<option${c === C.city ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    ${C.list.some(c => inC(c) && c.employees != null) ? `<div class="ltabs" style="gap:6px"><span class="muted" style="font-size:12.5px">${esc(t('c_size'))}</span>${['', 'le20'].concat(C_SIZES).map(k => { const n = k ? C.list.filter(c => inC(c) && (k === 'le20' ? c.employees != null && c.employees <= 20 : cSize(c) === k)).length : 0; return (k && !n) ? '' : `<button type="button" class="chip" data-cact="size" data-v="${k}" aria-pressed="${C.size === k}">${esc(t('c_sz_' + (k || 'all')))}${k ? ` <span class="lpill" style="padding:1px 7px">${n}</span>` : ''}</button>`; }).join('')}</div>` : ''}
     <div class="ltabs" style="gap:6px"><button type="button" class="chip" data-cact="st" data-v="" aria-pressed="${!C.st}">${esc(t('c_all_st'))}</button>${C_ST.filter(s => cnt(s)).map(s => `<button type="button" class="chip" data-cact="st" data-v="${s}" aria-pressed="${C.st === s}">${esc(t('c_st_' + s))} <span class="lpill" style="padding:1px 7px">${cnt(s)}</span></button>`).join('')}</div>
     <div class="crm-rows">${rows.length ? rows.map(co => `<button type="button" class="crow" data-cact="pick" data-id="${esc(co.id)}" aria-current="${C.sel === co.id}"><b>${esc(co.name)}</b>
-      <span class="lmeta">${cStPill(co.status)}${co.segment === 'kitchen' ? `<span class="lpill">${esc(t('c_kitchen'))}</span>` : ''}${co.city ? `<span>${esc(co.city)}</span>` : ''}${cFlags(co).includes('maybe_person') ? '<span title="' + esc(t('c_person')) + '">⚠</span>' : ''}</span>
+      <span class="lmeta">${cStPill(co.status)}${co.segment === 'kitchen' ? `<span class="lpill">${esc(t('c_kitchen'))}</span>` : ''}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.employees != null ? `<span title="${esc(t('c_emp_t'))}">👥 ${co.employees}</span>` : ''}${cFlags(co).includes('maybe_person') ? '<span title="' + esc(t('c_person')) + '">⚠</span>' : ''}</span>
       <span class="muted" style="font-size:12.5px">${esc(co.email || '—')}</span></button>`).join('') : `<p class="muted">${esc(t('c_none'))}</p>`}</div>
     <div class="row" style="gap:8px"><button type="button" class="btn sm" data-cact="add">${icon('plus', 15)}${esc(t('c_add'))}</button><button type="button" class="link" data-cact="csv">${esc(t('c_export'))}</button></div>
   </div>`;
@@ -3949,7 +3954,7 @@ function cDetailHTML() {
   return `<div class="crm-det">
     <div class="row" style="gap:8px"><button type="button" class="link" data-cact="back">← ${esc(t('c_back'))}</button></div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="lt" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(co.name)}</h3><div class="lmeta" style="margin-top:6px">${cStPill(co.status)}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.legal_form ? `<span>${esc(co.legal_form)}</span>` : ''}${co.website ? `<a class="link" href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener">${esc(cDom(co.website))} ↗</a>` : ''}${co.phone ? `<a class="link" href="tel:${esc(co.phone.replace(/\s/g, ''))}">${esc(co.phone)}</a>` : ''}</div></div>
+      <div class="lt" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(co.name)}</h3><div class="lmeta" style="margin-top:6px">${cStPill(co.status)}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.legal_form ? `<span>${esc(co.legal_form)}</span>` : ''}${co.employees != null ? `<span title="${esc(t('c_emp_t'))}">👥 ${esc(t('c_emp', { n: co.employees, m: co.employees_month || '' }))}</span>` : ''}${co.company_code ? `<span>${esc(t('c_code'))} ${esc(co.company_code)}</span>` : ''}${!co.website || !co.email ? `<a class="link" href="https://www.google.com/search?q=${encodeURIComponent(cShort(co.name) + ' ' + (co.city || '') + (co.country === 'LT' ? ' baldai kontaktai' : ' furniture contact'))}" target="_blank" rel="noopener">${esc(t('c_websearch'))} ↗</a>` : ''}${co.website ? `<a class="link" href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener">${esc(cDom(co.website))} ↗</a>` : ''}${co.phone ? `<a class="link" href="tel:${esc(co.phone.replace(/\s/g, ''))}">${esc(co.phone)}</a>` : ''}</div></div>
         <select id="cf-status" data-cact="status" style="max-width:190px">${C_ST.map(s => `<option value="${s}"${s === co.status ? ' selected' : ''}>${esc(t('c_st_' + s))}</option>`).join('')}</select></div>
       ${co.description ? `<p class="muted" style="font-size:13.5px;margin:0">${esc(co.description)}</p>` : ''}
       ${cFlags(co).includes('maybe_person') ? `<div class="note err" style="font-size:13px">${esc(t('c_person'))}</div>` : ''}
@@ -4006,6 +4011,7 @@ document.addEventListener('click', async ev => {
   try {
     switch (a) {
       case 'seg': C.seg = el.dataset.v; LS.set('cseg', C.seg); renderMain(); break;
+      case 'size': C.size = el.dataset.v; LS.set('csize', C.size); renderMain(); break;
       case 'country': C.country = el.dataset.v; C.city = ''; LS.set('ccountry', C.country); renderMain(); break;
       case 'consent': if (co) { const h = str(prompt(t('c_consent_how')) || ''); if (!h) break; const data = Object.assign({}, co.data, { consent: { at: new Date().toISOString(), how: h } }); await cPatch(co, { data }); } break;
       case 'st': C.st = el.dataset.v; renderMain(); break;
@@ -4013,7 +4019,7 @@ document.addEventListener('click', async ev => {
       case 'back': C.sel = null; renderMain(); break;
       case 'add': { const [row] = await cApi('POST', 'launch_companies', { campaign: L.campaign, country: C.country || 'LT', name: t('c_new_co') + ' ' + new Date().toLocaleTimeString(loc()), status: 'new', created_by: 'user', source: 'added by hand' }); C.list.push(row); C.sel = row.id; C.msgs[row.id] = []; renderMain(); break; }
       case 'csv': {
-        const cols = ['name', 'country', 'city', 'status', 'email', 'phone', 'website', 'legal_form', 'segment', 'last_contact_at', 'next_at', 'notes', 'source'];
+        const cols = ['name', 'country', 'city', 'status', 'employees', 'company_code', 'email', 'phone', 'website', 'legal_form', 'segment', 'last_contact_at', 'next_at', 'notes', 'source'];
         const q = v => '"' + str(v).replace(/"/g, '""') + '"', csv = [cols.join(',')].concat(cFiltered().map(c => cols.map(k => q(c[k])).join(','))).join('\n');
         const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), aEl = document.createElement('a'); aEl.href = u; aEl.download = 'worxmax-gamintojai.csv'; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); break;
       }
