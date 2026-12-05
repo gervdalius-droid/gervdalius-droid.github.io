@@ -899,7 +899,7 @@ async function srv(op, body) {
   if (r.status === 401) throw { code: 'bad' }; if (r.status === 403) throw { code: 'noaccess' };
   return await r.json().catch(() => ({}));
 }
-async function srvMe() { const d = await srv('me'); SRV.ok = !!d.ok; SRV.email = d.email || ''; SRV.has = d.has || {}; }
+async function srvMe() { const d = await srv('me'); SRV.ok = !!d.ok; SRV.email = d.email || ''; SRV.has = d.has || {}; SRV.mail = d.mail || null; }
 // AI requests go through the server whenever it holds the key, so the key never reaches this browser
 window.fetch = async (input, init = {}) => {
   const url = typeof input === 'string' ? input : String((input && input.url) || input);
@@ -3414,7 +3414,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 23;
+const APP_V = 24;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3820,7 +3820,8 @@ setInterval(() => { if (S.loaded && ONLINE && SRV.ok && Date.now() - L.at > 3000
 
 /* ================= Launch CRM: manufacturers to contact (launch_companies + launch_messages) ================= */
 Object.assign(DICT.en, {
-  l_crm: 'Manufacturers', c_all_st: 'Any status', c_search: 'Search name, city, email…', c_all: 'All', c_kitchen: 'Kitchens', c_city: 'City', c_any_city: 'All cities',
+  l_crm: 'Manufacturers', c_all_st: 'Any status', c_all_c: 'All countries', c_tpl_intro_de: 'First email (DE, after consent)', c_tpl_intro_pl: 'First email (PL, after consent)', c_tpl_follow_en: 'Follow-up (EN)',
+  c_warm: 'Today: {s} of {c} emails · warm-up day {d}', c_e_consent: 'Email to this company needs their prior consent first.', c_consent_need: 'In Germany and Poland, marketing email to companies needs their prior consent (DE: UWG §7, PL: PKE art. 398). Email only after they agreed — e.g. they replied to your post or ad, asked for information, or agreed at a fair or by phone.', c_consent_btn: 'They agreed to receive emails', c_consent_how: 'How and when did they agree?', c_consent_ok: 'Consent recorded: {h}', c_rule_LT: 'Lithuania: email to companies is allowed with an opt-out line in every message (added automatically). Sole traders (⚠) need consent.', c_rule_other: 'Rules differ per country — check before mass emailing. Every email carries an opt-out line.', c_search: 'Search name, city, email…', c_all: 'All', c_kitchen: 'Kitchens', c_city: 'City', c_any_city: 'All cities',
   c_st_new: 'New', c_st_to_contact: 'To contact', c_st_contacted: 'Contacted', c_st_replied: 'Replied', c_st_meeting: 'Meeting', c_st_trial: 'Trial', c_st_customer: 'Customer', c_st_not_interested: 'Not interested', c_st_do_not_contact: 'Do not contact',
   c_none: 'No companies match.', c_pick: 'Pick a company on the left.', c_add: 'Add company', c_new_co: 'New company', c_export: 'Export CSV', c_back: 'All companies',
   c_name: 'Name', c_web: 'Website', c_email: 'Email', c_phone: 'Phone', c_form: 'Legal form', c_next: 'Next step on', c_notes: 'Notes', c_save: 'Save', c_saved: 'Saved',
@@ -3834,7 +3835,8 @@ Object.assign(DICT.en, {
   c_stats: '{n} companies · {e} with email · {c} contacted · {r} replied', c_dnc: 'Do not contact', c_ni: 'Not interested', c_del_draft: 'Delete draft'
 });
 Object.assign(DICT.lt, {
-  l_crm: 'Gamintojai', c_all_st: 'Visos būsenos', c_search: 'Ieškoti: pavadinimas, miestas, el. paštas…', c_all: 'Visi', c_kitchen: 'Virtuvės', c_city: 'Miestas', c_any_city: 'Visi miestai',
+  l_crm: 'Gamintojai', c_all_st: 'Visos būsenos', c_all_c: 'Visos šalys', c_tpl_intro_de: 'Pirmas laiškas (DE, po sutikimo)', c_tpl_intro_pl: 'Pirmas laiškas (PL, po sutikimo)', c_tpl_follow_en: 'Priminimas (EN)',
+  c_warm: 'Šiandien: {s} iš {c} laiškų · įšilimo {d} diena', c_e_consent: 'Šiai įmonei pirmiau reikia jos sutikimo gauti laiškus.', c_consent_need: 'Vokietijoje ir Lenkijoje reklaminiams el. laiškams net įmonėms reikia išankstinio sutikimo (DE: UWG §7, PL: PKE 398 str.). Rašyk tik jiems sutikus — pvz., atsakė į tavo įrašą ar reklamą, patys paprašė informacijos, sutiko parodoje ar telefonu.', c_consent_btn: 'Jie sutiko gauti laiškus', c_consent_how: 'Kaip ir kada jie sutiko?', c_consent_ok: 'Sutikimas įrašytas: {h}', c_rule_LT: 'Lietuva: įmonėms rašyti galima, kiekviename laiške — atsisakymo eilutė (pridedama automatiškai). Fiziniams asmenims (⚠) reikia sutikimo.', c_rule_other: 'Taisyklės skiriasi pagal šalį — prieš masinį siuntimą pasitikrink. Kiekviename laiške yra atsisakymo eilutė.', c_search: 'Ieškoti: pavadinimas, miestas, el. paštas…', c_all: 'Visi', c_kitchen: 'Virtuvės', c_city: 'Miestas', c_any_city: 'Visi miestai',
   c_st_new: 'Nauja', c_st_to_contact: 'Susisiekti', c_st_contacted: 'Parašyta', c_st_replied: 'Atsakė', c_st_meeting: 'Susitikimas', c_st_trial: 'Bando', c_st_customer: 'Klientas', c_st_not_interested: 'Nesidomi', c_st_do_not_contact: 'Nekontaktuoti',
   c_none: 'Įmonių nerasta.', c_pick: 'Pasirink įmonę kairėje.', c_add: 'Pridėti įmonę', c_new_co: 'Nauja įmonė', c_export: 'Eksportuoti CSV', c_back: 'Visos įmonės',
   c_name: 'Pavadinimas', c_web: 'Svetainė', c_email: 'El. paštas', c_phone: 'Telefonas', c_form: 'Teisinė forma', c_next: 'Kitas žingsnis', c_notes: 'Pastabos', c_save: 'Išsaugoti', c_saved: 'Išsaugota',
@@ -3848,7 +3850,9 @@ Object.assign(DICT.lt, {
   c_stats: '{n} įmonės · {e} su el. paštu · {c} parašyta · {r} atsakė', c_dnc: 'Nekontaktuoti', c_ni: 'Nesidomi', c_del_draft: 'Ištrinti juodraštį'
 });
 const C_ST = ['new', 'to_contact', 'contacted', 'replied', 'meeting', 'trial', 'customer', 'not_interested', 'do_not_contact'];
-const C = { list: [], loaded: false, loading: false, err: '', q: '', seg: LS.get('cseg', 'all'), st: '', city: '', sel: null, msgs: {}, found: null, finding: false, sending: false, tpl: 'intro_lt', smtpOpen: false };
+const C_FLAG = { LT: '🇱🇹', LV: '🇱🇻', EE: '🇪🇪', FI: '🇫🇮', SE: '🇸🇪', NO: '🇳🇴', DK: '🇩🇰', GB: '🇬🇧', IE: '🇮🇪', PL: '🇵🇱', DE: '🇩🇪' }, C_CONSENT = ['DE', 'PL'];
+const cNeedsConsent = co => C_CONSENT.includes(str(co.country).toUpperCase()) || cFlags(co).includes('consent_required');
+const C = { list: [], loaded: false, loading: false, err: '', q: '', country: LS.get('ccountry', 'LT'), seg: LS.get('cseg', 'all'), st: '', city: '', sel: null, msgs: {}, found: null, finding: false, sending: false, tpl: 'intro_lt', smtpOpen: false };
 async function cApi(method, path, body, prefer = 'return=representation') {
   const r = await rawFetch(SB.url + '/rest/v1/' + path, { method, headers: { apikey: SB.key, authorization: 'Bearer ' + await sesToken(), 'content-type': 'application/json', prefer }, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw { code: 'net', status: r.status };
@@ -3878,7 +3882,7 @@ const cShort = n => {
 const cDom = w => str(w).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
 function cFiltered() {
   const q = C.q.trim().toLowerCase();
-  return C.list.filter(co => (C.seg !== 'kitchen' || co.segment === 'kitchen') && (!C.st || co.status === C.st) && (!C.city || co.city === C.city)
+  return C.list.filter(co => (!C.country || co.country === C.country) && (C.seg !== 'kitchen' || co.segment === 'kitchen') && (!C.st || co.status === C.st) && (!C.city || co.city === C.city)
     && (!q || [co.name, co.city, co.email, co.website, co.notes].some(v => str(v).toLowerCase().includes(q))));
 }
 /* ---- email templates: only confirmed worxmax facts (F02, F03, F05, F09, F11, F12, F24) ---- */
@@ -3886,6 +3890,9 @@ const C_SIG = '\n\nPagarbiai,\nDalius Gervinskas\nworxmax · hello@worxmax.com �
 function cTemplate(kind, co) {
   const n = cShort(co.name) || 'jūsų dirbtuvės', last = (C.msgs[co.id] || []).filter(m => m.direction === 'out' && m.status === 'sent').pop();
   if (kind === 'follow_lt') return { lang: 'lt', subject: 'Re: ' + (last ? last.subject.replace(/^Re:\s*/i, '') : 'worxmax'), body: 'Laba diena,\n\nnorėjau trumpai paklausti, ar pavyko pažiūrėti worxmax.com? Svetainės pradžioje galima pačiam pakeisti spintelę ir pamatyti, kaip keičiasi pasiūlymas, detalių sąrašas ir lapų išdėstymas.' + C_SIG };
+  if (kind === 'follow_en') return { lang: 'en', subject: 'Re: ' + (last ? last.subject.replace(/^Re:\s*/i, '') : 'worxmax'), body: 'Hello,\n\njust a short follow-up — did you have a chance to look at worxmax.com? On the home page you can change a cabinet yourself and watch the quote, part list and sheet layout follow.\n\nBest regards,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
+  if (kind === 'intro_de') return { lang: 'de', subject: 'worxmax — Schrank einmal eingeben, bis zur CNC', body: 'Guten Tag,\n\nvielen Dank für Ihr Interesse. Ich bin Dalius Gervinskas; wir betreiben eine Möbelwerkstatt in Litauen und haben dafür eigene Software gebaut: Ein Schrank wird einmal eingegeben – Angebot, Stückliste mit Kanten, CNC-Programme, Plattenoptimierung, Etiketten und Fertigungsverfolgung arbeiten mit denselben Zahlen.\n\nJetzt steht sie auch anderen Werkstätten offen: worxmax.com. Sie läuft im Browser, einzelne Apps ab 19 € pro Monat zzgl. MwSt., 5 Tage kostenlos testen. Die Oberfläche ist derzeit auf Englisch und Litauisch.\n\nWie erstellen Sie heute Stücklisten und Angebote?\n\nMit freundlichen Grüßen\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
+  if (kind === 'intro_pl') return { lang: 'pl', subject: 'worxmax — szafka wpisana raz: od wyceny do CNC', body: 'Dzień dobry,\n\ndziękuję za zainteresowanie. Nazywam się Dalius Gervinskas; prowadzimy stolarnię meblową na Litwie i zbudowaliśmy dla siebie oprogramowanie, w którym szafkę wpisuje się raz: wycena, lista formatek z obrzeżami, programy CNC, rozkrój płyt, etykiety i śledzenie produkcji korzystają z tych samych danych.\n\nTeraz udostępniamy je innym warsztatom: worxmax.com. Działa w przeglądarce, pojedyncze aplikacje od 19 € miesięcznie + VAT, 5 dni za darmo. Interfejs jest na razie po angielsku i litewsku.\n\nJak dziś przygotowują Państwo listy formatek i wyceny?\n\nZ poważaniem,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
   if (kind === 'intro_en') return { lang: 'en', subject: 'One cabinet, entered once — from quote to CNC', body: `Hello,\n\nI'm Dalius Gervinskas. We run a furniture workshop in Lithuania and built our own software so a cabinet is entered once: the quote, part list with edge banding, CNC programs, nested sheets, labels and shop-floor tracking all work from the same numbers.\n\nWe've now opened it to other workshops: worxmax.com. It runs in the browser; you can take one app (from €19 a month + VAT) or all of them, and try it free for 5 days.\n\nHow do you prepare part lists and quotes today?\n\nBest regards,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com` };
   return { lang: 'lt', subject: 'Spintelė įvedama vieną kartą — nuo pasiūlymo iki CNC', body: `Laba diena,\n\nesu Dalius Gervinskas. Turime baldų gamybos dirbtuves Lietuvoje ir savo darbui susikūrėme programas, kuriose spintelė įvedama vieną kartą: pasiūlymas, detalių sąrašas su briaunomis, CNC programos, lapų išdėstymas, etiketės ir gamybos sekimas skaičiuojami iš tų pačių skaičių.\n\nDabar jas atidarėme ir kitoms dirbtuvėms — worxmax.com. Veikia naršyklėje ir lietuviškai, galima imti vieną programą (nuo 19 € + PVM per mėnesį) arba visas. 5 dienos nemokamai.\n\nKaip dabar ruošiate detalių sąrašus ir pasiūlymus — rankiniu būdu ar jau naudojate kokią programą?` + C_SIG };
 }
@@ -3906,14 +3913,17 @@ const C_CSS = `
 
 function cStPill(s) { const cls = { replied: 'st-done', meeting: 'st-done', trial: 'st-done', customer: 'st-done', contacted: 'st-scheduled', not_interested: '', do_not_contact: 'late' }[s] || 'st-draft'; return `<span class="lpill ${cls}">${esc(t('c_st_' + s))}</span>`; }
 function cSmtpHTML() {
-  if (SRV.has.smtp && !C.smtpOpen) return `<div class="note" style="font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${icon('check', 15)} ${esc(t('c_smtp_ok'))} <button type="button" class="link" data-cact="smtptest">${esc(t('c_smtp_test'))}</button><button type="button" class="link" data-cact="smtpopen">${esc(t('l_edit'))}</button></div>`;
+  if (SRV.has.smtp && !C.smtpOpen) return `<div class="note" style="font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${icon('check', 15)} ${esc(t('c_smtp_ok'))}${SRV.mail ? ` · <b>${esc(t('c_warm', { s: SRV.mail.sent24h, c: SRV.mail.cap, d: SRV.mail.warmDay }))}</b>` : ''} <button type="button" class="link" data-cact="smtptest">${esc(t('c_smtp_test'))}</button><button type="button" class="link" data-cact="smtpopen">${esc(t('l_edit'))}</button></div>`;
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>${icon('email', 16)} ${esc(t('c_smtp_title'))}</h3><p class="muted" style="font-size:13.5px">${esc(t('c_smtp_text'))}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" id="c-smtp" autocomplete="new-password" placeholder="${esc(t('c_smtp_ph'))}" style="max-width:280px"><button type="button" class="cta sm" data-cact="smtpsave">${esc(t('c_smtp_save'))}</button></div></div>`;
 }
 function cListHTML() {
-  const rows = cFiltered(), cities = [...new Set(C.list.map(c => c.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lt'));
-  const cnt = s => C.list.filter(c => c.status === s && (C.seg !== 'kitchen' || c.segment === 'kitchen')).length;
+  const rows = cFiltered(), cities = [...new Set(C.list.filter(c => !C.country || c.country === C.country).map(c => c.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lt'));
+  const inC = c => !C.country || c.country === C.country, cnt = s => C.list.filter(c => inC(c) && c.status === s && (C.seg !== 'kitchen' || c.segment === 'kitchen')).length;
+  const countries = [...new Set(C.list.map(c => c.country))].sort((a, b) => (a === 'LT' ? -1 : b === 'LT' ? 1 : C.list.filter(c => c.country === b).length - C.list.filter(c => c.country === a).length));
   return `<div class="crm-list">
+    <div class="ltabs" style="gap:6px">${countries.map(k => `<button type="button" class="chip" data-cact="country" data-v="${esc(k)}" aria-pressed="${C.country === k}">${C_FLAG[k] || ''} ${esc(k)} <span class="lpill" style="padding:1px 7px">${C.list.filter(c => c.country === k).length}</span></button>`).join('')}<button type="button" class="chip" data-cact="country" data-v="" aria-pressed="${!C.country}">${esc(t('c_all_c'))}</button></div>
+    <p class="muted" style="font-size:12.5px;margin:0">${esc(C.country === 'LT' ? t('c_rule_LT') : C_CONSENT.includes(C.country) ? t('c_consent_need') : t('c_rule_other'))}</p>
     <input type="text" role="searchbox" id="c-q" placeholder="${esc(t('c_search'))}" value="${esc(C.q)}">
     <div class="ltabs"><button type="button" class="chip" data-cact="seg" data-v="all" aria-pressed="${C.seg !== 'kitchen'}">${esc(t('c_all'))}</button><button type="button" class="chip" data-cact="seg" data-v="kitchen" aria-pressed="${C.seg === 'kitchen'}">${esc(t('c_kitchen'))}</button>
       <select id="c-city" style="max-width:160px"><option value="">${esc(t('c_any_city'))}</option>${cities.map(c => `<option${c === C.city ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
@@ -3928,7 +3938,9 @@ function cDetailHTML() {
   const co = C.list.find(c => c.id === C.sel);
   if (!co) return `<div class="crm-det"><div class="empty"><p class="muted">${esc(t('c_pick'))}</p></div></div>`;
   const msgs = C.msgs[co.id], d = cDraft(co), f = (k, label, v, type = 'text') => `<div class="field"><label class="lbl" for="cf-${k}">${esc(label)}</label><input type="${type}" id="cf-${k}" value="${esc(v || '')}"></div>`;
-  const tplKey = C.tplFor === co.id ? C.tpl : (msgs || []).some(m => m.direction === 'out' && ['sent', 'logged'].includes(m.status)) ? 'follow_lt' : 'intro_lt';
+  const sentBefore = (msgs || []).some(m => m.direction === 'out' && ['sent', 'logged'].includes(m.status)), cc = str(co.country).toUpperCase();
+  const tplKey = C.tplFor === co.id ? C.tpl : cc === 'LT' ? (sentBefore ? 'follow_lt' : 'intro_lt') : sentBefore ? 'follow_en' : cc === 'DE' ? 'intro_de' : cc === 'PL' ? 'intro_pl' : 'intro_en';
+  const consentBlock = cNeedsConsent(co) && !(co.data || {}).consent;
   const comp = d ? { subject: d.subject, body: d.body, lang: (d.data || {}).lang || 'lt' } : cTemplate(tplKey, co);
   const blocked = ['do_not_contact', 'not_interested'].includes(co.status);
   const thread = !msgs ? '<span class="spin"></span>' : msgs.filter(m => m.status !== 'draft').length ? msgs.filter(m => m.status !== 'draft').map(m => `<div class="cmsg ${m.status === 'failed' ? 'failed' : m.direction}">
@@ -3941,6 +3953,7 @@ function cDetailHTML() {
         <select id="cf-status" data-cact="status" style="max-width:190px">${C_ST.map(s => `<option value="${s}"${s === co.status ? ' selected' : ''}>${esc(t('c_st_' + s))}</option>`).join('')}</select></div>
       ${co.description ? `<p class="muted" style="font-size:13.5px;margin:0">${esc(co.description)}</p>` : ''}
       ${cFlags(co).includes('maybe_person') ? `<div class="note err" style="font-size:13px">${esc(t('c_person'))}</div>` : ''}
+      ${cNeedsConsent(co) ? ((co.data || {}).consent ? `<div class="note" style="font-size:13px">${icon('check', 14)} ${esc(t('c_consent_ok', { h: co.data.consent.how }))}</div>` : `<div class="note err" style="font-size:13px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">${esc(t('c_consent_need'))}<button type="button" class="btn sm" data-cact="consent">${esc(t('c_consent_btn'))}</button></div>`) : ''}
       <div class="cgrid">${f('name', t('c_name'), co.name)}${f('email', t('c_email'), co.email)}${f('website', t('c_web'), co.website)}${f('phone', t('c_phone'), co.phone)}${f('city', t('c_city'), co.city)}${f('next', t('c_next'), co.next_at, 'date')}</div>
       <div class="cfound">${co.website ? `<button type="button" class="btn sm" data-cact="find"${C.finding ? ' disabled' : ''}>${C.finding ? '<span class="spin"></span>' + esc(t('c_finding')) : icon('globe', 15) + esc(t('c_find'))}</button>` : ''}
         ${C.found && C.found.id === co.id ? (C.found.emails.length ? `<span class="muted" style="font-size:13px">${esc(t('c_found'))}</span>` + C.found.emails.map(e => `<button type="button" class="chip" data-cact="useemail" data-v="${esc(e.email)}" data-p="${esc(e.page)}" title="${esc(e.page)}">${esc(e.email)} · ${esc(t('c_use'))}</button>`).join('') : `<span class="muted" style="font-size:13px">${esc(t('c_found_none'))}</span>`) : ''}</div>
@@ -3949,13 +3962,13 @@ function cDetailHTML() {
       <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="save">${esc(t('c_save'))}</button><button type="button" class="link" data-cact="setst" data-v="not_interested">${esc(t('c_ni'))}</button><button type="button" class="link" data-cact="setst" data-v="do_not_contact">${esc(t('c_dnc'))}</button></div>
     </div>
     ${blocked ? '' : `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>${icon('email', 16)} ${esc(t('c_compose'))}</h3>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="lbl" for="cm-tpl" style="margin:0">${esc(t('c_tpl'))}</label><select id="cm-tpl" data-cact="tpl" style="max-width:220px">${['intro_lt', 'follow_lt', 'intro_en'].map(k => `<option value="${k}"${(!d && tplKey === k) ? ' selected' : ''}>${esc(t('c_tpl_' + k))}</option>`).join('')}</select>${d ? `<span class="lpill st-draft">${esc(d.status === 'failed' ? t('c_failed') : t('c_draft_l'))}${d.created_by === 'agent' ? ' · agent' : ''}</span>` : ''}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="lbl" for="cm-tpl" style="margin:0">${esc(t('c_tpl'))}</label><select id="cm-tpl" data-cact="tpl" style="max-width:220px">${['intro_lt', 'follow_lt', 'intro_en', 'follow_en', 'intro_de', 'intro_pl'].map(k => `<option value="${k}"${(!d && tplKey === k) ? ' selected' : ''}>${esc(t('c_tpl_' + k))}</option>`).join('')}</select>${d ? `<span class="lpill st-draft">${esc(d.status === 'failed' ? t('c_failed') : t('c_draft_l'))}${d.created_by === 'agent' ? ' · agent' : ''}</span>` : ''}</div>
       <div class="field"><label class="lbl" for="cm-to">${esc(t('c_to'))}</label><input type="text" inputmode="email" id="cm-to" value="${esc((d && d.to_email) || co.email || '')}"></div>
       <div class="field"><label class="lbl" for="cm-subject">${esc(t('c_subject'))}</label><input type="text" id="cm-subject" value="${esc(comp.subject)}"></div>
       <div class="field"><label class="lbl" for="cm-body">${esc(t('c_body'))}</label><textarea id="cm-body" rows="12" data-lang="${esc(comp.lang)}">${esc(comp.body)}</textarea></div>
       <p class="muted" style="font-size:12.5px;margin:0">${esc(t('c_optout_note'))}</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="send"${C.sending || !SRV.has.smtp ? ' disabled' : ''} title="${SRV.has.smtp ? '' : esc(t('c_e_no_smtp'))}">${C.sending ? '<span class="spin"></span>' + esc(t('c_sending')) : icon('email', 15) + esc(t('c_send'))}</button>
-        <button type="button" class="btn sm" data-cact="draft">${esc(t('c_draft'))}</button><button type="button" class="btn sm" data-cact="mailto">${esc(t('c_mailto'))}</button><button type="button" class="link" data-cact="marksent">${esc(t('c_mark_sent'))}</button>${d ? `<button type="button" class="link" data-cact="deldraft" data-id="${esc(d.id)}">${esc(t('c_del_draft'))}</button>` : ''}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="send"${C.sending || !SRV.has.smtp || consentBlock ? ' disabled' : ''} title="${consentBlock ? esc(t('c_e_consent')) : SRV.has.smtp ? '' : esc(t('c_e_no_smtp'))}">${C.sending ? '<span class="spin"></span>' + esc(t('c_sending')) : icon('email', 15) + esc(t('c_send'))}</button>
+        <button type="button" class="btn sm" data-cact="draft">${esc(t('c_draft'))}</button><button type="button" class="btn sm" data-cact="mailto"${consentBlock ? ' disabled' : ''}>${esc(t('c_mailto'))}</button><button type="button" class="link" data-cact="marksent">${esc(t('c_mark_sent'))}</button>${d ? `<button type="button" class="link" data-cact="deldraft" data-id="${esc(d.id)}">${esc(t('c_del_draft'))}</button>` : ''}</div>
     </div>`}
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>${esc(t('c_thread'))}</h3>${thread}
       <div class="field"><textarea id="cm-reply" rows="2" placeholder="${esc(t('c_reply_ph'))}"></textarea></div>
@@ -3993,12 +4006,14 @@ document.addEventListener('click', async ev => {
   try {
     switch (a) {
       case 'seg': C.seg = el.dataset.v; LS.set('cseg', C.seg); renderMain(); break;
+      case 'country': C.country = el.dataset.v; C.city = ''; LS.set('ccountry', C.country); renderMain(); break;
+      case 'consent': if (co) { const h = str(prompt(t('c_consent_how')) || ''); if (!h) break; const data = Object.assign({}, co.data, { consent: { at: new Date().toISOString(), how: h } }); await cPatch(co, { data }); } break;
       case 'st': C.st = el.dataset.v; renderMain(); break;
       case 'pick': C.sel = el.dataset.id; C.found = null; renderMain(); if (!C.msgs[C.sel]) cLoadMsgs(C.sel); { const det = $('.crm-det'); if (det && innerWidth < 900) det.scrollIntoView(); } break;
       case 'back': C.sel = null; renderMain(); break;
-      case 'add': { const [row] = await cApi('POST', 'launch_companies', { campaign: L.campaign, name: t('c_new_co') + ' ' + new Date().toLocaleTimeString(loc()), status: 'new', created_by: 'user', source: 'added by hand' }); C.list.push(row); C.sel = row.id; C.msgs[row.id] = []; renderMain(); break; }
+      case 'add': { const [row] = await cApi('POST', 'launch_companies', { campaign: L.campaign, country: C.country || 'LT', name: t('c_new_co') + ' ' + new Date().toLocaleTimeString(loc()), status: 'new', created_by: 'user', source: 'added by hand' }); C.list.push(row); C.sel = row.id; C.msgs[row.id] = []; renderMain(); break; }
       case 'csv': {
-        const cols = ['name', 'city', 'status', 'email', 'phone', 'website', 'legal_form', 'segment', 'last_contact_at', 'next_at', 'notes', 'source'];
+        const cols = ['name', 'country', 'city', 'status', 'email', 'phone', 'website', 'legal_form', 'segment', 'last_contact_at', 'next_at', 'notes', 'source'];
         const q = v => '"' + str(v).replace(/"/g, '""') + '"', csv = [cols.join(',')].concat(cFiltered().map(c => cols.map(k => q(c[k])).join(','))).join('\n');
         const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), aEl = document.createElement('a'); aEl.href = u; aEl.download = 'worxmax-gamintojai.csv'; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); break;
       }
@@ -4019,11 +4034,12 @@ document.addEventListener('click', async ev => {
         C.sending = true; renderMain();
         const d = await cSaveDraft(co); const r = await srv('mail', { message_id: d.id });
         C.sending = false;
+        if (r.mail) SRV.mail = r.mail;
         if (r.ok) { const list = C.msgs[co.id], i = list.findIndex(x => x.id === d.id); list[i] = r.message; if (r.company) Object.assign(co, r.company); toast(t('c_sent_ok', { to: r.message.to_email })); }
-        else { toast(r.error === 'no_smtp' ? t('c_e_no_smtp') : r.error === 'daily_cap' ? t('c_e_cap', { n: r.cap }) : r.error === 'do_not_contact' ? t('c_e_dnc') : r.error === 'bad_to' ? t('c_e_bad_to') : t('c_e_send', { d: r.detail || r.error || '?' })); await cLoadMsgs(co.id); }
+        else { toast(r.error === 'no_smtp' ? t('c_e_no_smtp') : r.error === 'daily_cap' ? t('c_e_cap', { n: r.cap }) : r.error === 'do_not_contact' ? t('c_e_dnc') : r.error === 'consent_required' ? t('c_e_consent') : r.error === 'bad_to' ? t('c_e_bad_to') : t('c_e_send', { d: r.detail || r.error || '?' })); await cLoadMsgs(co.id); }
         renderMain(); break;
       }
-      case 'mailto': if (co) { const m = cCompose(); await cSaveDraft(co); const opt = m.lang === 'en' ? "If this isn't relevant, just reply 'no' and I won't write again." : 'Jei neaktualu, tiesiog atsakykite „ne“ ir daugiau nerašysiu.'; const body = /nerašysiu|won't write again/.test(m.body) ? m.body : m.body.replace(/\s+$/, '') + '\n\n' + opt; location.href = `mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(body)}`; } break;
+      case 'mailto': if (co && !(cNeedsConsent(co) && !(co.data || {}).consent)) { const m = cCompose(); await cSaveDraft(co); const opt = { en: "If this isn't relevant, just reply 'no' and I won't write again.", de: 'Falls kein Interesse besteht, antworten Sie einfach mit „Nein“ – dann schreibe ich nicht wieder.', pl: 'Jeśli to nieaktualne, proszę odpisać „nie” – nie będę więcej pisać.' }[m.lang] || 'Jei neaktualu, tiesiog atsakykite „ne“ ir daugiau nerašysiu.'; const body = /nerašysiu|won't write again|nicht wieder|nie będę więcej/.test(m.body) ? m.body : m.body.replace(/\s+$/, '') + '\n\n' + opt; location.href = `mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(body)}`; } break;
       case 'marksent': if (co) { const m = cCompose(), d = cDraft(co); if (d) { await cApi('DELETE', 'launch_messages?id=eq.' + d.id, null, 'return=minimal'); C.msgs[co.id] = C.msgs[co.id].filter(x => x.id !== d.id); }
         await cLog(co, 'out', m.body, { to_email: m.to, subject: m.subject, data: { lang: m.lang, manual: true } }); await cPatch(co, Object.assign({ last_contact_at: new Date().toISOString() }, ['new', 'to_contact'].includes(co.status) ? { status: 'contacted' } : {})); } break;
       case 'replied': if (co) { const txt = str($('#cm-reply').value); await cLog(co, 'in', txt); await cPatch(co, { status: 'replied' }); } break;
