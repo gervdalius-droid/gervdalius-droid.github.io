@@ -3414,7 +3414,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 26;
+const APP_V = 27;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3924,26 +3924,8 @@ function cSmtpHTML() {
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>${icon('email', 16)} ${esc(t('c_smtp_title'))}</h3><p class="muted" style="font-size:13.5px">${esc(t('c_smtp_text'))}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" id="c-smtp" autocomplete="new-password" placeholder="${esc(t('c_smtp_ph'))}" style="max-width:280px"><button type="button" class="cta sm" data-cact="smtpsave">${esc(t('c_smtp_save'))}</button></div></div>`;
 }
-function cListHTML() {
-  const rows = cFiltered(), cities = [...new Set(C.list.filter(c => !C.country || c.country === C.country).map(c => c.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lt'));
-  const inC = c => !C.country || c.country === C.country, cnt = s => C.list.filter(c => inC(c) && c.status === s && (C.seg !== 'kitchen' || c.segment === 'kitchen') && cSizeOk(c)).length;
-  const countries = [...new Set(C.list.map(c => c.country))].sort((a, b) => (a === 'LT' ? -1 : b === 'LT' ? 1 : C.list.filter(c => c.country === b).length - C.list.filter(c => c.country === a).length));
-  return `<div class="crm-list">
-    <div class="ltabs" style="gap:6px">${countries.map(k => `<button type="button" class="chip" data-cact="country" data-v="${esc(k)}" aria-pressed="${C.country === k}">${C_FLAG[k] || ''} ${esc(k)} <span class="lpill" style="padding:1px 7px">${C.list.filter(c => c.country === k).length}</span></button>`).join('')}<button type="button" class="chip" data-cact="country" data-v="" aria-pressed="${!C.country}">${esc(t('c_all_c'))}</button></div>
-    <p class="muted" style="font-size:12.5px;margin:0">${esc(C.country === 'LT' ? t('c_rule_LT') : C_CONSENT.includes(C.country) ? t('c_consent_need') : t('c_rule_other'))}</p>
-    <input type="text" role="searchbox" id="c-q" placeholder="${esc(t('c_search'))}" value="${esc(C.q)}">
-    <div class="ltabs"><button type="button" class="chip" data-cact="seg" data-v="all" aria-pressed="${C.seg !== 'kitchen'}">${esc(t('c_all'))}</button><button type="button" class="chip" data-cact="seg" data-v="kitchen" aria-pressed="${C.seg === 'kitchen'}">${esc(t('c_kitchen'))}</button>
-      <select id="c-city" style="max-width:160px"><option value="">${esc(t('c_any_city'))}</option>${cities.map(c => `<option${c === C.city ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-    ${C.list.some(c => inC(c) && c.employees != null) ? `<div class="ltabs" style="gap:6px"><span class="muted" style="font-size:12.5px">${esc(t('c_size'))}</span>${['', 'le20'].concat(C_SIZES).map(k => { const n = k ? C.list.filter(c => inC(c) && (k === 'le20' ? c.employees != null && c.employees <= 20 : cSize(c) === k)).length : 0; return (k && !n) ? '' : `<button type="button" class="chip" data-cact="size" data-v="${k}" aria-pressed="${C.size === k}">${esc(t('c_sz_' + (k || 'all')))}${k ? ` <span class="lpill" style="padding:1px 7px">${n}</span>` : ''}</button>`; }).join('')}</div>` : ''}
-    <div class="ltabs" style="gap:6px"><button type="button" class="chip" data-cact="st" data-v="" aria-pressed="${!C.st}">${esc(t('c_all_st'))}</button>${C_ST.filter(s => cnt(s)).map(s => `<button type="button" class="chip" data-cact="st" data-v="${s}" aria-pressed="${C.st === s}">${esc(t('c_st_' + s))} <span class="lpill" style="padding:1px 7px">${cnt(s)}</span></button>`).join('')}</div>
-    <div class="crm-rows">${rows.length ? rows.map(co => `<button type="button" class="crow" data-cact="pick" data-id="${esc(co.id)}" aria-current="${C.sel === co.id}"><b>${esc(co.name)}</b>
-      <span class="lmeta">${cStPill(co.status)}${co.segment === 'kitchen' ? `<span class="lpill">${esc(t('c_kitchen'))}</span>` : ''}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.employees != null ? `<span title="${esc(t('c_emp_t'))}">👥 ${co.employees}</span>` : ''}${cFlags(co).includes('maybe_person') ? '<span title="' + esc(t('c_person')) + '">⚠</span>' : ''}</span>
-      <span class="muted" style="font-size:12.5px">${esc(co.email || '—')}</span></button>`).join('') : `<p class="muted">${esc(t('c_none'))}</p>`}</div>
-    <div class="row" style="gap:8px"><button type="button" class="btn sm" data-cact="add">${icon('plus', 15)}${esc(t('c_add'))}</button><button type="button" class="link" data-cact="csv">${esc(t('c_export'))}</button></div>
-  </div>`;
-}
 function cDetailHTML() {
-  const co = C.list.find(c => c.id === C.sel);
+  const co = cCur();
   if (!co) return `<div class="crm-det"><div class="empty"><p class="muted">${esc(t('c_pick'))}</p></div></div>`;
   const msgs = C.msgs[co.id], d = cDraft(co), f = (k, label, v, type = 'text') => `<div class="field"><label class="lbl" for="cf-${k}">${esc(label)}</label><input type="${type}" id="cf-${k}" value="${esc(v || '')}"></div>`;
   const sentBefore = (msgs || []).some(m => m.direction === 'out' && ['sent', 'logged'].includes(m.status)), cc = str(co.country).toUpperCase();
@@ -3955,17 +3937,18 @@ function cDetailHTML() {
       <div class="lmeta"><b>${esc(m.status === 'failed' ? t('c_failed') : m.direction === 'in' ? t('c_in') : m.direction === 'note' ? t('c_note') : t('c_out'))}</b><span>${esc(new Date(m.sent_at || m.created_at).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' }))}</span>${m.to_email ? `<span>→ ${esc(m.to_email)}</span>` : ''}</div>
       ${m.subject ? `<div style="font-size:13.5px"><b>${esc(m.subject)}</b></div>` : ''}${m.body ? `<pre>${esc(m.body)}</pre>` : ''}${m.error ? `<div class="note err" style="font-size:12.5px">${esc(m.error)}</div>` : ''}</div>`).join('') : `<p class="muted" style="font-size:13.5px">${esc(t('c_no_thread'))}</p>`;
   return `<div class="crm-det">
-    <div class="row" style="gap:8px"><button type="button" class="link" data-cact="back">← ${esc(t('c_back'))}</button></div>
+    <div class="row" style="gap:8px"><button type="button" class="link" data-cact="back">← ${esc(t('d_back'))}</button></div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="lt" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(co.name)}</h3><div class="lmeta" style="margin-top:6px">${cStPill(co.status)}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.legal_form ? `<span>${esc(co.legal_form)}</span>` : ''}${co.employees != null ? `<span title="${esc(t('c_emp_t'))}">👥 ${esc(t('c_emp', { n: co.employees, m: co.employees_month || '' }))}</span>` : ''}${co.company_code ? `<span>${esc(t('c_code'))} ${esc(co.company_code)}</span>` : ''}${!co.website || !co.email ? `<a class="link" href="https://www.google.com/search?q=${encodeURIComponent(cShort(co.name) + ' ' + (co.city || '') + (co.country === 'LT' ? ' baldai kontaktai' : ' furniture contact'))}" target="_blank" rel="noopener">${esc(t('c_websearch'))} ↗</a>` : ''}${co.website ? `<a class="link" href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener">${esc(cDom(co.website))} ↗</a>` : ''}${co.phone ? `<a class="link" href="tel:${esc(co.phone.replace(/\s/g, ''))}">${esc(co.phone)}</a>` : ''}</div></div>
+      <div class="lt" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(co.name)}</h3><div class="lmeta" style="margin-top:6px">${cStPill(co.status)}<span>${C_FLAG[co.country] || ''} ${esc(cCName(co.country))}</span>${co.region ? `<span>${esc(co.region)}</span>` : ''}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.priority ? `<span>${cStars(co.priority)}</span>` : ''}${co.legal_form ? `<span>${esc(co.legal_form)}</span>` : ''}${co.employees != null ? `<span title="${esc(t('c_emp_t'))}">👥 ${esc(t('c_emp', { n: co.employees, m: co.employees_month || '' }))}</span>` : ''}${co.company_code ? `<span>${esc(t('c_code'))} ${esc(co.company_code)}</span>` : ''}${!co.website || !co.email ? `<a class="link" href="https://www.google.com/search?q=${encodeURIComponent(cShort(co.name) + ' ' + (co.city || '') + (co.country === 'LT' ? ' baldai kontaktai' : ' furniture contact'))}" target="_blank" rel="noopener">${esc(t('c_websearch'))} ↗</a>` : ''}${co.website ? `<a class="link" href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener">${esc(cDom(co.website))} ↗</a>` : ''}${co.phone ? `<a class="link" href="tel:${esc(co.phone.replace(/\s/g, ''))}">${esc(co.phone)}</a>` : ''}</div></div>
         <select id="cf-status" data-cact="status" style="max-width:190px">${C_ST.map(s => `<option value="${s}"${s === co.status ? ' selected' : ''}>${esc(t('c_st_' + s))}</option>`).join('')}</select></div>
       ${co.description ? `<p class="muted" style="font-size:13.5px;margin:0">${esc(co.description)}</p>` : ''}
       ${cFlags(co).includes('maybe_person') ? `<div class="note err" style="font-size:13px">${esc(t('c_person'))}</div>` : ''}
       ${cNeedsConsent(co) ? ((co.data || {}).consent ? `<div class="note" style="font-size:13px">${icon('check', 14)} ${esc(t('c_consent_ok', { h: co.data.consent.how }))}</div>` : `<div class="note err" style="font-size:13px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">${esc(t('c_consent_need'))}<button type="button" class="btn sm" data-cact="consent">${esc(t('c_consent_btn'))}</button></div>`) : ''}
-      <div class="cgrid">${f('name', t('c_name'), co.name)}${f('email', t('c_email'), co.email)}${f('website', t('c_web'), co.website)}${f('phone', t('c_phone'), co.phone)}${f('city', t('c_city'), co.city)}${f('next', t('c_next'), co.next_at, 'date')}</div>
+      <div class="cgrid">${f('name', t('c_name'), co.name)}${f('email', t('c_email'), co.email)}${f('website', t('c_web'), co.website)}${f('phone', t('c_phone'), co.phone)}${f('city', t('c_city'), co.city)}${f('region', t('d_det_region'), co.region)}${f('address', t('d_det_address'), co.address)}${f('postcode', t('d_det_post'), co.postcode)}${f('tags', t('d_det_tags'), arr(co.tags).join(', '))}
+        <div class="field"><label class="lbl" for="cf-priority">${esc(t('d_det_pri'))}</label><select id="cf-priority">${[0, 1, 2, 3].map(k => `<option value="${k}"${k === (co.priority || 0) ? ' selected' : ''}>${esc(t('d_pri' + k))}</option>`).join('')}</select></div>${f('next', t('c_next'), co.next_at, 'date')}</div>
       <div class="cfound">${co.website ? `<button type="button" class="btn sm" data-cact="find"${C.finding ? ' disabled' : ''}>${C.finding ? '<span class="spin"></span>' + esc(t('c_finding')) : icon('globe', 15) + esc(t('c_find'))}</button>` : ''}
         ${C.found && C.found.id === co.id ? (C.found.emails.length ? `<span class="muted" style="font-size:13px">${esc(t('c_found'))}</span>` + C.found.emails.map(e => `<button type="button" class="chip" data-cact="useemail" data-v="${esc(e.email)}" data-p="${esc(e.page)}" title="${esc(e.page)}">${esc(e.email)} · ${esc(t('c_use'))}</button>`).join('') : `<span class="muted" style="font-size:13px">${esc(t('c_found_none'))}</span>`) : ''}</div>
-      <div class="muted" style="font-size:12.5px">${co.source ? esc(t('c_src')) + ': ' + esc(co.source) : ''}${co.email_source ? ' · ' + esc(t('c_email_src')) + ': ' + esc(co.email_source) : ''}</div>
+      <div class="muted" style="font-size:12.5px">${co.source ? esc(t('c_src')) + ': ' + (/^https?:\/\//.test(co.source) ? `<a class="link" href="${esc(co.source)}" target="_blank" rel="noopener">${esc(co.source.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60))}</a>` : esc(co.source)) : ''}${co.email_source ? ' · ' + esc(t('c_email_src')) + ': ' + esc(co.email_source) : ''}</div>
       <div class="field"><label class="lbl" for="cf-notes">${esc(t('c_notes'))}</label><textarea id="cf-notes" rows="2">${esc(co.notes || '')}</textarea></div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="save">${esc(t('c_save'))}</button><button type="button" class="link" data-cact="setst" data-v="not_interested">${esc(t('c_ni'))}</button><button type="button" class="link" data-cact="setst" data-v="do_not_contact">${esc(t('c_dnc'))}</button></div>
     </div>
@@ -3982,11 +3965,6 @@ function cDetailHTML() {
       <div class="field"><textarea id="cm-reply" rows="2" placeholder="${esc(t('c_reply_ph'))}"></textarea></div>
       <div class="row" style="gap:8px"><button type="button" class="btn sm" data-cact="replied">${esc(t('c_log_reply'))}</button><button type="button" class="link" data-cact="note">${esc(t('c_log'))}</button></div></div>
   </div>`;
-}
-function crmHTML() {
-  if (!C.loaded) { if (!C.loading && !C.err) setTimeout(cLoad, 0); return C.err ? `<div class="note err">${esc(C.err)}</div>` : `<div class="empty"><span class="spin"></span></div>`; }
-  const n = C.list.length, e = C.list.filter(c => c.email).length, c = C.list.filter(c => !['new', 'to_contact'].includes(c.status)).length, r = C.list.filter(c => ['replied', 'meeting', 'trial', 'customer'].includes(c.status)).length;
-  return `${cSmtpHTML()}<p class="muted" style="font-size:13.5px;margin:0">${esc(t('c_stats', { n, e, c, r }))}</p><div class="crm${C.sel ? ' has-sel' : ''}">${cListHTML()}${cDetailHTML()}</div>`;
 }
 function cCompose() { const v = k => { const x = $('#cm-' + k); return x ? x.value : ''; }; const b = $('#cm-body'); return { to: str(v('to')).toLowerCase(), subject: str(v('subject')), body: v('body'), lang: (b && b.dataset.lang) || 'lt' }; }
 async function cSaveDraft(co) {
@@ -4005,34 +3983,25 @@ document.addEventListener('input', ev => { if (ev.target.id === 'c-q') { C.q = e
 document.addEventListener('change', async ev => {
   const id = ev.target.id;
   if (id === 'c-city') { C.city = ev.target.value; renderMain(); }
-  else if (id === 'cf-status') { const co = C.list.find(c => c.id === C.sel); if (co) cPatch(co, { status: ev.target.value }); }
-  else if (id === 'cm-tpl') { C.tpl = ev.target.value; C.tplFor = C.sel; const co = C.list.find(c => c.id === C.sel); if (!co) return; const tp = cTemplate(C.tpl, co); $('#cm-subject').value = tp.subject; $('#cm-body').value = tp.body; $('#cm-body').dataset.lang = tp.lang; }
+  else if (id === 'cf-status') { const co = cCur(); if (co) cPatch(co, { status: ev.target.value }); }
+  else if (id === 'cm-tpl') { C.tpl = ev.target.value; C.tplFor = C.sel; const co = cCur(); if (!co) return; const tp = cTemplate(C.tpl, co); $('#cm-subject').value = tp.subject; $('#cm-body').value = tp.body; $('#cm-body').dataset.lang = tp.lang; }
 });
 document.addEventListener('click', async ev => {
   const el = ev.target.closest('[data-cact]'); if (!el || el.tagName === 'SELECT') return;
-  const a = el.dataset.cact, co = C.list.find(c => c.id === C.sel);
+  const a = el.dataset.cact, co = cCur();
   try {
     switch (a) {
-      case 'seg': C.seg = el.dataset.v; LS.set('cseg', C.seg); renderMain(); break;
-      case 'size': C.size = el.dataset.v; LS.set('csize', C.size); renderMain(); break;
-      case 'country': C.country = el.dataset.v; C.city = ''; LS.set('ccountry', C.country); renderMain(); break;
       case 'consent': if (co) { const h = str(prompt(t('c_consent_how')) || ''); if (!h) break; const data = Object.assign({}, co.data, { consent: { at: new Date().toISOString(), how: h } }); await cPatch(co, { data }); } break;
-      case 'st': C.st = el.dataset.v; renderMain(); break;
       case 'pick': C.sel = el.dataset.id; C.found = null; renderMain(); if (!C.msgs[C.sel]) cLoadMsgs(C.sel); { const det = $('.crm-det'); if (det && innerWidth < 900) det.scrollIntoView(); } break;
-      case 'back': C.sel = null; renderMain(); break;
-      case 'add': { const [row] = await cApi('POST', 'launch_companies', { campaign: L.campaign, country: C.country || 'LT', name: t('c_new_co') + ' ' + new Date().toLocaleTimeString(loc()), status: 'new', created_by: 'user', source: 'added by hand' }); C.list.push(row); C.sel = row.id; C.msgs[row.id] = []; renderMain(); break; }
-      case 'csv': {
-        const cols = ['name', 'country', 'city', 'status', 'employees', 'company_code', 'email', 'phone', 'website', 'legal_form', 'segment', 'last_contact_at', 'next_at', 'notes', 'source'];
-        const q = v => '"' + str(v).replace(/"/g, '""') + '"', csv = [cols.join(',')].concat(cFiltered().map(c => cols.map(k => q(c[k])).join(','))).join('\n');
-        const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), aEl = document.createElement('a'); aEl.href = u; aEl.download = 'worxmax-gamintojai.csv'; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); break;
-      }
+      case 'back': C.sel = null; C.cur = null; renderMain(); cQuery(); break;
       case 'smtpopen': C.smtpOpen = true; renderMain(); break;
       case 'smtpsave': { const v = $('#c-smtp').value; if (!v) break; const r = await srv('setkey', { name: 'smtp_pass', value: v }); if (!r.ok) { toast(t('l_err_save')); break; } await srvMe(); C.smtpOpen = false; toast(t('c_smtp_ok')); renderMain(); break; }
       case 'smtptest': { const r = await srv('mailtest'); toast(r.ok ? t('c_test_ok', { to: r.to }) : r.error === 'no_smtp' ? t('c_e_no_smtp') : t('c_e_send', { d: r.detail || r.error })); break; }
       case 'useemail': if (co) { await cPatch(co, { email: el.dataset.v, email_source: el.dataset.p }); toast(t('c_saved')); } break;
       case 'find': if (co && co.website) { C.finding = true; renderMain(); const r = await srv('emails', { url: co.website }).catch(() => ({})); C.finding = false; C.found = { id: co.id, emails: r.ok ? r.emails : [] }; renderMain(); } break;
       case 'save': if (co) { const v = k => { const x = $('#cf-' + k); return x ? x.value : undefined; };
-        await cPatch(co, { name: str(v('name')) || co.name, email: str(v('email')).toLowerCase() || null, website: str(v('website')) || null, phone: str(v('phone')) || null, city: str(v('city')) || null, next_at: v('next') || null, notes: str(v('notes')) || null }); toast(t('c_saved')); } break;
+        await cPatch(co, { name: str(v('name')) || co.name, email: str(v('email')).toLowerCase() || null, website: str(v('website')) || null, phone: str(v('phone')) || null, city: str(v('city')) || null, region: str(v('region')) || null, address: str(v('address')) || null, postcode: str(v('postcode')) || null,
+          tags: [...new Set(str(v('tags')).split(',').map(x => str(x).toLowerCase()).filter(Boolean))], priority: +(v('priority') || 0), next_at: v('next') || null, notes: str(v('notes')) || null }); toast(t('c_saved')); } break;
       case 'setst': if (co) cPatch(co, { status: el.dataset.v }); break;
       case 'draft': if (co) { await cSaveDraft(co); toast(t('c_saved')); renderMain(); } break;
       case 'deldraft': if (co) { await cApi('DELETE', 'launch_messages?id=eq.' + el.dataset.id, null, 'return=minimal'); C.msgs[co.id] = (C.msgs[co.id] || []).filter(m => m.id !== el.dataset.id); renderMain(); } break;
@@ -4267,6 +4236,227 @@ document.addEventListener('drop', ev => {
   if (f && z.dataset.drop) attachPhoto(z.dataset.drop, f);
 });
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.view === 'social') renderMain(); }, 250); });
+
+/* ================= Gamintojai dashboard: counters, filter panel, sortable table, bulk changes (server-side: lc_search / lc_facets / lc_bulk) ================= */
+Object.assign(DICT.en, {
+  d_kpi_total: 'Companies', d_kpi_email: 'With email', d_kpi_web: 'With website', d_kpi_phone: 'With phone', d_kpi_contacted: 'Contacted', d_kpi_replied: 'Replied', d_kpi_customers: 'Customers', d_kpi_due: 'Contact today',
+  d_all_countries: 'All countries', d_filters: 'Filters', d_search: 'Search: name, city, email, website, code…', d_region: 'Region', d_city: 'City (starts with)', d_size: 'People', d_contacts: 'Contact details',
+  d_any: 'Any', d_yes: 'Has', d_no: 'Missing', d_email: 'Email', d_web: 'Website', d_phone: 'Phone', d_status: 'Status', d_type: 'Type', d_all_types: 'All', d_kitchen: 'Kitchens', d_custom: 'Other furniture',
+  d_source: 'Source', d_src_sodra: 'Sodra register (LT)', d_src_osm: 'OpenStreetMap', d_src_agent: 'Found by the agent', d_src_user: 'Added by hand', d_src_seed: 'First list',
+  d_tags: 'Tags', d_priority: 'Priority', d_consent: 'Email rules', d_c_any: 'All', d_c_free: 'May write (LT, LV, EE, FI)', d_c_needed: 'Needs consent (DE, PL)', d_c_given: 'Consent recorded',
+  d_due: 'Only “contact today”', d_clear: 'Clear filters', d_views: 'Saved views', d_view_save: 'Save this view', d_view_name: 'Name of this view:', d_more_regions: '+{n} more',
+  d_col_name: 'Company', d_col_place: 'Place', d_col_people: 'People', d_col_contact: 'Contact', d_col_status: 'Status', d_col_pri: 'Priority', d_col_last: 'Last contact',
+  d_rows: '{a}–{b} of {n}', d_per: 'per page', d_none: 'No companies match these filters.', d_loading: 'Loading…',
+  d_sel: '{n} selected', d_sel_all: 'Select all {n} matching', d_sel_all_on: 'All {n} matching are selected', d_sel_clear: 'Clear', d_b_status: 'Set status…', d_b_pri: 'Set priority…', d_b_tag: 'tag',
+  d_b_add_tag: 'Add tag', d_b_rm_tag: 'Remove tag', d_b_next: 'Next contact', d_b_seq: 'Add to Auto-laiškai…', d_b_csv: 'Export CSV', d_b_done: 'Changed {n} companies', d_b_seq_done: 'Added {a} of {c} to the campaign (companies without email, DE/PL without consent and “do not contact” are skipped)',
+  d_b_conf_all: 'Change all {n} matching companies?', d_add: 'Add company', d_det_region: 'Region', d_det_address: 'Address', d_det_post: 'Postcode', d_det_tags: 'Tags (comma separated)', d_det_pri: 'Priority',
+  d_pri0: 'none', d_pri1: '★ normal', d_pri2: '★★ high', d_pri3: '★★★ top', d_osm_note: 'Address data © OpenStreetMap contributors', d_back: 'Back to the list', d_exporting: 'Exporting…', d_filters_btn: 'Filters ({n})'
+});
+Object.assign(DICT.lt, {
+  d_kpi_total: 'Įmonių', d_kpi_email: 'Su el. paštu', d_kpi_web: 'Su svetaine', d_kpi_phone: 'Su telefonu', d_kpi_contacted: 'Parašyta', d_kpi_replied: 'Atsakė', d_kpi_customers: 'Klientai', d_kpi_due: 'Susisiekti šiandien',
+  d_all_countries: 'Visos šalys', d_filters: 'Filtrai', d_search: 'Paieška: pavadinimas, miestas, el. paštas, svetainė, kodas…', d_region: 'Regionas', d_city: 'Miestas (prasideda)', d_size: 'Žmonių', d_contacts: 'Kontaktai',
+  d_any: 'Bet koks', d_yes: 'Yra', d_no: 'Nėra', d_email: 'El. paštas', d_web: 'Svetainė', d_phone: 'Telefonas', d_status: 'Būsena', d_type: 'Tipas', d_all_types: 'Visi', d_kitchen: 'Virtuvės', d_custom: 'Kiti baldai',
+  d_source: 'Šaltinis', d_src_sodra: 'Sodros registras (LT)', d_src_osm: 'OpenStreetMap', d_src_agent: 'Rado agentas', d_src_user: 'Įvesta ranka', d_src_seed: 'Pirmas sąrašas',
+  d_tags: 'Žymos', d_priority: 'Prioritetas', d_consent: 'Rašymo taisyklės', d_c_any: 'Visos', d_c_free: 'Galima rašyti (LT, LV, EE, FI)', d_c_needed: 'Reikia sutikimo (DE, PL)', d_c_given: 'Sutikimas gautas',
+  d_due: 'Tik „susisiekti šiandien“', d_clear: 'Išvalyti filtrus', d_views: 'Išsaugoti vaizdai', d_view_save: 'Išsaugoti šį vaizdą', d_view_name: 'Vaizdo pavadinimas:', d_more_regions: 'dar {n}',
+  d_col_name: 'Įmonė', d_col_place: 'Vieta', d_col_people: 'Žm.', d_col_contact: 'Kontaktai', d_col_status: 'Būsena', d_col_pri: 'Prioritetas', d_col_last: 'Paskutinis kontaktas',
+  d_rows: '{a}–{b} iš {n}', d_per: 'puslapyje', d_none: 'Pagal šiuos filtrus įmonių nėra.', d_loading: 'Kraunama…',
+  d_sel: 'Pažymėta: {n}', d_sel_all: 'Pažymėti visas {n} atitinkančias', d_sel_all_on: 'Pažymėtos visos {n} atitinkančios', d_sel_clear: 'Atžymėti', d_b_status: 'Keisti būseną…', d_b_pri: 'Keisti prioritetą…', d_b_tag: 'žyma',
+  d_b_add_tag: 'Pridėti žymą', d_b_rm_tag: 'Nuimti žymą', d_b_next: 'Kitas kontaktas', d_b_seq: 'Į Auto-laiškai…', d_b_csv: 'Eksportuoti CSV', d_b_done: 'Pakeista įmonių: {n}', d_b_seq_done: 'Į kampaniją pridėta {a} iš {c} (be el. pašto, DE/PL be sutikimo ir „nekontaktuoti“ praleidžiamos)',
+  d_b_conf_all: 'Pakeisti visas {n} atitinkančias įmones?', d_add: 'Pridėti įmonę', d_det_region: 'Regionas', d_det_address: 'Adresas', d_det_post: 'Pašto kodas', d_det_tags: 'Žymos (atskirti kableliais)', d_det_pri: 'Prioritetas',
+  d_pri0: 'nėra', d_pri1: '★ įprastas', d_pri2: '★★ aukštas', d_pri3: '★★★ svarbiausias', d_osm_note: 'Adresų duomenys © OpenStreetMap bendraautoriai', d_back: 'Atgal į sąrašą', d_exporting: 'Eksportuojama…', d_filters_btn: 'Filtrai ({n})'
+});
+const C_NAMES = { LT: { lt: 'Lietuva', en: 'Lithuania' }, PL: { lt: 'Lenkija', en: 'Poland' }, DE: { lt: 'Vokietija', en: 'Germany' }, LV: { lt: 'Latvija', en: 'Latvia' }, EE: { lt: 'Estija', en: 'Estonia' }, FI: { lt: 'Suomija', en: 'Finland' } };
+const cCName = k => (C_NAMES[k] || {})[S.lang === 'lt' ? 'lt' : 'en'] || k;
+Object.assign(C, { f: LS.get('cf2', {}), sort: LS.get('csort', 'name'), dir: LS.get('cdir', 'asc'), page: 0, per: LS.get('cper', 50), rows: [], total: 0, facets: null, qErr: '', qSeq: 0, qBusy: false, checked: new Set(), allMatch: false, cur: null, fOpen: false, camps: null });
+const cCur = () => C.list.find(c => c.id === C.sel) || (C.cur && C.cur.id === C.sel ? C.cur : null);
+const cRpc = (fn, body) => cApi('POST', 'rpc/' + fn, body);
+const cFArr = k => arr(C.f[k]);
+function cFCount() { const f = C.f; return ['countries', 'regions', 'statuses', 'sources', 'tags'].reduce((n, k) => n + (arr(f[k]).length ? 1 : 0), 0) + ['q', 'city', 'size', 'seg', 'consent', 'due'].filter(k => f[k]).length + ['hasEmail', 'hasWebsite', 'hasPhone'].filter(k => f[k] != null).length + (f.minPriority ? 1 : 0); }
+function cSetF(patch, keep) { C.f = Object.assign({}, C.f, patch); Object.keys(C.f).forEach(k => { const v = C.f[k]; if (v === '' || v == null || (Array.isArray(v) && !v.length)) delete C.f[k]; }); LS.set('cf2', C.f); C.page = 0; if (!keep) { C.checked.clear(); C.allMatch = false; } cQuery(); }
+async function cQuery() {
+  if (!ONLINE) return; const seq = ++C.qSeq; C.qBusy = true; if (S.view === 'launch' && L.tab === 'crm' && !C.sel) { const m = $('.cmain'); if (m) m.style.opacity = '.55'; }
+  try {
+    const f = Object.assign({ campaign: L.campaign }, C.f);
+    const [res, fac] = await Promise.all([cRpc('lc_search', { f, sort: C.sort, dir: C.dir, lim: C.per, off: C.page * C.per }), cRpc('lc_facets', { f })]);
+    if (seq !== C.qSeq) return;
+    C.rows = res.rows || []; C.total = res.total || 0; C.facets = fac; C.list = C.rows; C.qErr = ''; C.loaded = true;
+  } catch { if (seq === C.qSeq) C.qErr = t('l_err'); }
+  finally { if (seq === C.qSeq) { C.qBusy = false; if (S.view === 'launch' && L.tab === 'crm') renderMain(); } }
+}
+const D_CSS = `
+.ccards{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.ccard{flex:0 0 auto;min-width:118px;display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+.ccard[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.ccard b{font-size:20px;letter-spacing:-.01em}.ccard span{font-size:12.5px;color:var(--muted)}
+.ckpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.ckpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 11px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ckpi b{display:block;font-size:20px;letter-spacing:-.01em;line-height:1.2}.ckpi span{font-size:12.5px;color:var(--muted)}.ckpi small{color:var(--muted);font-size:11.5px}.ckpi[aria-pressed=true]{border-color:var(--ink)}
+.cdash{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}@media(max-width:980px){.cdash{grid-template-columns:1fr}.cfp:not(.open){display:none}}
+.cfp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.cfp h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.cfp .chk{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:2px 0;cursor:pointer}.cfp .chk em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px}
+.cfp .chips{display:flex;flex-wrap:wrap;gap:6px}.cfp .chip{font-size:12.5px;padding:4px 9px}.cfp select,.cfp input[type=text]{font-size:13.5px}.cfp .rlist{max-height:190px;overflow:auto}
+.cmain{display:flex;flex-direction:column;gap:10px;min-width:0;transition:opacity .15s}
+.ctbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13.5px}
+.ctbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card)}
+.ctbl th button{all:unset;cursor:pointer}.ctbl th button:hover{color:var(--ink)}.ctbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}.ctbl tr:last-child td{border-bottom:0}
+.ctbl tbody tr{cursor:pointer}.ctbl tbody tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}.ctbl tbody tr.on td{background:color-mix(in srgb,var(--info,#3b82f6) 10%,transparent)}
+.ctbl .nm b{display:block;font-weight:600}.ctbl .sub{color:var(--muted);font-size:12px}.ctbl .tg{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 6px;margin:3px 4px 0 0;color:var(--muted)}
+.ctbl .ic{display:inline-flex;gap:6px;align-items:center}.ctbl .ic a{color:inherit}.ctbl .em{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.ctbl .due{color:var(--bad);font-weight:600}
+@media(max-width:760px){.ctbl thead{display:none}.ctbl,.ctbl tbody,.ctbl tr,.ctbl td{display:block;width:100%}.ctbl tr{border-bottom:1px solid var(--line);padding:8px 4px}.ctbl td{border:0;padding:3px 8px}.ctbl td.cb{float:right}}
+.cbulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--ink);border-radius:14px;padding:8px 10px;font-size:13.5px;position:sticky;top:8px;z-index:3}
+.cbulk select,.cbulk input{max-width:180px;font-size:13px;padding:5px 8px}.cpager{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.crm-one{max-width:980px}`;
+(() => { const st = document.createElement('style'); st.textContent = D_CSS; document.head.appendChild(st); })();
+const cStars = n => n ? '★'.repeat(n) : '<span class="muted">—</span>';
+function cCountryCards() {
+  const fc = (C.facets || {}).countries || {}, sel = cFArr('countries'), keys = Object.keys(fc).sort((a, b) => (a === 'LT' ? -1 : b === 'LT' ? 1 : fc[b] - fc[a])), tot = keys.reduce((n, k) => n + fc[k], 0);
+  return `<div class="ccards"><button type="button" class="ccard" data-cact="f-country" data-v="" aria-pressed="${!sel.length}"><span>${esc(t('d_all_countries'))}</span><b>${tot.toLocaleString(loc())}</b></button>${keys.map(k => `<button type="button" class="ccard" data-cact="f-country" data-v="${esc(k)}" aria-pressed="${sel.includes(k)}"><span>${C_FLAG[k] || ''} ${esc(cCName(k))}</span><b>${fc[k].toLocaleString(loc())}</b></button>`).join('')}</div>`;
+}
+function cKpis() {
+  const k = (C.facets || {}).kpi || {}, pct = n => k.total ? Math.round(n / k.total * 100) + '%' : '';
+  const tile = (key, n, act, v, on, sub) => `<button type="button" class="ckpi" ${act ? `data-cact="${act}" data-v="${v}"` : ''} aria-pressed="${!!on}"><span>${esc(t(key))}</span><b>${(n || 0).toLocaleString(loc())}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+  return `<div class="ckpis">${tile('d_kpi_total', k.total, 'kpi', 'all', false)}${tile('d_kpi_email', k.email, 'kpi', 'email', C.f.hasEmail === true, pct(k.email))}${tile('d_kpi_web', k.website, 'kpi', 'web', C.f.hasWebsite === true, pct(k.website))}${tile('d_kpi_phone', k.phone, 'kpi', 'phone', C.f.hasPhone === true, pct(k.phone))}
+    ${tile('d_kpi_contacted', k.contacted, 'kpi', 'contacted', false)}${tile('d_kpi_replied', k.replied, 'kpi', 'replied', false)}${tile('d_kpi_customers', k.customers, 'kpi', 'customer', false)}${tile('d_kpi_due', k.due, 'kpi', 'due', C.f.due === 'today')}</div>`;
+}
+function cFilterPanel() {
+  const fa = C.facets || {}, f = C.f, ck = (act, v, on, label, n) => `<label class="chk"><input type="checkbox" data-fchk="${act}" value="${esc(v)}"${on ? ' checked' : ''}> ${label}${n != null ? `<em>${Number(n).toLocaleString(loc())}</em>` : ''}</label>`;
+  const chip = (act, v, on, label, n) => `<button type="button" class="chip" data-cact="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${label}${n != null ? ` <span class="lpill" style="padding:0 6px">${Number(n).toLocaleString(loc())}</span>` : ''}</button>`;
+  const tri = (key, label) => `<div class="row" style="gap:8px;align-items:center;justify-content:space-between;font-size:13.5px"><span>${esc(label)}</span><select data-ftri="${key}" style="max-width:120px">${[['', 'd_any'], ['1', 'd_yes'], ['0', 'd_no']].map(([v, l]) => `<option value="${v}"${(f[key] == null ? '' : f[key] ? '1' : '0') === v ? ' selected' : ''}>${esc(t(l))}</option>`).join('')}</select></div>`;
+  const regions = arr(fa.regions), sizes = fa.sizes || {}, sts = fa.statuses || {}, srcs = fa.sources || {}, segs = fa.segments || {}, tags = arr(fa.tags), views = LS.get('cviews', []);
+  return `<aside class="cfp${C.fOpen ? ' open' : ''}">
+    <input type="text" role="searchbox" id="cd-q" placeholder="${esc(t('d_search'))}" value="${esc(f.q || '')}">
+    ${views.length ? `<div><h4>${esc(t('d_views'))}</h4><div class="chips">${views.map((v, i) => `<span class="chip" style="display:inline-flex;gap:6px;align-items:center"><button type="button" class="link" data-cact="view" data-v="${i}">${esc(v.name)}</button><button type="button" class="link" data-cact="viewdel" data-v="${i}" aria-label="×">×</button></span>`).join('')}</div></div>` : ''}
+    ${regions.length ? `<div><h4>${esc(t('d_region'))}</h4><div class="rlist">${regions.map(([r, n]) => ck('regions', r, cFArr('regions').includes(r), esc(r), n)).join('')}</div></div>` : ''}
+    <div><h4>${esc(t('d_city'))}</h4><input type="text" id="cd-city" value="${esc(f.city || '')}"></div>
+    <div><h4>${esc(t('d_size'))}</h4><div class="chips">${chip('f-size', '', !f.size, esc(t('c_sz_all')))}${['le20', 's5', 's10', 's20', 'big', 'unk'].filter(k => sizes[k]).map(k => chip('f-size', k, f.size === k, esc(t('c_sz_' + k)), sizes[k])).join('')}</div></div>
+    <div><h4>${esc(t('d_contacts'))}</h4>${tri('hasEmail', t('d_email'))}${tri('hasWebsite', t('d_web'))}${tri('hasPhone', t('d_phone'))}</div>
+    <div><h4>${esc(t('d_status'))}</h4>${C_ST.filter(s => sts[s] || cFArr('statuses').includes(s)).map(s => ck('statuses', s, cFArr('statuses').includes(s), esc(t('c_st_' + s)), sts[s] || 0)).join('')}</div>
+    <div><h4>${esc(t('d_type'))}</h4><div class="chips">${chip('f-seg', '', !f.seg, esc(t('d_all_types')))}${chip('f-seg', 'kitchen', f.seg === 'kitchen', esc(t('d_kitchen')), segs.kitchen || 0)}${chip('f-seg', 'custom', f.seg === 'custom', esc(t('d_custom')), segs.custom || 0)}</div></div>
+    <div><h4>${esc(t('d_consent'))}</h4><div class="chips">${['', 'free', 'needed', 'given'].map(k => chip('f-consent', k, (f.consent || '') === k, esc(t('d_c_' + (k || 'any'))))).join('')}</div></div>
+    <div><h4>${esc(t('d_priority'))}</h4><div class="chips">${[0, 1, 2, 3].map(k => chip('f-pri', k, (f.minPriority || 0) === k, k ? '★'.repeat(k) + '+' : esc(t('d_any')))).join('')}</div></div>
+    ${tags.length ? `<div><h4>${esc(t('d_tags'))}</h4><div class="chips">${tags.map(([g, n]) => chip('f-tag', g, cFArr('tags').includes(g), esc(g), n)).join('')}</div></div>` : ''}
+    <div><h4>${esc(t('d_source'))}</h4>${Object.keys(srcs).sort((a, b) => srcs[b] - srcs[a]).map(s => ck('sources', s, cFArr('sources').includes(s), esc(t('d_src_' + s) === 'd_src_' + s ? s : t('d_src_' + s)), srcs[s])).join('')}</div>
+    <label class="chk"><input type="checkbox" id="cd-due"${f.due ? ' checked' : ''}> ${esc(t('d_due'))}</label>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="btn sm" data-cact="f-clear">${esc(t('d_clear'))}</button><button type="button" class="link" data-cact="viewsave">${esc(t('d_view_save'))}</button></div>
+  </aside>`;
+}
+function cBulkBar() {
+  const n = C.allMatch ? C.total : C.checked.size; if (!n) return '';
+  const pageAll = C.rows.length && C.rows.every(r => C.checked.has(r.id));
+  const camps = arr(C.camps).filter(c => c.status !== 'done');
+  return `<div class="cbulk"><b>${esc(t(C.allMatch ? 'd_sel_all_on' : 'd_sel', { n: n.toLocaleString(loc()) }))}</b>
+    ${!C.allMatch && pageAll && C.total > C.rows.length ? `<button type="button" class="link" data-cact="allmatch">${esc(t('d_sel_all', { n: C.total.toLocaleString(loc()) }))}</button>` : ''}
+    <select id="cb-status"><option value="">${esc(t('d_b_status'))}</option>${C_ST.map(s => `<option value="${s}">${esc(t('c_st_' + s))}</option>`).join('')}</select>
+    <select id="cb-pri"><option value="">${esc(t('d_b_pri'))}</option>${[0, 1, 2, 3].map(k => `<option value="${k}">${esc(t('d_pri' + k))}</option>`).join('')}</select>
+    <input type="text" id="cb-tag" placeholder="${esc(t('d_b_tag'))}" list="cb-tags" style="max-width:120px"><datalist id="cb-tags">${arr((C.facets || {}).tags).map(([g]) => `<option value="${esc(g)}">`).join('')}</datalist>
+    <button type="button" class="btn sm" data-cact="b-tag-add">${esc(t('d_b_add_tag'))}</button><button type="button" class="link" data-cact="b-tag-rm">${esc(t('d_b_rm_tag'))}</button>
+    <label class="row" style="gap:6px;align-items:center">${esc(t('d_b_next'))} <input type="date" id="cb-next" style="max-width:150px"></label>
+    ${camps.length ? `<select id="cb-seq"><option value="">${esc(t('d_b_seq'))}</option>${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>` : ''}
+    <button type="button" class="link" data-cact="b-csv">${esc(t('d_b_csv'))}</button><button type="button" class="link" data-cact="b-clear">${esc(t('d_sel_clear'))}</button></div>`;
+}
+function cTable() {
+  if (!C.rows.length) return `<div class="empty"><p class="muted">${esc(C.qBusy ? t('d_loading') : t('d_none'))}</p></div>`;
+  const th = (k, label) => k ? `<th><button type="button" data-cact="sort" data-v="${k}">${esc(t(label))}${C.sort === k ? (C.dir === 'asc' ? ' ↑' : ' ↓') : ''}</button></th>` : `<th>${esc(t(label))}</th>`;
+  const pageAll = C.rows.every(r => C.checked.has(r.id)) || C.allMatch, today = new Date().toISOString().slice(0, 10);
+  return `<table class="ctbl"><thead><tr><th style="width:28px"><input type="checkbox" data-cact="chkpage"${pageAll ? ' checked' : ''} aria-label="all"></th>${th('name', 'd_col_name')}${th('city', 'd_col_place')}${th('employees', 'd_col_people')}${th('', 'd_col_contact')}${th('status', 'd_col_status')}${th('priority', 'd_col_pri')}${th('last', 'd_col_last')}</tr></thead><tbody>
+  ${C.rows.map(co => { const on = C.allMatch || C.checked.has(co.id), due = co.next_at && co.next_at <= today && !['not_interested', 'do_not_contact', 'customer'].includes(co.status);
+    return `<tr data-row="${esc(co.id)}" class="${on ? 'on' : ''}"><td class="cb"><input type="checkbox" data-cact="chk" data-id="${esc(co.id)}"${on ? ' checked' : ''} aria-label="${esc(co.name)}"></td>
+    <td class="nm"><b>${esc(co.name)}</b>${co.segment === 'kitchen' ? `<span class="tg">${esc(t('d_kitchen'))}</span>` : ''}${arr(co.tags).map(g => `<span class="tg">${esc(g)}</span>`).join('')}${cNeedsConsent(co) && !(co.data || {}).consent ? `<span class="tg" title="${esc(t('c_consent_need'))}">🔒</span>` : ''}</td>
+    <td>${C_FLAG[co.country] || ''} ${esc(co.city || '—')}${co.region ? `<div class="sub">${esc(co.region)}</div>` : ''}</td>
+    <td>${co.employees != null ? co.employees : '<span class="muted">?</span>'}</td>
+    <td><span class="em">${co.email ? esc(co.email) : '<span class="muted">—</span>'}</span><span class="ic sub">${co.website ? `<a href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener" title="${esc(co.website)}">🌐 ${esc(cDom(co.website).slice(0, 28))}</a>` : ''}${co.phone ? `<span title="${esc(co.phone)}">☎</span>` : ''}</span></td>
+    <td>${cStPill(co.status)}</td><td>${cStars(co.priority)}</td>
+    <td class="sub">${co.last_contact_at ? esc(new Date(co.last_contact_at).toLocaleDateString(loc())) : '—'}${co.next_at ? `<div class="${due ? 'due' : ''}">→ ${esc(new Date(co.next_at).toLocaleDateString(loc()))}</div>` : ''}</td></tr>`; }).join('')}
+  </tbody></table>`;
+}
+function cPager() {
+  const a = C.total ? C.page * C.per + 1 : 0, b = Math.min(C.total, (C.page + 1) * C.per), last = Math.max(0, Math.ceil(C.total / C.per) - 1);
+  return `<div class="cpager"><button type="button" class="btn sm" data-cact="add">${icon('plus', 15)}${esc(t('d_add'))}</button><span style="flex:1"></span>
+    <span>${esc(t('d_rows', { a: a.toLocaleString(loc()), b: b.toLocaleString(loc()), n: C.total.toLocaleString(loc()) }))}</span>
+    <button type="button" class="btn sm" data-cact="page" data-v="${C.page - 1}"${C.page <= 0 ? ' disabled' : ''} aria-label="‹">‹</button><button type="button" class="btn sm" data-cact="page" data-v="${C.page + 1}"${C.page >= last ? ' disabled' : ''} aria-label="›">›</button>
+    <select id="cd-per" style="max-width:90px">${[25, 50, 100, 200].map(n => `<option value="${n}"${n === C.per ? ' selected' : ''}>${n}</option>`).join('')}</select> ${esc(t('d_per'))}</div>`;
+}
+function crmHTML() {
+  if (C.sel) { const co = cCur(); if (!co) { C.sel = null; } else return `${cSmtpHTML()}<div class="crm crm-one has-sel" style="display:block">${cDetailHTML()}</div>`; }
+  if (!C.facets) { if (!C.qBusy && !C.qErr) setTimeout(cQuery, 0); return C.qErr ? `<div class="note err">${esc(C.qErr)}</div>` : `<div class="empty"><span class="spin"></span></div>`; }
+  if (C.camps === null) { C.camps = []; cApi('GET', 'seq_campaigns?select=id,name,status&order=created_at.desc').then(r => { C.camps = r; }).catch(() => {}); }
+  const sel = cFArr('countries'), note = sel.length === 1 ? (sel[0] === 'LT' ? t('c_rule_LT') : C_CONSENT.includes(sel[0]) ? t('c_consent_need') : t('c_rule_other')) : '';
+  return `${cSmtpHTML()}${cCountryCards()}${note ? `<p class="muted" style="font-size:12.5px;margin:0">${esc(note)}</p>` : ''}${cKpis()}
+    <div class="row" style="gap:8px"><button type="button" class="btn sm cfp-toggle" data-cact="f-open" style="display:none">${esc(t('d_filters_btn', { n: cFCount() }))}</button>${cFCount() ? `<button type="button" class="link" data-cact="f-clear">${esc(t('d_clear'))}</button>` : ''}</div>
+    <div class="cdash">${cFilterPanel()}<div class="cmain">${cBulkBar()}${cTable()}${cPager()}${sel.some(k => k !== 'LT') ? `<p class="muted" style="font-size:12px;margin:0">${esc(t('d_osm_note'))}</p>` : ''}</div></div>`;
+}
+(() => { const st = document.createElement('style'); st.textContent = '@media(max-width:980px){.cfp-toggle{display:inline-flex!important}}'; document.head.appendChild(st); })();
+/* bulk: ticked ids, or every company matching the filter */
+async function cBulk(patch, add, rm) {
+  const n = C.allMatch ? C.total : C.checked.size; if (!n) return;
+  if (C.allMatch && n > 1 && !confirm(t('d_b_conf_all', { n: n.toLocaleString(loc()) }))) return;
+  const r = await cRpc('lc_bulk', { f: Object.assign({ campaign: L.campaign }, C.f), ids: C.allMatch ? null : [...C.checked], patch: patch || {}, add_tags: add || [], remove_tags: rm || [] });
+  toast(t('d_b_done', { n: r })); await cQuery();
+}
+async function cExport() {
+  toast(t('d_exporting')); const f = Object.assign({ campaign: L.campaign }, C.f), out = [];
+  for (let off = 0; off < 20000; off += 500) { const r = await cRpc('lc_search', { f, sort: C.sort, dir: C.dir, lim: 500, off }); out.push(...r.rows); if (out.length >= r.total || !r.rows.length) break; }
+  const rows = C.allMatch || !C.checked.size ? out : out.filter(c => C.checked.has(c.id));
+  const cols = ['name', 'country', 'region', 'city', 'address', 'postcode', 'status', 'priority', 'tags', 'employees', 'company_code', 'email', 'phone', 'website', 'legal_form', 'segment', 'last_contact_at', 'next_at', 'notes', 'source'];
+  const q = v => '"' + str(Array.isArray(v) ? v.join(', ') : v).replace(/"/g, '""') + '"', csv = [cols.join(',')].concat(rows.map(c => cols.map(k => q(c[k])).join(','))).join('\n');
+  const u = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), aEl = document.createElement('a'); aEl.href = u; aEl.download = 'worxmax-gamintojai.csv'; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+let cdT;
+document.addEventListener('input', ev => {
+  const id = ev.target.id; if (id !== 'cd-q' && id !== 'cd-city') return;
+  clearTimeout(cdT); const v = ev.target.value, pos = ev.target.selectionStart;
+  cdT = setTimeout(() => { C.f[id === 'cd-q' ? 'q' : 'city'] = v; cSetF({}); const restore = () => { const x = $('#' + id); if (x && document.activeElement !== x) { x.focus(); try { x.setSelectionRange(pos, pos); } catch {} } }; setTimeout(restore, 0); setTimeout(restore, 400); }, 350);
+});
+document.addEventListener('change', async ev => {
+  const el = ev.target;
+  if (el.dataset && el.dataset.fchk) { const k = el.dataset.fchk, cur = new Set(cFArr(k)); if (el.checked) cur.add(el.value); else cur.delete(el.value); cSetF({ [k]: [...cur] }); return; }
+  if (el.dataset && el.dataset.ftri) { cSetF({ [el.dataset.ftri]: el.value === '' ? null : el.value === '1' }); return; }
+  try {
+    if (el.id === 'cd-due') cSetF({ due: el.checked ? 'today' : '' });
+    else if (el.id === 'cd-per') { C.per = +el.value; LS.set('cper', C.per); C.page = 0; cQuery(); }
+    else if (el.id === 'cb-status' && el.value) await cBulk({ status: el.value });
+    else if (el.id === 'cb-pri' && el.value !== '') await cBulk({ priority: +el.value });
+    else if (el.id === 'cb-next' && el.value) await cBulk({ next_at: el.value });
+    else if (el.id === 'cb-seq' && el.value) {
+      const camp = el.value; el.value = '';
+      const r = await cRpc('lc_to_sequence', { f: Object.assign({ campaign: L.campaign }, C.f), ids: C.allMatch ? null : [...C.checked], campaign: camp });
+      toast(t('d_b_seq_done', { a: r.added, c: r.candidates })); if (typeof Q !== 'undefined') Q.loaded = false;
+    }
+  } catch { toast(t('l_err_save')); }
+});
+document.addEventListener('click', async ev => {
+  const tr = ev.target.closest('tr[data-row]');
+  if (tr && !ev.target.closest('input,a,button,select,label')) { C.sel = tr.dataset.row; C.cur = C.rows.find(r => r.id === C.sel) || null; C.found = null; renderMain(); if (!C.msgs[C.sel]) cLoadMsgs(C.sel); scrollTo(0, 0); return; }
+  const el = ev.target.closest('[data-cact]'); if (!el || el.tagName === 'SELECT') return;
+  const a = el.dataset.cact, v = el.dataset.v;
+  try {
+    switch (a) {
+      case 'f-country': { if (!v) { cSetF({ countries: [], regions: [] }); break; } const cur = new Set(cFArr('countries')); if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { if (cur.has(v)) cur.delete(v); else cur.add(v); cSetF({ countries: [...cur], regions: [] }); } else cSetF({ countries: cur.size === 1 && cur.has(v) ? [] : [v], regions: [] }); break; }
+      case 'f-size': cSetF({ size: v }); break;
+      case 'f-seg': cSetF({ seg: v }); break;
+      case 'f-consent': cSetF({ consent: v }); break;
+      case 'f-pri': cSetF({ minPriority: +v || null }); break;
+      case 'f-tag': { const cur = new Set(cFArr('tags')); if (cur.has(v)) cur.delete(v); else cur.add(v); cSetF({ tags: [...cur] }); break; }
+      case 'f-clear': C.f = {}; cSetF({}); break;
+      case 'f-open': C.fOpen = !C.fOpen; renderMain(); break;
+      case 'kpi': {
+        const m = { all: { hasEmail: null, hasWebsite: null, hasPhone: null, statuses: [], due: '' }, email: { hasEmail: C.f.hasEmail === true ? null : true }, web: { hasWebsite: C.f.hasWebsite === true ? null : true }, phone: { hasPhone: C.f.hasPhone === true ? null : true },
+          contacted: { statuses: ['contacted', 'replied', 'meeting', 'trial', 'customer', 'not_interested'] }, replied: { statuses: ['replied', 'meeting', 'trial', 'customer'] }, customer: { statuses: ['customer'] }, due: { due: C.f.due ? '' : 'today' } }[v];
+        if (m) cSetF(m); break;
+      }
+      case 'sort': if (C.sort === v) C.dir = C.dir === 'asc' ? 'desc' : 'asc'; else { C.sort = v; C.dir = ['employees', 'priority', 'last', 'created'].includes(v) ? 'desc' : 'asc'; } LS.set('csort', C.sort); LS.set('cdir', C.dir); C.page = 0; cQuery(); break;
+      case 'page': C.page = Math.max(0, +v); cQuery(); scrollTo(0, 0); break;
+      case 'chk': { const id = el.dataset.id; if (C.allMatch) { C.allMatch = false; C.rows.forEach(r => C.checked.add(r.id)); } if (el.checked) C.checked.add(id); else C.checked.delete(id); renderMain(); break; }
+      case 'chkpage': { const all = C.rows.every(r => C.checked.has(r.id)); C.allMatch = false; C.rows.forEach(r => all ? C.checked.delete(r.id) : C.checked.add(r.id)); renderMain(); break; }
+      case 'allmatch': C.allMatch = true; renderMain(); break;
+      case 'b-clear': C.checked.clear(); C.allMatch = false; renderMain(); break;
+      case 'b-tag-add': case 'b-tag-rm': { const g = str(($('#cb-tag') || {}).value).toLowerCase(); if (!g) break; await cBulk({}, a === 'b-tag-add' ? [g] : [], a === 'b-tag-rm' ? [g] : []); break; }
+      case 'b-csv': await cExport(); break;
+      case 'viewsave': { const name = str(prompt(t('d_view_name')) || ''); if (!name) break; const vs = LS.get('cviews', []); vs.push({ name, f: C.f, sort: C.sort, dir: C.dir }); LS.set('cviews', vs); renderMain(); break; }
+      case 'view': { const vw = LS.get('cviews', [])[+v]; if (!vw) break; C.f = Object.assign({}, vw.f); C.sort = vw.sort || 'name'; C.dir = vw.dir || 'asc'; cSetF({}); break; }
+      case 'viewdel': { const vs = LS.get('cviews', []); vs.splice(+v, 1); LS.set('cviews', vs); renderMain(); break; }
+      case 'add': { const cc = cFArr('countries')[0] || 'LT'; const [row] = await cApi('POST', 'launch_companies', { campaign: L.campaign, country: cc, name: t('c_new_co') + ' ' + new Date().toLocaleTimeString(loc()), status: 'new', created_by: 'user', source: 'added by hand', data: C_CONSENT.includes(cc) ? { flags: ['consent_required'] } : {} }); C.rows.unshift(row); C.cur = row; C.sel = row.id; C.msgs[row.id] = []; renderMain(); break; }
+    }
+  } catch { toast(t('l_err_save')); }
+});
 
 /* ================= Auto-laiškai: email sequences / mailbox warm-up (seq_campaigns + seq_contacts, sent by the seq-runner server function) ================= */
 Object.assign(DICT.en, {
