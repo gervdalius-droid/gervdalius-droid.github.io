@@ -3414,7 +3414,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 27;
+const APP_V = 28;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4379,7 +4379,7 @@ function crmHTML() {
   if (!C.facets) { if (!C.qBusy && !C.qErr) setTimeout(cQuery, 0); return C.qErr ? `<div class="note err">${esc(C.qErr)}</div>` : `<div class="empty"><span class="spin"></span></div>`; }
   if (C.camps === null) { C.camps = []; cApi('GET', 'seq_campaigns?select=id,name,status&order=created_at.desc').then(r => { C.camps = r; }).catch(() => {}); }
   const sel = cFArr('countries'), note = sel.length === 1 ? (sel[0] === 'LT' ? t('c_rule_LT') : C_CONSENT.includes(sel[0]) ? t('c_consent_need') : t('c_rule_other')) : '';
-  return `${cSmtpHTML()}${cCountryCards()}${note ? `<p class="muted" style="font-size:12.5px;margin:0">${esc(note)}</p>` : ''}${cKpis()}
+  return `${cSmtpHTML()}${cCountryCards()}${cCeidgHTML()}${note ? `<p class="muted" style="font-size:12.5px;margin:0">${esc(note)}</p>` : ''}${cKpis()}
     <div class="row" style="gap:8px"><button type="button" class="btn sm cfp-toggle" data-cact="f-open" style="display:none">${esc(t('d_filters_btn', { n: cFCount() }))}</button>${cFCount() ? `<button type="button" class="link" data-cact="f-clear">${esc(t('d_clear'))}</button>` : ''}</div>
     <div class="cdash">${cFilterPanel()}<div class="cmain">${cBulkBar()}${cTable()}${cPager()}${sel.some(k => k !== 'LT') ? `<p class="muted" style="font-size:12px;margin:0">${esc(t('d_osm_note'))}</p>` : ''}</div></div>`;
 }
@@ -4456,6 +4456,42 @@ document.addEventListener('click', async ev => {
       case 'add': { const cc = cFArr('countries')[0] || 'LT'; const [row] = await cApi('POST', 'launch_companies', { campaign: L.campaign, country: cc, name: t('c_new_co') + ' ' + new Date().toLocaleTimeString(loc()), status: 'new', created_by: 'user', source: 'added by hand', data: C_CONSENT.includes(cc) ? { flags: ['consent_required'] } : {} }); C.rows.unshift(row); C.cur = row; C.sel = row.id; C.msgs[row.id] = []; renderMain(); break; }
     }
   } catch { toast(t('l_err_save')); }
+});
+
+
+/* ---- Poland: CEIDG register import (ceidg-import server function) ---- */
+Object.assign(DICT.en, { d_ce_t: 'Polish register (CEIDG)', d_ce_off: 'The complete list of Polish furniture makers (PKD 31.0x) from the official register, with email, website and phone where the business reported them. Needs a free API key.',
+  d_ce_how: 'Sign in at biznes.gov.pl, apply online for access to the CEIDG data warehouse API (dane.biznes.gov.pl), then paste the key you receive here.', d_ce_key: 'CEIDG API key', d_ce_save: 'Save and start',
+  d_ce_on: 'Importing: {n} companies in the CRM · PKD {c}, page {p}', d_ce_done: 'Done: {n} companies from CEIDG', d_ce_err: 'Error: {e}', d_ce_bad: 'This key does not work (CEIDG answered “Unauthorized”).', d_ce_paused: 'CEIDG asked us to slow down — it continues on its own.', d_ce_saved: 'Key saved — the import starts within 2 minutes.' });
+Object.assign(DICT.lt, { d_ce_t: 'Lenkijos registras (CEIDG)', d_ce_off: 'Visas Lenkijos baldų gamintojų sąrašas (PKD 31.0x) iš oficialaus registro — su el. paštais, svetainėmis ir telefonais, kur įmonės juos nurodė. Reikia nemokamo API rakto.',
+  d_ce_how: 'Prisijunk prie biznes.gov.pl, internetu pateik prašymą prieigai prie CEIDG duomenų API (dane.biznes.gov.pl) ir gautą raktą įklijuok čia.', d_ce_key: 'CEIDG API raktas', d_ce_save: 'Išsaugoti ir pradėti',
+  d_ce_on: 'Importuojama: CRM jau {n} įmonių · PKD {c}, puslapis {p}', d_ce_done: 'Baigta: {n} įmonių iš CEIDG', d_ce_err: 'Klaida: {e}', d_ce_bad: 'Raktas netinka (CEIDG atsakė „Unauthorized“).', d_ce_paused: 'CEIDG paprašė palaukti — tęsis automatiškai.', d_ce_saved: 'Raktas išsaugotas — importas prasidės per 2 min.' });
+async function ceSrv(op, body) {
+  const tok = await sesToken();
+  const r = await rawFetch(SB.url + '/functions/v1/ceidg-import', { method: 'POST', headers: { authorization: 'Bearer ' + tok, apikey: SB.key, 'x-studio-op': op, 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return await r.json().catch(() => ({}));
+}
+function cCeidgHTML() {
+  const sel = cFArr('countries'); if (sel.length && !sel.includes('PL')) return '';
+  if (C.ce === undefined) { C.ce = null; ceSrv('status').then(r => { C.ce = r.ok ? r : false; if (S.view === 'launch' && L.tab === 'crm') renderMain(); }).catch(() => { C.ce = false; }); return ''; }
+  if (!C.ce) return '';
+  const st = C.ce.state || {};
+  if (C.ce.has) {
+    const line = st.done ? t('d_ce_done', { n: C.ce.inCrm }) : st.error === 'unauthorized' ? t('d_ce_bad') : st.pausedUntil && new Date(st.pausedUntil) > new Date() ? t('d_ce_paused') : st.error ? t('d_ce_err', { e: st.error }) : t('d_ce_on', { n: C.ce.inCrm, c: st.code || (C.ce.codes || [])[st.i || 0] || '—', p: (st.page || 0) + 1 });
+    return `<div class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px">🇵🇱 <b>${esc(t('d_ce_t'))}</b><span>${esc(line)}</span>${st.error === 'unauthorized' ? `<button type="button" class="link" data-cact="ce-edit">${esc(t('d_ce_key'))}</button>` : ''}</div>`;
+  }
+  if (!sel.includes('PL') && !C.ceOpen) return `<div class="note" style="font-size:13px">🇵🇱 <b>${esc(t('d_ce_t'))}</b> — ${esc(t('d_ce_off'))} <button type="button" class="link" data-cact="ce-edit">${esc(t('d_ce_save'))}</button></div>`;
+  return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0">🇵🇱 ${esc(t('d_ce_t'))}</h3><p class="muted" style="margin:0;font-size:13px">${esc(t('d_ce_off'))}</p>
+    <p style="margin:0;font-size:13px">${esc(t('d_ce_how'))} <a class="link" href="https://dane.biznes.gov.pl" target="_blank" rel="noopener">dane.biznes.gov.pl ↗</a></p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" id="ce-key" autocomplete="off" placeholder="${esc(t('d_ce_key'))}" style="max-width:360px"><button type="button" class="cta sm" data-cact="ce-save">${esc(t('d_ce_save'))}</button></div></div>`;
+}
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-cact="ce-save"],[data-cact="ce-edit"]'); if (!el) return;
+  if (el.dataset.cact === 'ce-edit') { C.ceOpen = true; if (C.ce) C.ce.has = false; renderMain(); return; }
+  const key = str(($('#ce-key') || {}).value); if (!key) return;
+  el.disabled = true;
+  try { const r = await ceSrv('setkey', { key }); toast(r.ok ? t('d_ce_saved') : r.error === 'unauthorized' ? t('d_ce_bad') : t('l_err_save')); if (r.ok) { C.ce = undefined; C.ceOpen = false; renderMain(); } }
+  catch { toast(t('l_err_save')); } finally { el.disabled = false; }
 });
 
 /* ================= Auto-laiškai: email sequences / mailbox warm-up (seq_campaigns + seq_contacts, sent by the seq-runner server function) ================= */
