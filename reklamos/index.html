@@ -440,6 +440,8 @@ en:{
   mode_product:'Product visuals: flows, app screens, before/after (for software)', vkind:'Visual direction for ads', vk_auto:'Automatic', vk_life:'Photos and scenes', vk_product:'Product: flows, screens, comparisons',
   vk_hint:'Software and online services sell better with their product on show: the process, the app screen, before and after. Upload real app screenshots under “Your photos” and they appear inside the app-screen ads.',
   p_steps:'Steps (one per line: Step — explanation)', p_before:'Before (one per line)', p_after:'After (one per line)', p_rows:'Rows in the app screen (one per line: Name — details — status)', p_callout:'Callout on the screen', p_metric:'Number', p_metric_l:'What the number means', p_bt:'Before title', p_at:'After title',
+  up_own:'Upload your own', up_day:'Upload', own_title:'My uploaded posts', own_media:'Your photo or video', own_replace:'Replace file', ai_cap:'AI writes the text', ai_cap_busy:'AI is looking at your file…', ai_cap_done:'Text written. Check it before approving.',
+  own_hint:'Your file is posted as it is. Add the text below, or let AI write it from the picture.', up_done:'Uploaded {n}. Add the text and schedule it.', up_big:'This video is too big (up to 300 MB).', up_bad:'Only photos and videos can be uploaded.', own_vid:'Video',
   ai:'AI connection', prov:'Writes the text', prov_gemini:'Google Gemini (free key)', prov_claude:'Claude API (paid key)',
   gkey:'Gemini API key', ckey:'Claude API key', get_key:'Get a key', key_note:'Keys are stored only in this browser on this computer.',
   tmodel:'Text model', imodel:'Image model', cmodel:'Claude model', auto:'Automatic', engine:'Images', eng_art:'Illustrations (drawn by the AI)', eng_photo:'AI photos (Gemini image model)',
@@ -541,6 +543,8 @@ lt:{
   mode_product:'Produkto vaizdai: procesai, ekranai, prieš / po (programinei įrangai)', vkind:'Reklamų vaizdų kryptis', vk_auto:'Automatiškai', vk_life:'Nuotraukos ir scenos', vk_product:'Produktas: procesai, ekranai, palyginimai',
   vk_hint:'Programinė įranga ir internetinės paslaugos geriau parduodamos rodant patį produktą: procesą, programos ekraną, situaciją prieš ir po. Įkelkite tikras programos ekrano nuotraukas į „Jūsų nuotraukos“ – jos atsiras programos ekrano reklamose.',
   p_steps:'Žingsniai (po vieną eilutėje: Žingsnis — paaiškinimas)', p_before:'Prieš (po vieną eilutėje)', p_after:'Po (po vieną eilutėje)', p_rows:'Eilutės programos ekrane (po vieną: Pavadinimas — detalės — būsena)', p_callout:'Paaiškinimas ant ekrano', p_metric:'Skaičius', p_metric_l:'Ką reiškia skaičius', p_bt:'„Prieš“ antraštė', p_at:'„Po“ antraštė',
+  up_own:'Įkelti savo', up_day:'Įkelti', own_title:'Mano įkelti įrašai', own_media:'Jūsų nuotrauka ar video', own_replace:'Pakeisti failą', ai_cap:'AI parašys tekstą', ai_cap_busy:'AI žiūri į jūsų failą…', ai_cap_done:'Tekstas parašytas. Patikrinkite prieš tvirtindami.',
+  own_hint:'Jūsų failas skelbiamas toks, koks yra. Įrašykite tekstą žemiau arba leiskite AI jį parašyti pagal vaizdą.', up_done:'Įkelta: {n}. Pridėkite tekstą ir suplanuokite.', up_big:'Šis video per didelis (iki 300 MB).', up_bad:'Galima įkelti tik nuotraukas ir video.', own_vid:'Video',
   ai:'AI ryšys', prov:'Tekstą rašo', prov_gemini:'Google Gemini (nemokamas raktas)', prov_claude:'Claude API (mokamas raktas)',
   gkey:'Gemini API raktas', ckey:'Claude API raktas', get_key:'Gauti raktą', key_note:'Raktai saugomi tik šioje naršyklėje, šiame kompiuteryje.',
   tmodel:'Teksto modelis', imodel:'Vaizdų modelis', cmodel:'Claude modelis', auto:'Automatiškai', engine:'Vaizdai', eng_art:'Iliustracijos (piešia AI)', eng_photo:'AI nuotraukos (Gemini vaizdų modelis)',
@@ -1822,6 +1826,7 @@ const LAYOUTS = {
   raw(ctx, o) {
     const { W, H, photo, logo, ad } = o; if (!photo) return LAYOUTS.photo(ctx, o);
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); cover(ctx, photo, 0, 0, W, H);
+    if (ad.video) { const m = Math.min(W, H), r = m * .09; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(W / 2 - r * .32, H / 2 - r * .45); ctx.lineTo(W / 2 + r * .5, H / 2); ctx.lineTo(W / 2 - r * .32, H / 2 + r * .45); ctx.fill(); }
     if (ad.logoOver && (logo || LOGOS.dark)) {
       const m = Math.min(W, H), pad = Math.round(m * .06), lh = Math.round(m * .075), y = Math.round(H - (H / W > 1.6 ? H * .1 : pad) - lh);
       let bg = '#202020';
@@ -2246,7 +2251,7 @@ function socialHTML() {
   const posts = itemsOf('social');
   const narrow = window.matchMedia('(max-width: 760px)').matches;
   const mode = narrow ? 'list' : S.socialMode;
-  const actions = `${narrow ? '' : `<div class="chips" role="group"><button type="button" class="chip" data-act="smode" data-mode="cal" aria-pressed="${mode === 'cal'}">${icon('cal', 16)}${esc(t('calendar'))}</button><button type="button" class="chip" data-act="smode" data-mode="list" aria-pressed="${mode === 'list'}">${icon('list', 16)}${esc(t('list'))}</button></div>`}<button type="button" class="cta sm" data-act="create" data-type="social">${icon('plus', 18)}${esc(t('new_post'))}</button>`;
+  const actions = `${narrow ? '' : `<div class="chips" role="group"><button type="button" class="chip" data-act="smode" data-mode="cal" aria-pressed="${mode === 'cal'}">${icon('cal', 16)}${esc(t('calendar'))}</button><button type="button" class="chip" data-act="smode" data-mode="list" aria-pressed="${mode === 'list'}">${icon('list', 16)}${esc(t('list'))}</button></div>`}<label class="btn" style="position:relative;cursor:pointer">${icon('upload', 16)}${esc(t('up_own'))}<input type="file" accept="image/*,video/*" multiple data-own="" aria-label="${esc(t('up_own'))}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label><button type="button" class="cta sm" data-act="create" data-type="social">${icon('plus', 18)}${esc(t('new_post'))}</button>`;
   if (!posts.length) return `<div class="page">${phead(t('nav_social'), '', actions)}${emptyState('social')}</div>`;
   const uns = posts.filter(p => !p.it.date);
   const tray = uns.length ? `<div class="tray" data-day=""><div class="sec-h"><b>${esc(t('unscheduled'))}</b><span class="muted" style="font-size:13px">${esc(t('drag_hint'))}</span></div><div class="tray-items">${uns.map(p => postChip(p.it)).join('')}</div></div>` : '';
@@ -2267,7 +2272,7 @@ function socialHTML() {
     ${tray}
     <div class="cal"><div class="cal-head">${wd.map(x => `<div>${esc(x)}</div>`).join('')}</div>
     <div class="cal-grid">${days.map(d => { const k = ymd(d), list = (byDay[k] || []).sort((a, z) => (a.it.time || '').localeCompare(z.it.time || '')); const out = d.getMonth() !== m0.getMonth(); const past = k < tk;
-      return `<div class="day${out ? ' out' : ''}${k === tk ? ' today' : ''}${past ? ' past' : ''}" data-day="${k}"><div class="dnum">${k === tk ? `<b>${d.getDate()}</b><span>${esc(t('today'))}</span>` : d.getDate()}</div>${list.map(p => postChip(p.it)).join('')}${!past ? `<button type="button" class="addday" data-act="addday" data-day="${k}">${esc(t('add'))}</button>` : ''}</div>`; }).join('')}</div></div></div>`;
+      return `<div class="day${out ? ' out' : ''}${k === tk ? ' today' : ''}${past ? ' past' : ''}" data-day="${k}"><div class="dnum">${k === tk ? `<b>${d.getDate()}</b><span>${esc(t('today'))}</span>` : d.getDate()}</div>${list.map(p => postChip(p.it)).join('')}${!past ? `<div style="display:flex;gap:4px"><button type="button" class="addday" data-act="addday" data-day="${k}" style="flex:1">${esc(t('add'))}</button><label class="addday" title="${esc(t('up_own'))}" style="position:relative;cursor:pointer;flex:none;display:grid;place-items:center;padding-inline:8px">${icon('upload', 14)}<input type="file" accept="image/*,video/*" multiple data-own="${k}" aria-label="${esc(t('up_own'))} ${k}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>` : ''}</div>`; }).join('')}</div></div></div>`;
 }
 function emailRow(it, right) { return `<button type="button" class="rowi" data-act="open" data-id="${esc(it.id)}"><span class="ri">${icon('email', 22)}</span><span style="min-width:0"><b>${esc(it.subjects[0] || it.heading)}</b><span class="s">${esc(it.preheader)}</span></span><span class="muted" style="font-size:13px">${right}</span></button>`; }
 function emailListHTML() {
@@ -2718,16 +2723,21 @@ function itemModal(id) {
         <div class="grid2"><div class="field"><label class="lbl" for="ed-date">${esc(t('date'))}</label><input type="date" id="ed-date" data-ef="date" data-id="${esc(id)}" value="${esc(it.date || '')}"></div><div class="field"><label class="lbl" for="ed-time">${esc(t('time'))}</label><input type="time" id="ed-time" data-ef="time" data-id="${esc(id)}" value="${esc(it.time || '')}"></div></div>
         <div class="field"><span class="lbl">${esc(t('channels'))}</span><div class="chips" role="group">${PLATFORMS.map(([k, n]) => `<button type="button" class="chip" data-act="chan" data-id="${esc(id)}" data-p="${k}" aria-pressed="${arr(it.channels).includes(k)}">${esc(n)}</button>`).join('')}</div></div>
         <div id="pub-${esc(id)}">${pubPanel(it, e.c)}</div></div>
-      <div class="edsec"><div class="field"><label class="lbl" for="ed-eb">${esc(t('eyebrow'))}</label><input type="text" id="ed-eb" data-ef="eyebrow" data-id="${esc(id)}" value="${esc(it.eyebrow || '')}"></div>
+      ${it.own ? `<div class="edsec"><span class="lbl">${esc(t('own_media'))}</span>
+        ${it.video ? `<video src="${esc(fileURL(it.video))}" controls playsinline preload="metadata" style="width:100%;max-height:340px;border-radius:12px;background:#000"></video>` : ''}
+        <p class="muted" style="font-size:13px">${esc(t('own_hint'))}</p>
+        <div class="row"><button type="button" class="cta sm" data-act="owncap" data-id="${esc(id)}">${icon('spark', 16)}${esc(t('ai_cap'))}</button><label class="btn sm" style="position:relative;cursor:pointer">${icon('upload', 15)}${esc(t('own_replace'))}<input type="file" accept="image/*,video/*" data-ownrep="${esc(id)}" aria-label="${esc(t('own_replace'))}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
+        <span class="muted" id="owncap-${esc(id)}" style="font-size:13px" aria-live="polite"></span></div>` : ''}
+      <div class="edsec">${it.own ? '' : `<div class="field"><label class="lbl" for="ed-eb">${esc(t('eyebrow'))}</label><input type="text" id="ed-eb" data-ef="eyebrow" data-id="${esc(id)}" value="${esc(it.eyebrow || '')}"></div>`}
         <div class="field"><label class="lbl" for="ed-hook">${esc(t('hook'))}</label><input type="text" id="ed-hook" data-ef="hook" data-id="${esc(id)}" value="${esc(it.hook)}"></div>
-        ${prodEditHTML(it, id)}
+        ${it.own ? '' : `${prodEditHTML(it, id)}
         <div class="field"><label class="lbl" for="ed-onimg">${esc(t('on_img'))}</label><input type="text" id="ed-onimg" data-ef="onImg" data-id="${esc(id)}" value="${esc(it.onImg || '')}"></div>
         <div class="field"><label class="lbl" for="ed-sub">${esc(t('sub_line'))}</label><input type="text" id="ed-sub" data-ef="sub" data-id="${esc(id)}" value="${esc(it.sub || '')}"></div>
-        <div class="field"><label class="lbl" for="ed-hl">${esc(t('highlight'))}</label><input type="text" id="ed-hl" data-ef="highlight" data-id="${esc(id)}" value="${esc(it.highlight || '')}"></div>
+        <div class="field"><label class="lbl" for="ed-hl">${esc(t('highlight'))}</label><input type="text" id="ed-hl" data-ef="highlight" data-id="${esc(id)}" value="${esc(it.highlight || '')}"></div>`}
         <div class="field"><label class="lbl" for="ed-cap">${esc(t('caption'))}</label><textarea id="ed-cap" rows="7" data-ef="caption" data-id="${esc(id)}">${esc(it.caption)}</textarea></div>
         <div class="field"><label class="lbl" for="ed-tags">${esc(t('hashtags'))}</label><input type="text" id="ed-tags" data-ef="hashtags" data-id="${esc(id)}" value="${esc(arr(it.hashtags).map(h => '#' + h).join(' '))}"></div>
         <div><button type="button" class="btn sm" data-act="copycap" data-id="${esc(id)}">${icon('copy', 15)}${esc(t('copy_caption'))}</button></div></div>
-      <div class="edsec"><span class="lbl">${esc(t('layout'))}</span>${layoutChips}</div>${imageSec}
+      ${it.own ? '' : `<div class="edsec"><span class="lbl">${esc(t('layout'))}</span>${layoutChips}</div>${imageSec}`}
       ${arr(it.slides).length ? `<div class="edsec"><details open><summary>${esc(t('slides'))} (${it.slides.length})</summary><ol style="margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${it.slides.map(s => `<li><b>${esc(s.title)}</b> ${esc(s.text)}</li>`).join('')}</ol></details></div>` : ''}`;
     void capFull;
   }
@@ -3248,7 +3258,7 @@ function metaOff() { const b = curBrand(); if (!b || !b.social) return; LS.set('
 /* ---- publishing helpers ---- */
 const pubWhen = it => { if (!it.date) return null; const [y, m, d] = it.date.split('-').map(Number), [hh, mm] = String(it.time || '12:00').split(':').map(Number); return new Date(y, m - 1, d, hh || 0, mm || 0).getTime(); };
 const pubCap = it => str(it.caption) + (arr(it.hashtags).length ? '\n\n' + it.hashtags.map(h => '#' + h).join(' ') : '');
-const pubSig = it => JSON.stringify([it.caption, it.hashtags, it.hook, it.eyebrow, it.highlight, it.layout, it.pic, (it.art || '').length, it.photo, it.gen, it.full, it.date, it.time, arr(it.channels).filter(x => x === 'fb' || x === 'ig').sort()]);
+const pubSig = it => JSON.stringify([it.video || '', it.caption, it.hashtags, it.hook, it.eyebrow, it.highlight, it.layout, it.pic, (it.art || '').length, it.photo, it.gen, it.full, it.date, it.time, arr(it.channels).filter(x => x === 'fb' || x === 'ig').sort()]);
 const fmtWhen = ms => new Date(ms).toLocaleString(loc(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 async function itemJpeg(it, c, fk) { const cv = document.createElement('canvas'); await paintAd(cv, visAd(c.type, it), brandOf(c), fk, 1); return await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); }
 async function fbPhoto(b, blob, caption, at) {
@@ -3327,6 +3337,17 @@ async function pubTick() {
     }
   } finally { tickRunning = false; }
 }
+async function ownBlob(it, c, forIg) {
+  if (it.video) { const bl = await (await fetch(fileURL(it.video))).blob(); return { video: true, blob: bl }; }
+  const img = await loadImage(fileURL(it.pic)); const r = img ? img.width / img.height : .8;
+  if (!img || (forIg && (r < .8 || r > 1.91))) return { blob: await itemJpeg(it, c, 'pt') };
+  const raw = await (await fetch(fileURL(it.pic))).blob();
+  return { blob: await downscale(raw, 2048, 'image/jpeg', .92) };
+}
+async function fbVideo(b, blob, caption, at) {
+  const p = { description: caption }; if (at) { p.published = 'false'; p.scheduled_publish_time = String(Math.floor(at / 1000)); } else p.published = 'true';
+  const d = await graph(b.social.pageId + '/videos', metaTok(b), p, 'POST', [blob, 'video.mp4']); return { id: d.id, photoId: null };
+}
 async function pubItem(it, c, b, force) {
   const now = Date.now(), T = pubWhen(it) || (force ? now : null); if (!T) return;
   const P = it.pub = it.pub || {}, sig = pubSig(it), want = arr(it.channels);
@@ -3341,13 +3362,14 @@ async function pubItem(it, c, b, force) {
   if (doFb && !(P.fb && (P.fb.done || P.fb.sched || recentErr(P.fb)))) {
     const ahead = T - now;
     try {
-      if (!force && ahead > 11 * 60000 && ahead < 29 * 86400000) { const r = await fbPhoto(b, await itemJpeg(it, c, postFmt(it)), pubCap(it), T); P.fb = { id: r.id, photoId: r.photoId, sched: true, at: T }; P.sig = sig; mark(); }
-      else if (force || ahead <= 60000) { const r = await fbPhoto(b, await itemJpeg(it, c, postFmt(it)), pubCap(it)); P.fb = { id: r.id, photoId: r.photoId, done: true, at: Date.now() }; P.fb.url = (await fbInfo(b, r.id)).permalink_url || ''; mark(); }
+      const fbMedia = it.own ? await ownBlob(it, c, false) : { blob: await itemJpeg(it, c, postFmt(it)) }, fbPost = (bl, cap, at) => fbMedia.video ? fbVideo(b, bl, cap, at) : fbPhoto(b, bl, cap, at);
+      if (!force && ahead > 11 * 60000 && ahead < 29 * 86400000) { const r = await fbPost(fbMedia.blob, pubCap(it), T); P.fb = { id: r.id, photoId: r.photoId, sched: true, at: T }; P.sig = sig; mark(); }
+      else if (force || ahead <= 60000) { const r = await fbPost(fbMedia.blob, pubCap(it)); P.fb = { id: r.id, photoId: r.photoId, done: true, at: Date.now() }; P.fb.url = (await fbInfo(b, r.id)).permalink_url || ''; mark(); }
     } catch (e) { P.fb = { err: errText(e), errAt: Date.now() }; mark(); }
   }
   if (P.fb && P.fb.sched && !P.fb.done && now > T + 90000) { const inf = await fbInfo(b, P.fb.id); if (inf.is_published !== false) { P.fb.done = true; P.fb.url = inf.permalink_url || ''; mark(); } }
   if (doIg && !(P.ig && (P.ig.done || recentErr(P.ig))) && (force || now >= T - 30000)) {
-    try { P.ig = await igImage(b, await itemJpeg(it, c, 'pt'), pubCap(it)); mark(); }
+    try { const m = it.own ? await ownBlob(it, c, true) : { blob: await itemJpeg(it, c, 'pt') }; P.ig = m.video ? await igReel(b, m.blob, pubCap(it), null) : await igImage(b, m.blob, pubCap(it)); mark(); }
     catch (e) { P.ig = { err: errText(e), errAt: Date.now() }; mark(); }
   }
   if ((doFb || doIg) && (!doFb || (P.fb && P.fb.done)) && (!doIg || (P.ig && P.ig.done))) { it.status = 'published'; mark(); renderMain(); }
@@ -3414,7 +3436,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 29;
+const APP_V = 30;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3459,6 +3481,68 @@ function editField(id, f, val) {
   if (f === 'cta') { const ct = $('#igcta-' + id); if (ct) ct.textContent = val; }
   clearTimeout(edT[id]); edT[id] = setTimeout(() => repaintItem(id), 160);
   persist(e.c);
+}
+/* ---------- your own photos and videos as posts ---------- */
+function videoFrame(url) {
+  return new Promise(res => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    const done = x => { try { v.removeAttribute('src'); v.load(); } catch {} res(x); };
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
+    v.onseeked = () => { try { const c = document.createElement('canvas'), k = Math.min(1, 1440 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(bl => done({ blob: bl, w: v.videoWidth, h: v.videoHeight, dur: v.duration }), 'image/jpeg', .88); } catch { done(null); } };
+    v.onerror = () => done(null); setTimeout(() => done(null), 15000);
+  });
+}
+async function ownMedia(file) {
+  if (/^image\//.test(file.type)) {
+    const blob = await keepSharp(file), ref = await storeImage(blob), img = await loadImage(fileURL(ref.url));
+    return { pic: ref.url, w: img ? img.width : 4, h: img ? img.height : 5 };
+  }
+  if (/^video\//.test(file.type) || /\.(mp4|mov|m4v|webm)$/i.test(file.name)) {
+    if (file.size > 300 * 1024 * 1024) { toast(t('up_big')); return null; }
+    const ref = await storeImage(file), fr = await videoFrame(fileURL(ref.url));
+    const th = fr && fr.blob ? await storeImage(fr.blob) : null;
+    return { pic: th ? th.url : 'none', video: ref.url, w: fr ? fr.w : 9, h: fr ? fr.h : 16, dur: fr ? fr.dur : 0 };
+  }
+  toast(t('up_bad')); return null;
+}
+async function uploadOwn(files, day) {
+  const b = curBrand(); if (!b) return; files = Array.from(files || []).slice(0, 20); if (!files.length) return;
+  let c = S.creations.find(x => x.own && x.brandId === b.id && x.type === 'social');
+  if (!c) { c = { id: newId(), brandId: b.id, type: 'social', own: true, brief: null, title: t('own_title'), createdAt: Date.now(), items: [] }; S.creations.unshift(c); }
+  const made = [];
+  for (const f of files) {
+    let m; try { m = await ownMedia(f); } catch { m = null; } if (!m) continue;
+    const it = { id: newId(), own: true, format: m.h / m.w > 1.4 ? 'reel' : 'single', hook: str(f.name).replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').slice(0, 60), sub: '', caption: '', hashtags: [], slides: [], eyebrow: '', highlight: '',
+      layout: 'raw', pic: m.pic, gen: m.pic, full: false, video: m.video || null, videoDur: m.dur || 0, status: day ? 'approval' : 'draft', date: day || null, time: '12:30', channels: ['ig', 'fb'] };
+    c.items.unshift(it); made.push(it);
+  }
+  if (!made.length) return;
+  c.createdAt = Date.now(); reindex(); persist(c, true); renderMain(); toast(t('up_done', { n: made.length }));
+  if (made.length === 1) openModal({ type: 'item', id: made[0].id });
+}
+async function replaceOwn(id, file) {
+  const e = S.idx.get(id); if (!e || !file) return;
+  const m = await ownMedia(file); if (!m) return;
+  Object.assign(e.it, { pic: m.pic, gen: m.pic, video: m.video || null, videoDur: m.dur || 0, format: m.h / m.w > 1.4 ? 'reel' : 'single' });
+  persist(e.c, true); renderModal(); repaintItem(id); renderMain();
+}
+async function ownCaption(id) {
+  const e = S.idx.get(id); if (!e) return; const it = e.it, b = brandOf(e.c), out = $('#owncap-' + id);
+  if (!AI.ready()) { toast(t('err_nokey')); return; }
+  if (out) out.textContent = t('ai_cap_busy');
+  try {
+    const src = fileURL(it.pic); const raw = src ? await (await fetch(src)).blob() : null;
+    const img = raw ? await downscale(raw, 1024, 'image/jpeg', .85) : null;
+    const d = await ask(`You write social media posts for ${b.name}. The attached image is ${it.video ? 'a frame from a video' : 'a photo'} the owner made and wants to post on Instagram and Facebook.
+Brand DNA:
+${brandCtx(b)}
+${it.caption ? `The owner's own notes or draft: "${it.caption}"` : ''}
+Look closely at what is really in the ${it.video ? 'video frame' : 'photo'} (the work, product, material, place, people, details) and write about THAT — never describe things you cannot see, never invent prices, discounts or facts.
+Caption craft: line 1 is a scroll-stopping hook about what the picture shows. Then 2-4 short lines: what we are looking at and why it matters to the customer, one concrete real detail, and ONE clear next step. 40-90 words, blank lines between thoughts, no walls of text. Language: ${langName(contentLang(b))}, as a native speaker would write it.
+Reply with only JSON: {"hook":"short title for the post, max 8 words","caption":"","hashtags":["5-8 relevant hashtags without #"]}`, { images: img ? [img] : undefined });
+    if (str(d.hook)) it.hook = str(d.hook); if (str(d.caption)) it.caption = str(d.caption); if (arr(d.hashtags).length) it.hashtags = arr(d.hashtags).map(h => str(h).replace(/^#/, '')).filter(Boolean).slice(0, 10);
+    persist(e.c, true); renderModal(); toast(t('ai_cap_done'));
+  } catch (err) { const o = $('#owncap-' + id); if (o) o.textContent = errText(err); }
 }
 async function attachPhoto(id, file) {
   const e = S.idx.get(id); if (!e || !file || !/^image\//.test(file.type)) return;
@@ -4114,6 +4198,7 @@ document.addEventListener('click', ev => {
     case 'vrmmusic': { const e = S.idx.get(S.modal.id); if (e) { e.it.musicRef = null; e.it.musicName = ''; persist(e.c); renderModal(); } break; }
     case 'capmore': { const e = S.idx.get(d.id); const cp = $('#igcap-' + d.id); if (e && cp) cp.innerHTML = capPreview(e.it, e.c, brandOf(e.c), true); break; }
     case 'idea2ads': { const e = S.idx.get(d.id); if (e) startCreate('ads', { offer: `${e.it.name}: ${e.it.angle}`, notes: `Hook to build on: ${e.it.hook}` }); break; }
+    case 'owncap': ownCaption(d.id); break;
     case 'smode': S.socialMode = d.mode; LS.set('smode', d.mode); renderMain(); break;
     case 'caltoday': { const n = new Date(); S.calMonth = new Date(n.getFullYear(), n.getMonth(), 1); renderMain(); break; }
     case 'calprev': S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() - 1, 1); renderMain(); break;
@@ -4187,6 +4272,8 @@ document.addEventListener('change', async ev => {
   if (el.id === 'importFile' && el.files && el.files[0]) { importData(el.files[0]); el.value = ''; return; }
   if (d.f === 'language' && S.view === 'brand') return;
   if (d.file && el.files && el.files[0]) { attachPhoto(d.file, el.files[0]); el.value = ''; return; }
+  if (d.own != null && el.files && el.files.length) { const fs = Array.from(el.files); el.value = ''; uploadOwn(fs, d.own || null); return; }
+  if (d.ownrep && el.files && el.files[0]) { const f = el.files[0]; el.value = ''; replaceOwn(d.ownrep, f); return; }
   if (el.id === 's-shots' && el.files) { readSrc(); for (const f of Array.from(el.files).slice(0, 8)) { try { const blob = await downscale(f, 1600, 'image/jpeg', .85); S.src.shots.push({ blob, url: URL.createObjectURL(blob) }); } catch {} } renderMain(); return; }
   if (el.id === 'b-logo-dark' && el.files && el.files[0]) {
     readSrc();
@@ -4232,7 +4319,9 @@ document.addEventListener('drop', ev => {
   const z = dropZone(ev.target); if (!z) return; ev.preventDefault(); z.classList.remove('drop', 'drag');
   const postId = ev.dataTransfer.getData('text/x-post');
   if (postId && z.dataset.day != null) { const e = S.idx.get(postId); if (e) { e.it.date = z.dataset.day || null; if (e.it.date && (!e.it.status || e.it.status === 'draft')) e.it.status = 'approval'; if (!e.it.date) e.it.status = 'draft'; persist(e.c); renderMain(); } return; }
-  const f = ev.dataTransfer && Array.from(ev.dataTransfer.files || []).find(x => x.type.startsWith('image/'));
+  const fl = ev.dataTransfer ? Array.from(ev.dataTransfer.files || []) : [];
+  if (fl.length && z.dataset.day != null && !z.dataset.drop) { uploadOwn(fl.filter(x => /^(image|video)\//.test(x.type)), z.dataset.day || null); return; }
+  const f = fl.find(x => x.type.startsWith('image/'));
   if (f && z.dataset.drop) attachPhoto(z.dataset.drop, f);
 });
 let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.view === 'social') renderMain(); }, 250); });
