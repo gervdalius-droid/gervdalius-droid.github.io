@@ -3414,7 +3414,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 28;
+const APP_V = 29;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4511,6 +4511,9 @@ Object.assign(DICT.en, {
   q_c_active: 'Waiting', q_c_done: 'Finished', q_c_replied: 'Replied', q_c_unsubscribed: 'Said no', q_c_bounced: 'Bounced', q_c_paused: 'Paused (errors)',
   q_stats: '{n} people · {s} sent · {r} replied · {u} said no · {b} bounced', q_need_box: 'Add a mailbox first.', q_need_steps: 'Add at least one email with a subject and text.', q_need_people: 'Add people first.',
   q_e_no_password: 'This mailbox has no password saved yet.', q_running_note: 'Runs on the server every 2 minutes — your computer can be off.', q_next: 'next {t}', q_step_n: 'email {n}',
+  q_st_title: 'Statistics', q_st_all: 'All campaigns', q_k_sent: 'Sent', q_k_today: 'today {n}', q_k_open: 'Opened', q_k_opens: '{n} opens in total', q_k_reply: 'Replied', q_k_unsub: 'Said no', q_k_bounce: 'Bounced', q_k_fail: 'Send errors', q_k_wait: 'Waiting',
+  q_k_of: 'of {n} people', q_chart: 'Last 14 days', q_l_sent: 'sent', q_l_open: 'opened', q_l_reply: 'replied', q_step_tbl: 'By email', q_th_step: 'Email', q_th_sent: 'Sent', q_th_open: 'Opened', q_th_rate: 'Open rate',
+  q_track: 'Count opens (a 1×1 image in each email)', q_open_note: 'Opens are approximate: some mail apps load images automatically (counts too many), others block them (counts too few). Replies are the most reliable signal.', q_opened_at: 'opened {t}', q_no_stats: 'No emails sent yet.',
   q_warm_tip: 'Warm-up tip: start low (5 a day, +3 a day), send only on working days during working hours, and keep the texts short and personal. Replies help the most.'
 });
 Object.assign(DICT.lt, {
@@ -4529,15 +4532,18 @@ Object.assign(DICT.lt, {
   q_c_active: 'Laukia', q_c_done: 'Baigė seką', q_c_replied: 'Atsakė', q_c_unsubscribed: 'Atsisakė', q_c_bounced: 'Nepristatyta', q_c_paused: 'Sustabdyta (klaidos)',
   q_stats: '{n} žm. · {s} išsiųsta · {r} atsakė · {u} atsisakė · {b} nepristatyta', q_need_box: 'Pirmiau pridėk pašto dėžutę.', q_need_steps: 'Pridėk bent vieną laišką su tema ir tekstu.', q_need_people: 'Pirmiau pridėk žmonių.',
   q_e_no_password: 'Šiai dėžutei dar neišsaugotas slaptažodis.', q_running_note: 'Veikia serveryje kas 2 min. — kompiuteris gali būti išjungtas.', q_next: 'kitas {t}', q_step_n: '{n} laiškas',
+  q_st_title: 'Statistika', q_st_all: 'Visos kampanijos', q_k_sent: 'Išsiųsta', q_k_today: 'šiandien {n}', q_k_open: 'Atidarė', q_k_opens: 'iš viso atidarymų: {n}', q_k_reply: 'Atsakė', q_k_unsub: 'Atsisakė', q_k_bounce: 'Nepristatyta', q_k_fail: 'Siuntimo klaidos', q_k_wait: 'Laukia',
+  q_k_of: 'iš {n} žm.', q_chart: 'Paskutinės 14 dienų', q_l_sent: 'išsiųsta', q_l_open: 'atidarė', q_l_reply: 'atsakė', q_step_tbl: 'Pagal laišką', q_th_step: 'Laiškas', q_th_sent: 'Išsiųsta', q_th_open: 'Atidarė', q_th_rate: 'Atidarymų %',
+  q_track: 'Skaičiuoti atidarymus (1×1 paveikslėlis laiške)', q_open_note: 'Atidarymai apytiksliai: kai kurios pašto programos paveikslėlius užkrauna pačios (rodo per daug), kitos blokuoja (per mažai). Patikimiausias rodiklis — atsakymai.', q_opened_at: 'atidarė {t}', q_no_stats: 'Laiškų dar neišsiųsta.',
   q_warm_tip: 'Įšildymo patarimas: pradėk nuo mažai (5 per dieną, +3 kasdien), siųsk tik darbo dienomis darbo valandomis, tekstus rašyk trumpus ir asmeniškus. Labiausiai padeda atsakymai.'
 });
-const Q_DEF_SET = { start: 5, step: 3, max: 40, from: 9, to: 17, days: [1, 2, 3, 4, 5], gapMin: 4, gapMax: 12, stopOnReply: true, optOut: true, lang: 'lt' };
+const Q_DEF_SET = { start: 5, step: 3, max: 40, from: 9, to: 17, days: [1, 2, 3, 4, 5], gapMin: 4, gapMax: 12, stopOnReply: true, optOut: true, lang: 'lt', trackOpens: true };
 const Q_DEF_STEPS = [
   { subject: '{Trumpas klausimas|Klausimas|Pasitikslinimas}', body: '{Labas|Sveiki},\n\n{norėjau paklausti|norėčiau pasitikslinti}, ar {tiktų|būtų patogu} trumpai susiskambinti {šią|kitą} savaitę? {Man tinka|Galiu} {antradienį|trečiadienį|ketvirtadienį} po pietų.\n\n{Ačiū|Dėkoju},\nDalius', delay: 0 },
   { subject: 'Re: {Trumpas klausimas|Klausimas}', body: '{Labas|Sveiki} dar kartą,\n\n{gal pavyko pažiūrėti|ar gavote} mano ankstesnį laišką? {Jei patogiau|Jeigu labiau tinka} — galime ir {kitą savaitę|vėliau}.\n\nDalius', delay: 3 }
 ];
 const Q_STC = ['active', 'done', 'replied', 'unsubscribed', 'bounced', 'paused'];
-const Q = { loaded: false, loading: false, err: '', boxes: [], has: {}, camps: [], counts: {}, sel: null, people: {}, sends: {}, boxOpen: false, newPass: null, pf: '' };
+const Q = { loaded: false, loading: false, err: '', boxes: [], has: {}, camps: [], counts: {}, sel: null, people: {}, sends: {}, boxOpen: false, newPass: null, pf: '', stats: {} };
 const QFN = SB.url + '/functions/v1/seq-runner';
 async function qSrv(op, body) {
   const tok = await sesToken(); let r;
@@ -4559,6 +4565,7 @@ async function qLoad() {
     people.forEach(p => { const x = cnt[p.campaign_id]; if (x) { x.n++; x[p.status] = (x[p.status] || 0) + 1; } });
     sends.forEach(s => { const x = cnt[s.campaign_id]; if (!x) return; if (s.status === 'sent') { x.s++; if (new Date(s.sent_at).getTime() > day) x.s24++; } else x.f++; });
     Q.counts = cnt; Q.loaded = true; Q.err = '';
+    Q.stats.all = await cRpc('seq_stats', { p_campaign: null, p_days: 14 }).catch(() => Q.stats.all || null);
     if (Q.sel) await qLoadCamp(Q.sel, true);
   } catch { Q.err = t('l_err'); } finally { Q.loading = false; if (S.view === 'launch' && L.tab === 'seq') renderMain(); }
 }
@@ -4566,6 +4573,7 @@ async function qLoadCamp(id, quiet) {
   try {
     Q.people[id] = await cApi('GET', `seq_contacts?campaign_id=eq.${id}&order=created_at.asc&limit=20000`);
     Q.sends[id] = await cApi('GET', `seq_sends?campaign_id=eq.${id}&order=sent_at.desc&limit=40`);
+    Q.stats[id] = await cRpc('seq_stats', { p_campaign: id, p_days: 14 }).catch(() => Q.stats[id] || null);
   } catch { Q.people[id] = Q.people[id] || []; Q.sends[id] = Q.sends[id] || []; }
   if (!quiet && S.view === 'launch' && L.tab === 'seq' && Q.sel === id) renderMain();
 }
@@ -4594,6 +4602,33 @@ function qListHTML() {
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${esc(t('q_camps'))}</h3><button type="button" class="cta sm" data-qact="new">${icon('plus', 15)}${esc(t('q_new'))}</button></div>
     ${cards || `<p class="muted">${esc(t('q_none'))}</p>`}<p class="muted" style="font-size:12.5px;margin:0">${esc(t('q_warm_tip'))}</p></div>`;
 }
+/* statistics: totals, rates, 14-day chart, per email step */
+function qStatsHTML(st, title) {
+  if (!st) return '';
+  const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—', N = v => (v || 0).toLocaleString(loc());
+  const contacted = ((st.steps || [])[0] || {}).sent || 0;
+  const tile = (k, big, sub, color) => `<div class="ckpi" style="cursor:default"><span>${esc(t(k))}</span><b${color ? ` style="color:${color}"` : ''}>${big}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const tiles = [
+    tile('q_k_sent', N(st.sent), t('q_k_today', { n: N(st.sent_today) })),
+    tile('q_k_open', pct(st.opened, st.tracked), `${N(st.opened)} / ${N(st.tracked)} · ${t('q_k_opens', { n: N(st.opens) })}`),
+    tile('q_k_reply', pct(st.replied, contacted), `${N(st.replied)} ${t('q_k_of', { n: N(contacted) })}`, st.replied ? 'var(--good, #1a7f37)' : ''),
+    tile('q_k_unsub', pct(st.unsubscribed, contacted), N(st.unsubscribed)),
+    tile('q_k_bounce', pct(st.bounced, contacted), N(st.bounced), st.bounced / Math.max(1, contacted) > 0.03 ? 'var(--bad)' : ''),
+    tile('q_k_fail', N(st.failed), '', st.failed ? 'var(--bad)' : ''),
+    tile('q_k_wait', N(st.waiting), t('q_k_of', { n: N(st.people) })),
+  ].join('');
+  const days = st.days || [], max = Math.max(1, ...days.map(d => Math.max(d.sent, d.opened)));
+  const bar = (v, col, lbl) => `<span title="${esc(lbl + ': ' + v)}" style="width:9px;border-radius:3px 3px 0 0;background:${col};height:${Math.max(v ? 3 : 0, Math.round(v / max * 96))}px"></span>`;
+  const chart = `<div style="display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px;border-bottom:1px solid var(--line);overflow-x:auto">${days.map(d => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:26px" title="${esc(d.d)}">
+      <div style="display:flex;align-items:flex-end;gap:2px;height:100px">${bar(d.sent, 'var(--ink)', t('q_l_sent'))}${bar(d.opened, 'var(--accent, #7c5cff)', t('q_l_open'))}${bar(d.replied, 'var(--good, #1a7f37)', t('q_l_reply'))}</div>
+      <span class="muted" style="font-size:10.5px">${esc(String(d.d).slice(8, 10))}</span></div>`).join('')}</div>
+    <div class="row muted" style="gap:14px;font-size:12px;flex-wrap:wrap">${[['var(--ink)', 'q_l_sent'], ['var(--accent, #7c5cff)', 'q_l_open'], ['var(--good, #1a7f37)', 'q_l_reply']].map(([c, k]) => `<span style="display:inline-flex;gap:5px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:${c};display:inline-block"></i>${esc(t(k))}</span>`).join('')}</div>`;
+  const steps = (st.steps || []).length ? `<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr class="muted" style="text-align:left"><th style="padding:4px 0">${esc(t('q_th_step'))}</th><th>${esc(t('q_th_sent'))}</th><th>${esc(t('q_th_open'))}</th><th>${esc(t('q_th_rate'))}</th></tr></thead>
+      <tbody>${st.steps.map(x => `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${esc(t('q_step_n', { n: x.step + 1 }))}</td><td>${N(x.sent)}</td><td>${N(x.opened)}</td><td>${pct(x.opened, x.tracked)}</td></tr>`).join('')}</tbody></table>` : '';
+  return `<div class="card" style="display:flex;flex-direction:column;gap:12px"><h3 style="margin:0">${esc(title)}</h3>
+    ${st.sent || st.failed ? `<div class="ckpis">${tiles}</div><b style="font-size:13px">${esc(t('q_chart'))}</b>${chart}${steps ? `<b style="font-size:13px">${esc(t('q_step_tbl'))}</b>${steps}` : ''}
+    <p class="muted" style="font-size:12px;margin:0">${esc(t('q_open_note'))}</p>` : `<p class="muted" style="margin:0">${esc(t('q_no_stats'))}</p>`}</div>`;
+}
 function qNum(id, v, w = 64) { return `<input type="number" id="${id}" value="${esc(v)}" min="0" style="width:${w}px;display:inline-block;padding:4px 6px">`; }
 function qEditHTML(c) {
   const s = qSet(c), x = Q.counts[c.id] || {}, people = Q.people[c.id], sends = Q.sends[c.id] || [], steps = Array.isArray(c.steps) ? c.steps : [];
@@ -4615,6 +4650,7 @@ function qEditHTML(c) {
     <div class="cgrid"><div class="field"><label class="lbl" for="q-n">${esc(t('q_name'))}</label><input type="text" id="q-n" value="${esc(c.name)}"></div>
       <div class="field"><label class="lbl" for="q-m">${esc(t('q_box'))}</label><select id="q-m">${Q.boxes.map(b => `<option${b.email === c.mailbox ? ' selected' : ''}>${esc(b.email)}</option>`).join('')}</select></div></div>
   </div>
+  ${qStatsHTML(Q.stats[c.id], t('q_st_title'))}
   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">${esc(t('q_steps'))}</h3><p class="muted" style="font-size:12.5px;margin:0">${esc(t('q_vars'))}</p>
     ${steps.map(stepCard).join('')}<div><button type="button" class="btn sm" data-qact="addstep">${icon('plus', 15)}${esc(t('q_add_step'))}</button></div></div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px;font-size:13.5px"><h3 style="margin:0">${esc(t('q_settings'))}</h3>
@@ -4624,19 +4660,20 @@ function qEditHTML(c) {
     <div>${fill(t('q_gap', { a: '{a}', b: '{b}' }), { a: qNum('q-g1', s.gapMin), b: qNum('q-g2', s.gapMax) })}</div>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q-stop"${s.stopOnReply ? ' checked' : ''}> ${esc(t('q_stop'))}</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q-opt"${s.optOut ? ' checked' : ''}> ${esc(t('q_opt'))}</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q-track"${s.trackOpens !== false ? ' checked' : ''}> ${esc(t('q_track'))}</label>
     <div class="row" style="gap:8px;align-items:center">${esc(t('q_lang'))} <select id="q-lang" style="max-width:110px">${['lt', 'en', 'de', 'pl'].map(l => `<option${l === s.lang ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">${esc(t('q_list'))}</h3>
     <label class="lbl" for="q-paste">${esc(t('q_paste'))}</label><textarea id="q-paste" rows="5" placeholder="jonas@pavyzdys.lt, Jonas Jonaitis, Pavyzdys UAB"></textarea>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="cta sm" data-qact="import">${esc(t('q_import'))}</button><label class="link" style="cursor:pointer">${esc(t('q_file'))}<input type="file" id="q-file" accept=".csv,.txt,text/csv,text/plain" hidden></label></div>
     ${people ? `<div class="ltabs" style="gap:6px"><button type="button" class="chip" data-qact="pf" data-v="" aria-pressed="${!Q.pf}">${esc(t('c_all_st'))} <span class="lpill" style="padding:1px 7px">${people.length}</span></button>${pst.map(([k, n]) => `<button type="button" class="chip" data-qact="pf" data-v="${k}" aria-pressed="${Q.pf === k}">${esc(t('q_c_' + k))} <span class="lpill" style="padding:1px 7px">${n}</span></button>`).join('')}</div>
       <div style="max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:4px">${shown.map(p => `<div class="lmeta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0"><span><b style="color:var(--ink)">${esc(p.email)}</b>${p.name ? ' · ' + esc(p.name) : ''}${p.company ? ' · ' + esc(p.company) : ''}</span><span>${esc(t('q_c_' + p.status))}${p.status === 'active' ? ' · ' + esc(t('q_step_n', { n: p.step + 1 })) + (p.next_at ? ' · ' + esc(t('q_next', { t: qWhen(p.next_at) })) : '') : ''}</span></div>`).join('')}</div>` : '<span class="spin"></span>'}</div>
-  ${sends.length ? `<div class="card" style="display:flex;flex-direction:column;gap:4px"><h3 style="margin:0 0 4px">${esc(t('q_recent'))}</h3>${sends.map(s0 => `<div class="lmeta"><span>${esc(qWhen(s0.sent_at))}</span><b style="color:${s0.status === 'sent' ? 'var(--ink)' : 'var(--bad)'}">${esc(s0.to_email)}</b><span>${esc(t('q_step_n', { n: (s0.step || 0) + 1 }))}</span><span>${esc(s0.subject || '')}</span>${s0.error ? `<span style="color:var(--bad)">${esc(s0.error.slice(0, 120))}</span>` : ''}</div>`).join('')}</div>` : ''}
+  ${sends.length ? `<div class="card" style="display:flex;flex-direction:column;gap:4px"><h3 style="margin:0 0 4px">${esc(t('q_recent'))}</h3>${sends.map(s0 => `<div class="lmeta"><span>${esc(qWhen(s0.sent_at))}</span><b style="color:${s0.status === 'sent' ? 'var(--ink)' : 'var(--bad)'}">${esc(s0.to_email)}</b><span>${esc(t('q_step_n', { n: (s0.step || 0) + 1 }))}</span><span>${esc(s0.subject || '')}</span>${s0.opened_at ? `<span style="color:var(--accent, #7c5cff)">👁 ${esc(t('q_opened_at', { t: qWhen(s0.opened_at) }))}${s0.opens > 1 ? ' ×' + s0.opens : ''}</span>` : ''}${s0.error ? `<span style="color:var(--bad)">${esc(s0.error.slice(0, 120))}</span>` : ''}</div>`).join('')}</div>` : ''}
   <div><button type="button" class="link" style="color:var(--bad)" data-qact="del">${esc(t('q_delete'))}</button></div>`;
 }
 function seqHTML() {
   if (!Q.loaded) { if (!Q.loading && !Q.err) setTimeout(qLoad, 0); return Q.err ? `<div class="note err">${esc(Q.err)}</div>` : `<div class="empty"><span class="spin"></span></div>`; }
   const c = qCamp();
-  return c ? qEditHTML(c) : qBoxesHTML() + qListHTML();
+  return c ? qEditHTML(c) : qStatsHTML(Q.stats.all, t('q_st_title') + ' · ' + t('q_st_all')) + qBoxesHTML() + qListHTML();
 }
 /* read the editor back into a campaign row */
 function qForm(c) {
@@ -4644,7 +4681,7 @@ function qForm(c) {
   const steps = (c.steps || []).map((st, i) => ({ subject: v('q-ss-' + i) ?? st.subject ?? '', body: v('q-sb-' + i) ?? st.body ?? '', delay: i ? Math.max(0, n('q-sd-' + i, st.delay ?? 3)) : 0 }));
   const s0 = qSet(c), days = $$('.q-day').filter(x => x.checked).map(x => +x.value);
   const settings = Object.assign({}, s0, { start: Math.max(1, n('q-s1', s0.start)), step: Math.max(0, n('q-s2', s0.step)), max: Math.max(1, n('q-s3', s0.max)), from: Math.min(23, Math.max(0, n('q-h1', s0.from))), to: Math.min(24, Math.max(1, n('q-h2', s0.to))),
-    days: days.length ? days : s0.days, gapMin: Math.max(1, n('q-g1', s0.gapMin)), gapMax: Math.max(1, n('q-g2', s0.gapMax)), stopOnReply: !!($('#q-stop') || {}).checked, optOut: !!($('#q-opt') || {}).checked, lang: v('q-lang') || s0.lang });
+    days: days.length ? days : s0.days, gapMin: Math.max(1, n('q-g1', s0.gapMin)), gapMax: Math.max(1, n('q-g2', s0.gapMax)), stopOnReply: !!($('#q-stop') || {}).checked, optOut: !!($('#q-opt') || {}).checked, lang: v('q-lang') || s0.lang, trackOpens: $('#q-track') ? $('#q-track').checked : s0.trackOpens !== false });
   if (settings.gapMax < settings.gapMin) settings.gapMax = settings.gapMin;
   return { name: str(v('q-n')) || c.name, mailbox: v('q-m') || c.mailbox, steps, settings };
 }
