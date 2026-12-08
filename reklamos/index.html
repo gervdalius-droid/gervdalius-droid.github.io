@@ -3545,7 +3545,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 31;
+const APP_V = 32;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4708,7 +4708,7 @@ Object.assign(DICT.en, {
   q_save: 'Save', q_saved: 'Saved', q_start: 'Start', q_pause: 'Pause', q_resume: 'Resume', q_testsend: 'Send me a test of email {n}', q_test_to: 'Send the test to which address?', q_test_ok: 'Test sent to {to}',
   q_delete: 'Delete campaign', q_del_conf: 'Delete this campaign, its people and history? This cannot be undone.', q_recent: 'Latest emails', q_back: 'All campaigns',
   q_st_draft: 'Draft', q_st_active: 'Running', q_st_paused: 'Paused', q_st_done: 'Finished',
-  q_c_active: 'Waiting', q_c_done: 'Finished', q_c_replied: 'Replied', q_c_unsubscribed: 'Said no', q_c_bounced: 'Bounced', q_c_paused: 'Paused (errors)',
+  q_c_active: 'Waiting', q_c_done: 'Finished', q_c_replied: 'Replied', q_c_unsubscribed: 'Said no', q_c_bounced: 'Bounced', q_c_paused: 'Paused', q_p_search: 'Search email, name or company', q_p_selall: 'Select all shown ({n})', q_p_none: 'Clear selection', q_p_sel: '{n} selected', q_p_del: 'Remove', q_p_pause: 'Pause', q_p_resume: 'Resume', q_p_edit: 'Edit', q_p_del_conf: 'Remove {n} people from this campaign? Their sent-email history stays in the statistics.', q_p_edit_prompt: 'email, name, company', q_p_done: 'Done: {n}', q_p_more: 'Showing {a} of {b} — search to narrow down',
   q_stats: '{n} people · {s} sent · {r} replied · {u} said no · {b} bounced', q_need_box: 'Add a mailbox first.', q_need_steps: 'Add at least one email with a subject and text.', q_need_people: 'Add people first.',
   q_e_no_password: 'This mailbox has no password saved yet.', q_running_note: 'Runs on the server every 2 minutes — your computer can be off.', q_next: 'next {t}', q_step_n: 'email {n}',
   q_st_title: 'Statistics', q_st_all: 'All campaigns', q_k_sent: 'Sent', q_k_today: 'today {n}', q_k_open: 'Opened', q_k_opens: '{n} opens in total', q_k_reply: 'Replied', q_k_unsub: 'Said no', q_k_bounce: 'Bounced', q_k_fail: 'Send errors', q_k_wait: 'Waiting',
@@ -4729,7 +4729,7 @@ Object.assign(DICT.lt, {
   q_save: 'Išsaugoti', q_saved: 'Išsaugota', q_start: 'Pradėti', q_pause: 'Pristabdyti', q_resume: 'Tęsti', q_testsend: 'Atsiųsti man {n} laiško testą', q_test_to: 'Kokiu adresu atsiųsti testą?', q_test_ok: 'Testas išsiųstas: {to}',
   q_delete: 'Ištrinti kampaniją', q_del_conf: 'Ištrinti šią kampaniją, jos žmones ir istoriją? Atšaukti nebus galima.', q_recent: 'Paskutiniai laiškai', q_back: 'Visos kampanijos',
   q_st_draft: 'Juodraštis', q_st_active: 'Vyksta', q_st_paused: 'Pristabdyta', q_st_done: 'Baigta',
-  q_c_active: 'Laukia', q_c_done: 'Baigė seką', q_c_replied: 'Atsakė', q_c_unsubscribed: 'Atsisakė', q_c_bounced: 'Nepristatyta', q_c_paused: 'Sustabdyta (klaidos)',
+  q_c_active: 'Laukia', q_c_done: 'Baigė seką', q_c_replied: 'Atsakė', q_c_unsubscribed: 'Atsisakė', q_c_bounced: 'Nepristatyta', q_c_paused: 'Sustabdyta', q_p_search: 'Ieškoti el. pašto, vardo ar įmonės', q_p_selall: 'Pažymėti visus rodomus ({n})', q_p_none: 'Atžymėti', q_p_sel: 'Pažymėta: {n}', q_p_del: 'Pašalinti', q_p_pause: 'Sustabdyti', q_p_resume: 'Tęsti', q_p_edit: 'Taisyti', q_p_del_conf: 'Pašalinti {n} žm. iš kampanijos? Jau išsiųstų laiškų istorija statistikoje liks.', q_p_edit_prompt: 'el. paštas, vardas, įmonė', q_p_done: 'Atlikta: {n}', q_p_more: 'Rodoma {a} iš {b} — ieškok, kad susiaurintum',
   q_stats: '{n} žm. · {s} išsiųsta · {r} atsakė · {u} atsisakė · {b} nepristatyta', q_need_box: 'Pirmiau pridėk pašto dėžutę.', q_need_steps: 'Pridėk bent vieną laišką su tema ir tekstu.', q_need_people: 'Pirmiau pridėk žmonių.',
   q_e_no_password: 'Šiai dėžutei dar neišsaugotas slaptažodis.', q_running_note: 'Veikia serveryje kas 2 min. — kompiuteris gali būti išjungtas.', q_next: 'kitas {t}', q_step_n: '{n} laiškas',
   q_st_title: 'Statistika', q_st_all: 'Visos kampanijos', q_k_sent: 'Išsiųsta', q_k_today: 'šiandien {n}', q_k_open: 'Atidarė', q_k_opens: 'iš viso atidarymų: {n}', q_k_reply: 'Atsakė', q_k_unsub: 'Atsisakė', q_k_bounce: 'Nepristatyta', q_k_fail: 'Siuntimo klaidos', q_k_wait: 'Laukia',
@@ -4743,7 +4743,7 @@ const Q_DEF_STEPS = [
   { subject: 'Re: {Trumpas klausimas|Klausimas}', body: '{Labas|Sveiki} dar kartą,\n\n{gal pavyko pažiūrėti|ar gavote} mano ankstesnį laišką? {Jei patogiau|Jeigu labiau tinka} — galime ir {kitą savaitę|vėliau}.\n\nDalius', delay: 3 }
 ];
 const Q_STC = ['active', 'done', 'replied', 'unsubscribed', 'bounced', 'paused'];
-const Q = { loaded: false, loading: false, err: '', boxes: [], has: {}, camps: [], counts: {}, sel: null, people: {}, sends: {}, boxOpen: false, newPass: null, pf: '', stats: {} };
+const Q = { loaded: false, loading: false, err: '', boxes: [], has: {}, camps: [], counts: {}, sel: null, people: {}, sends: {}, boxOpen: false, newPass: null, pf: '', stats: {}, pq: '', psel: new Set() };
 const QFN = SB.url + '/functions/v1/seq-runner';
 async function qSrv(op, body) {
   const tok = await sesToken(); let r;
@@ -4841,7 +4841,10 @@ function qEditHTML(c) {
       <input type="text" id="q-ss-${i}" value="${esc(st.subject || '')}" placeholder="${esc(t('q_subject'))}">
       <textarea id="q-sb-${i}" rows="7" placeholder="${esc(t('q_body'))}">${esc(st.body || '')}</textarea></div>`;
   const pst = people ? Q_STC.map(k => [k, people.filter(p => p.status === k).length]).filter(([, n]) => n) : [];
-  const shown = people ? people.filter(p => !Q.pf || p.status === Q.pf).slice(0, 300) : [];
+  const pq = (Q.pq || '').toLowerCase();
+  const matched = people ? people.filter(p => (!Q.pf || p.status === Q.pf) && (!pq || [p.email, p.name, p.company].join(' ').toLowerCase().includes(pq))) : [];
+  const shown = matched.slice(0, 300); Q.pmatched = matched.map(p => p.id);
+  const nsel = Q.psel.size;
   return `<div class="row" style="gap:8px"><button type="button" class="link" data-qact="back">← ${esc(t('q_back'))}</button></div>
   <div class="card" style="display:flex;flex-direction:column;gap:12px">
     <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">${esc(c.name)}</h3>${qStPill(c.status)}</div>
@@ -4866,7 +4869,15 @@ function qEditHTML(c) {
     <label class="lbl" for="q-paste">${esc(t('q_paste'))}</label><textarea id="q-paste" rows="5" placeholder="jonas@pavyzdys.lt, Jonas Jonaitis, Pavyzdys UAB"></textarea>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="cta sm" data-qact="import">${esc(t('q_import'))}</button><label class="link" style="cursor:pointer">${esc(t('q_file'))}<input type="file" id="q-file" accept=".csv,.txt,text/csv,text/plain" hidden></label></div>
     ${people ? `<div class="ltabs" style="gap:6px"><button type="button" class="chip" data-qact="pf" data-v="" aria-pressed="${!Q.pf}">${esc(t('c_all_st'))} <span class="lpill" style="padding:1px 7px">${people.length}</span></button>${pst.map(([k, n]) => `<button type="button" class="chip" data-qact="pf" data-v="${k}" aria-pressed="${Q.pf === k}">${esc(t('q_c_' + k))} <span class="lpill" style="padding:1px 7px">${n}</span></button>`).join('')}</div>
-      <div style="max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:4px">${shown.map(p => `<div class="lmeta" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0"><span><b style="color:var(--ink)">${esc(p.email)}</b>${p.name ? ' · ' + esc(p.name) : ''}${p.company ? ' · ' + esc(p.company) : ''}</span><span>${esc(t('q_c_' + p.status))}${p.status === 'active' ? ' · ' + esc(t('q_step_n', { n: p.step + 1 })) + (p.next_at ? ' · ' + esc(t('q_next', { t: qWhen(p.next_at) })) : '') : ''}</span></div>`).join('')}</div>` : '<span class="spin"></span>'}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><input type="search" id="q-pq" value="${esc(Q.pq || '')}" placeholder="${esc(t('q_p_search'))}" style="max-width:320px">
+        <button type="button" class="link" data-qact="psall">${esc(t('q_p_selall', { n: matched.length }))}</button>${nsel ? `<button type="button" class="link" data-qact="psnone">${esc(t('q_p_none'))}</button>` : ''}</div>
+      ${nsel ? `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;background:var(--soft, rgba(0,0,0,.04));border-radius:12px;padding:8px 10px"><b style="font-size:13px">${esc(t('q_p_sel', { n: nsel }))}</b>
+        <button type="button" class="btn sm" data-qact="ppause">${esc(t('q_p_pause'))}</button><button type="button" class="btn sm" data-qact="presume">${esc(t('q_p_resume'))}</button><button type="button" class="btn sm" style="color:var(--bad)" data-qact="pdel">${esc(t('q_p_del'))}</button></div>` : ''}
+      <div style="max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:4px">${shown.map(p => `<div class="lmeta" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px 0">
+          <label style="display:flex;gap:8px;align-items:center;min-width:0"><input type="checkbox" class="q-psel" data-id="${esc(p.id)}"${Q.psel.has(p.id) ? ' checked' : ''}><span><b style="color:var(--ink)">${esc(p.email)}</b>${p.name ? ' · ' + esc(p.name) : ''}${p.company ? ' · ' + esc(p.company) : ''}</span></label>
+          <span class="row" style="gap:10px;align-items:center"><span>${esc(t('q_c_' + p.status))}${p.status === 'active' ? ' · ' + esc(t('q_step_n', { n: p.step + 1 })) + (p.next_at ? ' · ' + esc(t('q_next', { t: qWhen(p.next_at) })) : '') : ''}</span>
+          <button type="button" class="link" data-qact="pedit" data-id="${esc(p.id)}">${esc(t('q_p_edit'))}</button><button type="button" class="link" style="color:var(--bad)" data-qact="pdel1" data-id="${esc(p.id)}" title="${esc(t('q_p_del'))}">✕</button></span></div>`).join('')}</div>
+      ${matched.length > shown.length ? `<p class="muted" style="font-size:12.5px;margin:0">${esc(t('q_p_more', { a: shown.length, b: matched.length }))}</p>` : ''}` : '<span class="spin"></span>'}</div>
   ${sends.length ? `<div class="card" style="display:flex;flex-direction:column;gap:4px"><h3 style="margin:0 0 4px">${esc(t('q_recent'))}</h3>${sends.map(s0 => `<div class="lmeta"><span>${esc(qWhen(s0.sent_at))}</span><b style="color:${s0.status === 'sent' ? 'var(--ink)' : 'var(--bad)'}">${esc(s0.to_email)}</b><span>${esc(t('q_step_n', { n: (s0.step || 0) + 1 }))}</span><span>${esc(s0.subject || '')}</span>${s0.opened_at ? `<span style="color:var(--accent, #7c5cff)">👁 ${esc(t('q_opened_at', { t: qWhen(s0.opened_at) }))}${s0.opens > 1 ? ' ×' + s0.opens : ''}</span>` : ''}${s0.error ? `<span style="color:var(--bad)">${esc(s0.error.slice(0, 120))}</span>` : ''}</div>`).join('')}</div>` : ''}
   <div><button type="button" class="link" style="color:var(--bad)" data-qact="del">${esc(t('q_delete'))}</button></div>`;
 }
@@ -4889,6 +4900,9 @@ async function qSave(c, extra) {
   const row = Object.assign(qForm(c), extra || {}, { updated_at: new Date().toISOString() });
   const [saved] = await cApi('PATCH', 'seq_campaigns?id=eq.' + c.id, row); Object.assign(c, saved || row); return c;
 }
+document.addEventListener('change', ev => { const x = ev.target.closest && ev.target.closest('.q-psel'); if (!x) return; if (x.checked) Q.psel.add(x.dataset.id); else Q.psel.delete(x.dataset.id); renderMain(); });
+let qPqT = 0;
+document.addEventListener('input', ev => { if (!ev.target || ev.target.id !== 'q-pq') return; clearTimeout(qPqT); const v = ev.target.value; qPqT = setTimeout(() => { Q.pq = v; Q.psel.clear(); renderMain(); const i = $('#q-pq'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } }, 250); });
 /* "email, name, company" lines or a CSV with a header row (email / name / first_name / company / any other column) */
 function qParse(text) {
   const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -4944,7 +4958,27 @@ document.addEventListener('click', async ev => {
       }
       case 'pick': Q.sel = el.dataset.id; Q.pf = ''; renderMain(); qLoadCamp(Q.sel); break;
       case 'back': if (c) await qSave(c).catch(() => {}); Q.sel = null; renderMain(); qLoad(); break;
-      case 'pf': Q.pf = el.dataset.v; renderMain(); break;
+      case 'pf': Q.pf = el.dataset.v; Q.psel.clear(); renderMain(); break;
+      case 'psall': (Q.pmatched || []).forEach(id => Q.psel.add(id)); renderMain(); break;
+      case 'psnone': Q.psel.clear(); renderMain(); break;
+      case 'pdel1': case 'pdel': if (c) {
+        const ids = el.dataset.qact === 'pdel1' ? [el.dataset.id] : [...Q.psel];
+        if (!ids.length || !confirm(t('q_p_del_conf', { n: ids.length }))) break;
+        for (let i = 0; i < ids.length; i += 100) await cApi('DELETE', `seq_contacts?id=in.(${ids.slice(i, i + 100).join(',')})`);
+        ids.forEach(id => Q.psel.delete(id)); toast(t('q_p_done', { n: ids.length })); await qLoad(); } break;
+      case 'ppause': case 'presume': if (c) {
+        const ids = [...Q.psel], people = Q.people[c.id] || [];
+        const pick = ids.filter(id => { const p0 = people.find(x => x.id === id); return p0 && (el.dataset.qact === 'ppause' ? p0.status === 'active' : p0.status === 'paused'); });
+        const patch = el.dataset.qact === 'ppause' ? { status: 'paused', updated_at: new Date().toISOString() } : { status: 'active', fails: 0, next_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+        for (let i = 0; i < pick.length; i += 100) await cApi('PATCH', `seq_contacts?id=in.(${pick.slice(i, i + 100).join(',')})`, patch);
+        Q.psel.clear(); toast(t('q_p_done', { n: pick.length })); await qLoad(); } break;
+      case 'pedit': if (c) {
+        const p0 = (Q.people[c.id] || []).find(x => x.id === el.dataset.id); if (!p0) break;
+        const v = prompt(t('q_p_edit_prompt'), [p0.email, p0.name || '', p0.company || ''].join(', ')); if (v == null) break;
+        const [email, name, company] = v.split(/[,;\t]/).map(x => x.trim());
+        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email || '')) { toast(t('q_need_people')); break; }
+        await cApi('PATCH', 'seq_contacts?id=eq.' + p0.id, { email: email.toLowerCase(), name: name || null, company: company || null, updated_at: new Date().toISOString() });
+        await qLoad(); } break;
       case 'save': if (c) { await qSave(c); toast(t('q_saved')); renderMain(); } break;
       case 'addstep': if (c) { Object.assign(c, qForm(c)); c.steps = c.steps.concat([{ subject: 'Re: ' + str((c.steps[c.steps.length - 1] || {}).subject).replace(/^Re:\s*/i, ''), body: '', delay: 3 }]); await qSave(c); renderMain(); } break;
       case 'delstep': if (c) { Object.assign(c, qForm(c)); c.steps = c.steps.filter((_, i) => i !== +el.dataset.v); await qSave(c); renderMain(); } break;
