@@ -405,7 +405,7 @@ en:{
   f_vphoto:'Photography style', f_vlight:'Light and colour grading', f_vcomp:'Composition', f_vsubj:'Typical subjects and settings', f_vavoid:'Avoid in images',
   f_facts:'Facts from your website (one per line)', sec_visual:'Visual style', vis_hint:'Every image prompt is written from these. Add examples and press “Analyze style” to fill them in, then adjust.',
   look_mode:'Ad design', mode_layout:'My layout + AI image', mode_full:'Complete design by AI (recommended)', refs_lbl:'Designs to copy the style from (optional)',
-  refs_hint:'Upload 1–3 ads or designs you like. If none are added, your Brand DNA style examples are used.', need_gkey_full:'Complete ads need a Gemini key (image model).',
+  refs_hint:'Upload 1–3 ads or designs you like. If none are added, your Brand DNA style examples are used.', need_gkey_full:'Complete ads need an image model key (Gemini or OpenAI) in Settings.',
   l_raw:'AI design', raw_hint:'The text is part of this image. After changing the text or prompt, press “Draw again”.', img_prompt_lbl:'Image prompt (edit and press “Draw again”)', copy_prompt:'Copy prompt',
   fallback:'That model has no free quota. Switched to {m}.', err_model_paid:'{m} is not available on a free Gemini key. In Settings, set the text model to “Automatic”.', err_img_paid:'The image model {m} needs billing turned on in Google AI Studio. Switch Images to “Illustrations” to keep going for free.', err_day:'Today’s free quota for {m} is used up. It resets tomorrow; meanwhile switch the model in Settings or use Illustrations.', paid_only:'paid only',
   l_card:'Card', eyebrow:'Label above the headline', highlight:'Words in accent colour', sponsored:'Sponsored', more_cap:'more', preview:'Preview', f_logo_dark:'Logo for dark backgrounds (white version)', like_by:'Liked by {n} and others',
@@ -444,8 +444,9 @@ en:{
   own_hint:'Your file is posted as it is. Add the text below, or let AI write it from the picture.', up_done:'Uploaded {n}. Add the text and schedule it.', up_big:'This video is too big (up to 300 MB).', up_bad:'Only photos and videos can be uploaded.', own_vid:'Video',
   ai:'AI connection', prov:'Writes the text', prov_gemini:'Google Gemini (free key)', prov_claude:'Claude API (paid key)',
   gkey:'Gemini API key', ckey:'Claude API key', get_key:'Get a key', key_note:'Keys are stored only in this browser on this computer.',
-  tmodel:'Text model', imodel:'Image model', cmodel:'Claude model', auto:'Automatic', engine:'Images', eng_art:'Illustrations (drawn by the AI)', eng_photo:'AI photos (Gemini image model)',
-  eng_photo_hint:'AI photos use Google’s image model. If Google asks for billing, the illustrations still work for free.',
+  tmodel:'Text model', imodel:'Image model', cmodel:'Claude model', auto:'Automatic', engine:'Images', eng_art:'Illustrations (drawn by the AI)', eng_photo:'AI photos (image model)',
+  eng_photo_hint:'AI photos use the image model chosen above. If it asks for billing, the illustrations still work for free.',
+  img_h:'Image model', iprov:'Draws the images', iprov_gemini:'Google Gemini (Nano Banana)', iprov_openai:'OpenAI (GPT Image)', iprov_gemini_note:'Uses the Gemini key above.', okey:'OpenAI API key', oiq_pro:'Best – high quality (slower, costs more)', oiq_fast:'Fast – medium quality', oa_note:'This needs an OpenAI API key with billing set up at platform.openai.com. A ChatGPT Plus subscription does not include API use. OpenAI bills each image separately, and may ask you to verify your organization before its image models work.', test_oa_ok:'Connected. Image model: {m}', err_oa_verify:'OpenAI asks you to verify your organization before using its image models. Verify it in your OpenAI platform settings, then try again.', err_oa_billing:'OpenAI says this account has no credit. Add billing at platform.openai.com.', err_oa_noimg:'This OpenAI key has no image models available.',
   test:'Test connection', testing:'Testing…', test_ok:'Connected. Text model: {m}', data:'Your data', data_note:'Everything is saved in this browser and synced to your account, so it shows up wherever you sign in. A backup file is still handy now and then.', sync_err:'Could not sync with the server — your work is saved in this browser and will sync when the connection is back.',
   export:'Export backup', import:'Import backup', imported:'Backup imported', ai_photo:'AI photo',
   no_key_t:'Connect the AI first', no_key_p:'Paste a free Gemini key (or a Claude API key) in Settings. It takes about a minute.', open_settings:'Open settings',
@@ -508,7 +509,7 @@ lt:{
   f_vphoto:'Fotografijos stilius', f_vlight:'Šviesa ir spalvų tonas', f_vcomp:'Kompozicija', f_vsubj:'Tipiniai objektai ir aplinka', f_vavoid:'Vengti vaizduose',
   f_facts:'Faktai iš jūsų svetainės (po vieną eilutėje)', sec_visual:'Vizualinis stilius', vis_hint:'Pagal tai rašoma kiekvieno vaizdo užklausa. Pridėkite pavyzdžių, spauskite „Analizuoti stilių“ ir pataisykite.',
   look_mode:'Reklamos dizainas', mode_layout:'Mano maketas + AI vaizdas', mode_full:'Visas dizainas AI (rekomenduojama)', refs_lbl:'Dizainai, kurių stilių kopijuoti (nebūtina)',
-  refs_hint:'Įkelkite 1–3 patinkančias reklamas ar dizainus. Jei nieko neįkelsite, bus naudojami prekės ženklo DNR stiliaus pavyzdžiai.', need_gkey_full:'Visai reklamai reikia Gemini rakto (vaizdų modelio).',
+  refs_hint:'Įkelkite 1–3 patinkančias reklamas ar dizainus. Jei nieko neįkelsite, bus naudojami prekės ženklo DNR stiliaus pavyzdžiai.', need_gkey_full:'Visai reklamai nustatymuose reikia vaizdų modelio rakto (Gemini arba OpenAI).',
   l_raw:'AI dizainas', raw_hint:'Tekstas yra paveikslėlio dalis. Pakeitę tekstą ar užklausą spauskite „Piešti iš naujo“.', img_prompt_lbl:'Vaizdo užklausa (pataisykite ir spauskite „Piešti iš naujo“)', copy_prompt:'Kopijuoti užklausą',
   fallback:'Šis modelis neturi nemokamos kvotos. Perjungta į {m}.', err_model_paid:'{m} neveikia su nemokamu Gemini raktu. Nustatymuose teksto modelį pakeiskite į „Automatiškai“.', err_img_paid:'Vaizdų modeliui {m} reikia įjungti mokėjimą Google AI Studio. Kad tęstumėte nemokamai, vaizdus perjunkite į „Iliustracijos“.', err_day:'Šiandienos nemokama {m} kvota išnaudota. Ji atsinaujins rytoj; tuo tarpu pakeiskite modelį nustatymuose arba naudokite iliustracijas.', paid_only:'tik mokamas',
   l_card:'Kortelė', eyebrow:'Etiketė virš antraštės', highlight:'Žodžiai akcento spalva', sponsored:'Remiama', more_cap:'daugiau', preview:'Peržiūra', f_logo_dark:'Logotipas tamsiam fonui (baltas variantas)', like_by:'Patinka {n} ir kitiems',
@@ -547,8 +548,9 @@ lt:{
   own_hint:'Jūsų failas skelbiamas toks, koks yra. Įrašykite tekstą žemiau arba leiskite AI jį parašyti pagal vaizdą.', up_done:'Įkelta: {n}. Pridėkite tekstą ir suplanuokite.', up_big:'Šis video per didelis (iki 300 MB).', up_bad:'Galima įkelti tik nuotraukas ir video.', own_vid:'Video',
   ai:'AI ryšys', prov:'Tekstą rašo', prov_gemini:'Google Gemini (nemokamas raktas)', prov_claude:'Claude API (mokamas raktas)',
   gkey:'Gemini API raktas', ckey:'Claude API raktas', get_key:'Gauti raktą', key_note:'Raktai saugomi tik šioje naršyklėje, šiame kompiuteryje.',
-  tmodel:'Teksto modelis', imodel:'Vaizdų modelis', cmodel:'Claude modelis', auto:'Automatiškai', engine:'Vaizdai', eng_art:'Iliustracijos (piešia AI)', eng_photo:'AI nuotraukos (Gemini vaizdų modelis)',
-  eng_photo_hint:'AI nuotraukoms naudojamas Google vaizdų modelis. Jei Google paprašys mokėjimo, iliustracijos vis tiek veiks nemokamai.',
+  tmodel:'Teksto modelis', imodel:'Vaizdų modelis', cmodel:'Claude modelis', auto:'Automatiškai', engine:'Vaizdai', eng_art:'Iliustracijos (piešia AI)', eng_photo:'AI nuotraukos (vaizdų modelis)',
+  eng_photo_hint:'AI nuotraukoms naudojamas aukščiau pasirinktas vaizdų modelis. Jei jis paprašys mokėjimo, iliustracijos vis tiek veiks nemokamai.',
+  img_h:'Vaizdų modelis', iprov:'Vaizdus piešia', iprov_gemini:'Google Gemini (Nano Banana)', iprov_openai:'OpenAI (GPT Image)', iprov_gemini_note:'Naudojamas aukščiau esantis Gemini raktas.', okey:'OpenAI API raktas', oiq_pro:'Geriausia – aukšta kokybė (lėčiau, brangiau)', oiq_fast:'Greita – vidutinė kokybė', oa_note:'Reikia OpenAI API rakto su įjungtu mokėjimu platform.openai.com. ChatGPT Plus prenumerata API naudojimo neapima. OpenAI apmokestina kiekvieną vaizdą atskirai ir prieš naudojant vaizdų modelius gali paprašyti patvirtinti organizaciją.', test_oa_ok:'Prisijungta. Vaizdų modelis: {m}', err_oa_verify:'OpenAI prašo patvirtinti organizaciją prieš naudojant vaizdų modelius. Patvirtinkite ją OpenAI platformos nustatymuose ir bandykite dar kartą.', err_oa_billing:'OpenAI paskyroje nėra kredito. Įjunkite mokėjimą platform.openai.com.', err_oa_noimg:'Šiam OpenAI raktui vaizdų modeliai nepasiekiami.',
   test:'Tikrinti ryšį', testing:'Tikrinama…', test_ok:'Prisijungta. Teksto modelis: {m}', data:'Jūsų duomenys', data_note:'Viskas saugoma šioje naršyklėje ir sinchronizuojama su jūsų paskyra, todėl matosi visur, kur prisijungiate. Atsarginę kopiją vis tiek verta kartais pasidaryti.', sync_err:'Nepavyko sinchronizuoti su serveriu — darbas išsaugotas šioje naršyklėje ir susisinchronizuos, kai atsiras ryšys.',
   export:'Eksportuoti kopiją', import:'Importuoti kopiją', imported:'Kopija importuota', ai_photo:'AI nuotrauka',
   no_key_t:'Pirmiausia prijunkite AI', no_key_p:'Nustatymuose įklijuokite nemokamą Gemini raktą (arba Claude API raktą). Tai užtrunka apie minutę.', open_settings:'Atidaryti nustatymus',
@@ -878,7 +880,11 @@ function updateSaved() { const el = $('#savedState'); if (el) el.innerHTML = S.s
 /* ================= AI providers ================= */
 const CLAUDE_MODELS = [['claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['claude-haiku-5-5', 'Claude Haiku 5.5'], ['claude-opus-5-5', 'Claude Opus 5.5']];
 const AI = {
-  get cfg() { return { prov: LS.get('prov', 'gemini'), gkey: LS.get('gkey', '') || (SRV.ok && SRV.has.gemini ? 'server' : ''), ckey: LS.get('ckey', '') || (SRV.ok && SRV.has.claude ? 'server' : ''), tmodel: LS.get('tmodel', ''), imodel: LS.get('imodel', ''), cmodel: LS.get('cmodel', 'claude-sonnet-5-5'), engine: LS.get('engine', LS.get('gkey', '') || (SRV.ok && SRV.has.gemini) ? 'photo' : 'art'), iq: LS.get('iq', 'pro') }; },
+  get cfg() {
+    const gkey = LS.get('gkey', '') || (SRV.ok && SRV.has.gemini ? 'server' : ''), okey = LS.get('okey', '') || (SRV.ok && SRV.has.openai ? 'server' : '');
+    const iprov = LS.get('iprov', 'gemini') === 'openai' ? 'openai' : 'gemini', img = iprov === 'openai' ? !!okey : !!gkey; // img: can complete designs / AI photos be drawn
+    return { prov: LS.get('prov', 'gemini'), gkey, ckey: LS.get('ckey', '') || (SRV.ok && SRV.has.claude ? 'server' : ''), okey, iprov, img, omodel: LS.get('omodel', ''), tmodel: LS.get('tmodel', ''), imodel: LS.get('imodel', ''), cmodel: LS.get('cmodel', 'claude-sonnet-5-5'), engine: LS.get('engine', img ? 'photo' : 'art'), iq: LS.get('iq', 'pro') };
+  },
   ready() { const c = this.cfg; return c.prov === 'claude' ? !!c.ckey : !!c.gkey; }
 };
 /* ================= account: sign-in and keys kept on the server ================= */
@@ -904,15 +910,20 @@ async function srv(op, body) {
   return await r.json().catch(() => ({}));
 }
 async function srvMe() { const d = await srv('me'); SRV.ok = !!d.ok; SRV.email = d.email || ''; SRV.has = d.has || {}; SRV.mail = d.mail || null; }
+// local (browser) storage name of each provider's key
+const KEY_LS = { gemini: 'gkey', claude: 'ckey', openai: 'okey' }, KEY_INPUT = { gemini: '#set-gkey', claude: '#set-ckey', openai: '#set-okey' };
 // AI requests go through the server whenever it holds the key, so the key never reaches this browser
 window.fetch = async (input, init = {}) => {
   const url = typeof input === 'string' ? input : String((input && input.url) || input);
-  const name = url.startsWith('https://generativelanguage.googleapis.com/') ? 'gemini' : url.startsWith('https://api.anthropic.com/') ? 'claude' : '';
-  if (!name || !SRV.ok || !SRV.has[name] || LS.get(name === 'gemini' ? 'gkey' : 'ckey', '')) return rawFetch(input, init);
+  const name = url.startsWith('https://generativelanguage.googleapis.com/') ? 'gemini' : url.startsWith('https://api.anthropic.com/') ? 'claude' : url.startsWith('https://api.openai.com/') ? 'openai' : '';
+  if (!name || !SRV.ok || !SRV.has[name] || LS.get(KEY_LS[name], '')) return rawFetch(input, init);
   const h = new Headers(init.headers || {}), method = (init.method || 'GET').toUpperCase();
-  const hdr = { authorization: 'Bearer ' + await sesToken(), apikey: SB.key, 'x-studio-op': 'proxy', 'x-studio-target': url, 'x-studio-method': method, 'content-type': h.get('content-type') || 'application/json' };
+  let body = method === 'GET' ? '{}' : init.body, ct = h.get('content-type') || 'application/json';
+  // multipart uploads (OpenAI image edits): serialise here so the boundary in the content type travels with the body
+  if (typeof FormData !== 'undefined' && body instanceof FormData) { const tmp = new Response(body); ct = tmp.headers.get('content-type') || ct; body = await tmp.arrayBuffer(); }
+  const hdr = { authorization: 'Bearer ' + await sesToken(), apikey: SB.key, 'x-studio-op': 'proxy', 'x-studio-target': url, 'x-studio-method': method, 'content-type': ct };
   if (h.get('anthropic-version')) hdr['anthropic-version'] = h.get('anthropic-version');
-  return rawFetch(FN, { method: 'POST', headers: hdr, body: method === 'GET' ? '{}' : init.body, signal: init.signal });
+  return rawFetch(FN, { method: 'POST', headers: hdr, body, signal: init.signal });
 };
 function signOut() { const tok = SRV.ses && SRV.ses.at; LS.set('ses', null); if (tok) rawFetch(SB.url + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB.key, authorization: 'Bearer ' + tok } }).catch(() => {}).finally(() => location.reload()); else location.reload(); }
 function authGate() {
@@ -943,7 +954,7 @@ function authGate() {
   });
 }
 async function moveKey(name) {
-  const lk = name === 'gemini' ? 'gkey' : 'ckey', el = $(name === 'gemini' ? '#set-gkey' : '#set-ckey'), val = str((el && el.value) || LS.get(lk, ''));
+  const lk = KEY_LS[name], el = $(KEY_INPUT[name]), val = str((el && el.value) || LS.get(lk, ''));
   if (!val) return;
   try { const d = await srv('setkey', { name, value: val }); if (!d.ok) throw 0; SRV.has[name] = true; LS.set(lk, ''); toast(t('key_moved')); renderModal(); } catch (e) { toast(t(e && e.code === 'net' ? 'lg_net' : 'err_generic')); }
 }
@@ -954,8 +965,8 @@ async function changePw() {
 async function dropKey(name) { try { await srv('setkey', { name, value: '' }); SRV.has[name] = false; renderModal(); } catch { toast(t('err_generic')); } }
 function accountHTML() {
   if (!ONLINE || !SRV.ok) return '';
-  const row = (name, label) => { const local = LS.get(name === 'gemini' ? 'gkey' : 'ckey', ''); return `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13.5px">${esc(t(local ? 'key_local' : SRV.has[name] ? 'key_srv' : 'key_none', { n: label }))}</span><div class="row">${local ? `<button type="button" class="btn sm" data-act="movekey" data-n="${name}">${icon('check', 15)}${esc(t('key_move'))}</button>` : ''}${SRV.has[name] ? `<button type="button" class="btn sm danger" data-act="dropkey" data-n="${name}"><span>${esc(t('key_del'))}</span></button>` : ''}</div></div>`; };
-  return `<div class="plan"><h3>${esc(t('acc'))}</h3><div class="row"><span style="font-size:14px">${esc(SRV.email)}</span><span class="sp"></span><button type="button" class="btn sm" data-act="signout">${esc(t('acc_out'))}</button></div>${row('gemini', 'Gemini')}${row('claude', 'Claude')}<div class="field"><label class="lbl" for="acc-pw">${esc(t('pw_new'))}</label><div class="row"><input type="password" id="acc-pw" autocomplete="new-password" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-act="setpw">${esc(t('pw_save'))}</button></div></div></div>`;
+  const row = (name, label) => { const local = LS.get(KEY_LS[name], ''); return `<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13.5px">${esc(t(local ? 'key_local' : SRV.has[name] ? 'key_srv' : 'key_none', { n: label }))}</span><div class="row">${local ? `<button type="button" class="btn sm" data-act="movekey" data-n="${name}">${icon('check', 15)}${esc(t('key_move'))}</button>` : ''}${SRV.has[name] ? `<button type="button" class="btn sm danger" data-act="dropkey" data-n="${name}"><span>${esc(t('key_del'))}</span></button>` : ''}</div></div>`; };
+  return `<div class="plan"><h3>${esc(t('acc'))}</h3><div class="row"><span style="font-size:14px">${esc(SRV.email)}</span><span class="sp"></span><button type="button" class="btn sm" data-act="signout">${esc(t('acc_out'))}</button></div>${row('gemini', 'Gemini')}${row('claude', 'Claude')}${row('openai', 'OpenAI')}<div class="field"><label class="lbl" for="acc-pw">${esc(t('pw_new'))}</label><div class="row"><input type="password" id="acc-pw" autocomplete="new-password" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-act="setpw">${esc(t('pw_save'))}</button></div></div></div>`;
 }
 const b64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(blob); });
 function b64ToBlob(data, type) { const bin = atob(data); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type || 'image/png' }); }
@@ -1032,7 +1043,86 @@ async function aiText(prompt, { images = [], signal, json = false, urlContext = 
   if (!txt) throw { code: cand.finishReason === 'SAFETY' ? 'refused' : 'empty_completion' };
   return txt;
 }
+/* ---- OpenAI GPT Image: needs an OpenAI API key (platform.openai.com); a ChatGPT Plus subscription does not include API use ---- */
+const OA_FALLBACK = { pro: 'gpt-image-2.6-sunburst', fast: 'gpt-image-2.6-flare' };
+async function listOpenAIModels(key) {
+  const r = await fetch('https://api.openai.com/v1/models', { headers: { authorization: 'Bearer ' + key } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw oaErr(r.status, d);
+  return arr(d.data).map(m => String(m.id)).filter(id => /^(gpt-image|chatgpt-image)/.test(id)).sort();
+}
+// OpenAI retires image models often, so pick from what the key can use today: the newest GPT Image family,
+// its detail model (Sunburst) for best quality and its speed model (Flare) for fast
+function bestOpenAIModel(list, fast) {
+  const ver = id => parseFloat((id.match(/^gpt-image-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
+  const base = list.filter(id => /^gpt-image-\d/.test(id) && !/-\d{4}-\d{2}-\d{2}$/.test(id));
+  if (!base.length) return fast ? OA_FALLBACK.fast : OA_FALLBACK.pro;
+  const top = Math.max(...base.map(ver)), fam = base.filter(id => ver(id) === top), pick = re => fam.find(id => re.test(id));
+  return (fast ? pick(/flare/) || pick(/mini/) : pick(/sunburst/)) || fam.filter(id => !/mini|flare/.test(id)).sort((a, b) => a.length - b.length)[0] || fam[0];
+}
+async function openaiModel(fast) {
+  const c = AI.cfg; if (c.omodel) return c.omodel;
+  let list = LS.get('omodels', null);
+  if (!list) { try { list = await listOpenAIModels(c.okey); LS.set('omodels', list); } catch { list = []; } }
+  return bestOpenAIModel(list, fast);
+}
+function oaErr(status, d) {
+  const e = (d && d.error) || {}, msg = String(e.message || (typeof e === 'string' ? e : '') || ''), code = String(e.code || e.type || '');
+  if (/verif/i.test(msg)) return { code: 'oa_verify', message: msg };
+  if (/insufficient_quota|billing|hard limit/i.test(code + ' ' + msg)) return { code: 'oa_billing', message: msg };
+  if (/moderation_blocked|content_policy|safety system/i.test(code + ' ' + msg)) return { code: 'refused', message: msg };
+  return httpErr(status, msg);
+}
+// sizes to ask for: the exact shape (sides in multiples of 16), then the nearest classic size if the model refuses it
+function oaSizes(aspect) {
+  const [w, h] = String(aspect || '4:5').split(':').map(Number), r = w > 0 && h > 0 ? w / h : 0.8;
+  const classic = r > 1.15 ? '1536x1024' : r < 0.87 ? '1024x1536' : '1024x1024';
+  if (r > 0.97 && r < 1.03) return [classic];
+  const r16 = x => Math.max(16, Math.round(x / 16) * 16), custom = r >= 1 ? `1536x${r16(1536 / r)}` : `${r16(1536 * r)}x1536`;
+  return [custom, classic];
+}
+// centre-crop to the asked shape, so callers get the same aspect as from Gemini
+async function cropTo(blob, aspect) {
+  const [w, h] = String(aspect || '').split(':').map(Number); if (!(w > 0 && h > 0)) return blob;
+  const im = await decode(blob), want = w / h, have = im.width / im.height;
+  if (Math.abs(have - want) / want < 0.01) return blob;
+  let sw = im.width, sh = im.height; if (have > want) sw = Math.round(sh * want); else sh = Math.round(sw / want);
+  const cv = document.createElement('canvas'); cv.width = sw; cv.height = sh;
+  cv.getContext('2d').drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, 0, sw, sh);
+  return (await new Promise(r => cv.toBlob(r, 'image/png'))) || blob;
+}
+async function aiImageOpenAI(prompt, aspect, signal, refImgs = [], opts = {}) {
+  const c = AI.cfg; if (!c.okey) throw { code: 'no_key' };
+  const fast = !opts.pro || c.iq === 'fast', model = await openaiModel(fast), quality = fast ? 'medium' : 'high', auth = { authorization: 'Bearer ' + c.okey };
+  const ext = b => /png/.test(b.type) ? 'png' : /webp/.test(b.type) ? 'webp' : 'jpg';
+  const send = async (size, fidelity) => {
+    let r;
+    if (refImgs.length) { // reference images (the real app screenshot, style examples) go to the edits endpoint
+      const fd = new FormData(); fd.append('model', model); fd.append('prompt', prompt); fd.append('size', size); fd.append('quality', quality); fd.append('n', '1');
+      if (fidelity) fd.append('input_fidelity', 'high');
+      refImgs.slice(0, 16).forEach((b, i) => fd.append('image[]', b, `ref${i + 1}.${ext(b)}`));
+      r = await fetchRetry('https://api.openai.com/v1/images/edits', { method: 'POST', signal, headers: auth, body: fd });
+    } else r = await fetchRetry('https://api.openai.com/v1/images/generations', { method: 'POST', signal, headers: Object.assign({ 'content-type': 'application/json' }, auth), body: JSON.stringify({ model, prompt, size, quality, n: 1 }) });
+    return [r, await r.json().catch(() => ({}))];
+  };
+  const msgOf = d => String((d && d.error && d.error.message) || '');
+  let r, d, fid = refImgs.length > 0;
+  for (const size of oaSizes(aspect)) {
+    [r, d] = await send(size, fid);
+    if (!r.ok && r.status === 400 && fid && /input_fidelity/i.test(msgOf(d))) { fid = false; [r, d] = await send(size, false); }
+    if (r.ok || r.status !== 400 || !/size|dimension|resolution/i.test(msgOf(d))) break;
+  }
+  // the model was retired or isn't open to this key: forget the choice and pick again once
+  if (!r.ok && !opts._again && (r.status === 404 || /model/i.test(msgOf(d)) && /not (found|exist|available|supported)|does not have access|deprecated|retired/i.test(msgOf(d)))) {
+    LS.set('omodels', null); if (c.omodel) LS.set('omodel', '');
+    return aiImageOpenAI(prompt, aspect, signal, refImgs, Object.assign({}, opts, { _again: true }));
+  }
+  if (!r.ok) throw oaErr(r.status, d);
+  const one = arr(d.data)[0]; if (!one || !one.b64_json) throw { code: 'no_image' };
+  return cropTo(b64ToBlob(one.b64_json, 'image/' + (d.output_format || 'png')), aspect);
+}
 async function aiImage(prompt, aspect, signal, refImgs = [], opts = {}) {
+  if (AI.cfg.iprov === 'openai') return aiImageOpenAI(prompt, aspect, signal, refImgs, opts);
   const c = AI.cfg; if (!c.gkey) throw { code: 'no_key' };
   const pro = !!opts.pro && c.iq !== 'fast' && !c.imodel && Date.now() - (+LS.get('nopro', 0) || 0) > 86400000;
   const model = await geminiModel(pro ? 'imagepro' : 'image'), isPro = pro && /pro/.test(model);
@@ -1075,6 +1165,8 @@ function errText(e) {
   if (c === 'no_key') return t('err_nokey');
   if (c === 'model_paid') return t('err_model_paid', { m: e.message });
   if (c === 'img_paid') return t('err_img_paid', { m: e.message });
+  if (c === 'oa_verify') return t('err_oa_verify');
+  if (c === 'oa_billing') return t('err_oa_billing');
   if (c === 'day_quota') return t('err_day', { m: e.message });
   if (c === 'auth') m = t('err_auth');
   else if (c === 'rate_limited') m = t('err_rate');
@@ -2038,7 +2130,7 @@ async function drawArt(id) {
   const b = brandOf(e.c), c = AI.cfg, it = e.it, aspect = it.aspect || '4:5';
   try {
     if (it.full) {
-      if (!c.gkey) throw { code: 'no_key' };
+      if (!c.img) throw { code: 'no_key' };
       const shots = arr(b.photos), useShot = isProductBrand(b) && shots.length;
       if (useShot && !it.shotRef) it.shotRef = await bestShot(it, b);
       const shotB = useShot && it.shotRef ? await refBlob(it.shotRef) : null;
@@ -2048,7 +2140,7 @@ async function drawArt(id) {
       const blob = await drawChecked(fp, aspect, refs, bl => checkDesign(bl, it, b, e.c.type), 'The art director reviewed a first attempt.');
       const img = await storeImage(blob); it.gen = img.url; it.pic = img.url; it.layout = 'raw'; it.logoOver = logoOver; return;
     }
-    if (c.engine === 'photo' && c.gkey) {
+    if (c.engine === 'photo' && c.img) {
       const refs = await refBlobs(arr(b.styleRefs).map(r => r.url), 3);
       const pp = photoPrompt(it, b, refs.length, aspect);
       const blob = await drawChecked(pp, aspect, refs, checkPhoto, 'The photo editor reviewed a first attempt.');
@@ -2063,7 +2155,7 @@ async function drawArt(id) {
 /* ================= generation ================= */
 function defBrief(type) {
   const s = LS.get('brief_' + type, {});
-  return { type, offer: '', notes: '', lang: '', goal: s.goal || 'sales', channel: CHANNELS[type].includes(s.channel) ? s.channel : CHANNELS[type][0], count: COUNTS[type].includes(+s.count) ? +s.count : DEF_COUNT[type], plan: s.plan !== false, planStart: ymd(addDays(new Date(), 1)), every: s.every || '2', time: s.time || '12:30', platforms: arr(s.platforms).length ? s.platforms.slice() : ['ig', 'fb'], mode: isProductBrand(curBrand()) ? (s.pmode || 'product') : ((s.mode || (AI.cfg.gkey ? 'full' : 'layout')) === 'full' ? 'full' : 'layout'), style: LS.get('artstyle', 'auto'), refs: [] };
+  return { type, offer: '', notes: '', lang: '', goal: s.goal || 'sales', channel: CHANNELS[type].includes(s.channel) ? s.channel : CHANNELS[type][0], count: COUNTS[type].includes(+s.count) ? +s.count : DEF_COUNT[type], plan: s.plan !== false, planStart: ymd(addDays(new Date(), 1)), every: s.every || '2', time: s.time || '12:30', platforms: arr(s.platforms).length ? s.platforms.slice() : ['ig', 'fb'], mode: isProductBrand(curBrand()) ? (s.pmode || 'product') : ((s.mode || (AI.cfg.img ? 'full' : 'layout')) === 'full' ? 'full' : 'layout'), style: LS.get('artstyle', 'auto'), refs: [] };
 }
 function planPosts(list, br) {
   list.forEach(p => { p.time = br.time || '12:30'; p.channels = arr(br.platforms).slice(); });
@@ -2316,7 +2408,7 @@ function creationHTML() {
   const c = S.creations.find(x => x.id === S.creationId);
   if (!c) { S.view = 'home'; return homeHTML(); }
   const date = new Date(c.createdAt).toLocaleString(loc(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const actions = c.pending ? '' : `<button type="button" class="btn danger" data-act="delcreation" data-id="${esc(c.id)}">${icon('trash', 16)}<span>${esc(S.armed === 'c:' + c.id ? t('confirm_del') : t('del'))}</span></button>${(c.type === 'ads' || c.type === 'social') && AI.cfg.gkey && c.items.some(x => !x.full) ? `<button type="button" class="btn" data-act="allfull" data-id="${esc(c.id)}">${icon('spark', 16)}${esc(t('all_full'))}</button>` : ''}<button type="button" class="cta sm" data-act="more" data-id="${esc(c.id)}">${icon('spark', 18)}${esc(t('more'))}</button>`;
+  const actions = c.pending ? '' : `<button type="button" class="btn danger" data-act="delcreation" data-id="${esc(c.id)}">${icon('trash', 16)}<span>${esc(S.armed === 'c:' + c.id ? t('confirm_del') : t('del'))}</span></button>${(c.type === 'ads' || c.type === 'social') && AI.cfg.img && c.items.some(x => !x.full) ? `<button type="button" class="btn" data-act="allfull" data-id="${esc(c.id)}">${icon('spark', 16)}${esc(t('all_full'))}</button>` : ''}<button type="button" class="cta sm" data-act="more" data-id="${esc(c.id)}">${icon('spark', 18)}${esc(t('more'))}</button>`;
   let body = '';
   if (c.pending) body = `<div class="card">${progressHTML(c.type)}</div>`;
   else if (c.type === 'ads' || c.type === 'social') body = `<div class="tiles">${c.items.map(it => tileHTML(it, c, c.type)).join('')}</div>`;
@@ -2585,7 +2677,7 @@ function createModal() {
     <div class="field"><label class="lbl" for="cf-notes">${esc(t('notes'))}</label><input type="text" id="cf-notes" value="${esc(br.notes)}" placeholder="${esc(t('notes_ph'))}"></div>
     ${type === 'ads' || type === 'social' ? `<div class="field"><span class="lbl">${esc(t('look_mode'))}</span><div class="chips" role="group">${isProductBrand(curBrand()) ? `<button type="button" class="chip" data-act="cmode" data-m="product" aria-pressed="${br.mode === 'product'}">${esc(t('mode_product'))}</button>` : ''}<button type="button" class="chip" data-act="cmode" data-m="layout" aria-pressed="${br.mode === 'layout'}">${esc(t('mode_layout'))}</button><button type="button" class="chip" data-act="cmode" data-m="full" aria-pressed="${br.mode === 'full'}">${esc(t('mode_full'))}</button></div></div>
     <div class="field"><span class="lbl">${esc(t('art_style'))}</span><div class="chips" role="group">${[['auto', 'sty_auto'], ['3d', 'sty_3d'], ['photo', 'sty_photo'], ['illus', 'sty_illus']].map(([k, l]) => `<button type="button" class="chip" data-act="cstyle" data-s="${k}" aria-pressed="${(br.style || 'auto') === k}">${esc(t(l))}</button>`).join('')}</div></div>
-    ${br.mode === 'full' ? `<div class="plan"><span class="lbl">${esc(t('refs_lbl'))}</span><div class="shots">${arr(br.refs).map((r, i) => `<div class="shot"><img src="${esc(fileURL(r))}" alt=""><button type="button" data-act="rmcref" data-i="${i}" aria-label="${esc(t('del'))}">${icon('x', 13)}</button></div>`).join('')}<label class="addtile up">${icon('plus', 18)}<input type="file" accept="image/*" multiple id="cf-refs" aria-label="${esc(t('refs_lbl'))}"></label></div><p class="muted" style="font-size:12.5px">${esc(t('refs_hint'))}</p>${AI.cfg.gkey ? '' : `<div class="note err">${esc(t('need_gkey_full'))}</div>`}</div>` : ''}` : ''}
+    ${br.mode === 'full' ? `<div class="plan"><span class="lbl">${esc(t('refs_lbl'))}</span><div class="shots">${arr(br.refs).map((r, i) => `<div class="shot"><img src="${esc(fileURL(r))}" alt=""><button type="button" data-act="rmcref" data-i="${i}" aria-label="${esc(t('del'))}">${icon('x', 13)}</button></div>`).join('')}<label class="addtile up">${icon('plus', 18)}<input type="file" accept="image/*" multiple id="cf-refs" aria-label="${esc(t('refs_lbl'))}"></label></div><p class="muted" style="font-size:12.5px">${esc(t('refs_hint'))}</p>${AI.cfg.img ? '' : `<div class="note err">${esc(t('need_gkey_full'))}</div>`}</div>` : ''}` : ''}
     ${type === 'social' ? `<div class="plan">
       <label class="check"><input type="checkbox" id="cf-plan" ${br.plan ? 'checked' : ''}> ${esc(t('plan'))}</label>
       <div class="grid2"><div class="field"><label class="lbl" for="cf-start">${esc(t('plan_from'))}</label><input type="date" id="cf-start" value="${esc(br.planStart)}"></div>
@@ -2652,7 +2744,7 @@ function readCreateForm() {
 }
 function picksHTML(it, b) {
   const photos = arr(b && b.photos).concat(arr(b && b._temp));
-  const cur = it.pic || 'art', photoEng = AI.cfg.engine === 'photo' && AI.cfg.gkey;
+  const cur = it.pic || 'art', photoEng = AI.cfg.engine === 'photo' && AI.cfg.img;
   return `<button type="button" class="pick wide" data-act="pic" data-id="${esc(it.id)}" data-pic="art" aria-pressed="${cur === 'art' || (it.gen && cur === it.gen)}">${it._drawing ? '<span class="spin"></span>' : esc(t(it.full ? 'l_raw' : photoEng ? 'ai_photo' : 'art'))}</button>
     <button type="button" class="pick" data-act="pic" data-id="${esc(it.id)}" data-pic="none" aria-pressed="${cur === 'none'}" aria-label="${esc(t('none'))}" title="${esc(t('none'))}">${icon('x', 18)}</button>
     ${photos.map(p => `<button type="button" class="pick" data-act="pic" data-id="${esc(it.id)}" data-pic="${esc(p.url)}" aria-pressed="${cur === p.url}"><img src="${esc(fileURL(p.url))}" alt=""></button>`).join('')}
@@ -2713,9 +2805,9 @@ function itemModal(id) {
         <div class="field"><label class="lbl" for="ed-hl">${esc(t('highlight'))}</label><input type="text" id="ed-hl" data-ef="highlight" data-id="${esc(id)}" value="${esc(it.highlight || '')}"></div>
         <div class="field"><label class="lbl" for="ed-s">${esc(t('subhead'))}</label><textarea id="ed-s" rows="2" data-ef="subhead" data-id="${esc(id)}">${esc(it.subhead)}</textarea></div>
         <div class="field"><label class="lbl" for="ed-c">${esc(t('cta'))}</label><input type="text" id="ed-c" data-ef="cta" data-id="${esc(id)}" value="${esc(it.cta)}"></div></div>
-      <div class="edsec"><span class="lbl">${esc(t('layout'))}</span>${layoutChips}</div>${imageSec}${`<div class="edsec"><details${it.full ? ' open' : ''}><summary>${esc(t('img_prompt_lbl'))}</summary><div class="field" style="margin-top:8px"><textarea id="ed-ip" rows="7" aria-label="${esc(t('img_prompt_lbl'))}" data-ef="${it.full ? 'fullAdPrompt' : 'imagePrompt'}" data-id="${esc(id)}">${esc(it.full ? it.fullAdPrompt : it.imagePrompt)}</textarea></div>${it.full ? `<p class="muted" style="font-size:12.5px;margin-top:6px">${esc(t('raw_hint'))}</p>` : ''}<div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-act="redraw" data-id="${esc(id)}">${icon('refresh', 15)}${esc(t('redraw'))}</button>${!it.full && AI.cfg.gkey ? `<button type="button" class="btn sm" data-act="tofull" data-id="${esc(id)}">${icon('spark', 15)}${esc(t('to_full'))}</button>` : ''}</div></details></div>`}
+      <div class="edsec"><span class="lbl">${esc(t('layout'))}</span>${layoutChips}</div>${imageSec}${`<div class="edsec"><details${it.full ? ' open' : ''}><summary>${esc(t('img_prompt_lbl'))}</summary><div class="field" style="margin-top:8px"><textarea id="ed-ip" rows="7" aria-label="${esc(t('img_prompt_lbl'))}" data-ef="${it.full ? 'fullAdPrompt' : 'imagePrompt'}" data-id="${esc(id)}">${esc(it.full ? it.fullAdPrompt : it.imagePrompt)}</textarea></div>${it.full ? `<p class="muted" style="font-size:12.5px;margin-top:6px">${esc(t('raw_hint'))}</p>` : ''}<div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-act="redraw" data-id="${esc(id)}">${icon('refresh', 15)}${esc(t('redraw'))}</button>${!it.full && AI.cfg.img ? `<button type="button" class="btn sm" data-act="tofull" data-id="${esc(id)}">${icon('spark', 15)}${esc(t('to_full'))}</button>` : ''}</div></details></div>`}
       ${it.primaryText ? `<div class="edsec"><span class="lbl">${esc(t('primary'))}</span><div class="textbox">${esc(it.primaryText)}</div><div>${copyBtn(it.primaryText)}</div></div>` : ''}
-      ${`<div class="edsec"><details${it.full ? ' open' : ''}><summary>${esc(t('img_prompt_lbl'))}</summary><div class="field" style="margin-top:8px"><textarea id="ed-ip" rows="7" aria-label="${esc(t('img_prompt_lbl'))}" data-ef="${it.full ? 'fullAdPrompt' : 'imagePrompt'}" data-id="${esc(id)}">${esc(it.full ? it.fullAdPrompt : it.imagePrompt)}</textarea></div>${it.full ? `<p class="muted" style="font-size:12.5px;margin-top:6px">${esc(t('raw_hint'))}</p>` : ''}<div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-act="redraw" data-id="${esc(id)}">${icon('refresh', 15)}${esc(t('redraw'))}</button>${!it.full && AI.cfg.gkey ? `<button type="button" class="btn sm" data-act="tofull" data-id="${esc(id)}">${icon('spark', 15)}${esc(t('to_full'))}</button>` : ''}</div></details></div>`}`;
+      ${`<div class="edsec"><details${it.full ? ' open' : ''}><summary>${esc(t('img_prompt_lbl'))}</summary><div class="field" style="margin-top:8px"><textarea id="ed-ip" rows="7" aria-label="${esc(t('img_prompt_lbl'))}" data-ef="${it.full ? 'fullAdPrompt' : 'imagePrompt'}" data-id="${esc(id)}">${esc(it.full ? it.fullAdPrompt : it.imagePrompt)}</textarea></div>${it.full ? `<p class="muted" style="font-size:12.5px;margin-top:6px">${esc(t('raw_hint'))}</p>` : ''}<div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-act="redraw" data-id="${esc(id)}">${icon('refresh', 15)}${esc(t('redraw'))}</button>${!it.full && AI.cfg.img ? `<button type="button" class="btn sm" data-act="tofull" data-id="${esc(id)}">${icon('spark', 15)}${esc(t('to_full'))}</button>` : ''}</div></details></div>`}`;
   } else {
     const st = it.status || 'draft';
     const capFull = it.caption + (arr(it.hashtags).length ? '\n\n' + it.hashtags.map(h => '#' + h).join(' ') : '');
@@ -2747,20 +2839,27 @@ function itemModal(id) {
 function settingsBody() {
   const c = AI.cfg, gm = LS.get('gmodels', []) || [];
   const textModels = gm.filter(m => /gemini/.test(m) && !/image|tts|audio|live|embedding|aqa/.test(m));
-  const imgModels = gm.filter(m => /image/.test(m));
-  const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+  const imgModels = gm.filter(m => /image/.test(m)), om = arr(LS.get('omodels', [])).filter(m => /^gpt-image/.test(m));
+  const opt =(v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
   return `<div class="field"><span class="lbl">${esc(t('language'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="lang" data-l="lt" aria-pressed="${S.lang === 'lt'}">Lietuvių</button><button type="button" class="chip" data-act="lang" data-l="en" aria-pressed="${S.lang === 'en'}">English</button></div></div>
     ${accountHTML()}
     <div class="plan"><h3>${esc(t('ai'))}</h3>
       <div class="field"><span class="lbl">${esc(t('prov'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="prov" data-p="gemini" aria-pressed="${c.prov === 'gemini'}">${esc(t('prov_gemini'))}</button><button type="button" class="chip" data-act="prov" data-p="claude" aria-pressed="${c.prov === 'claude'}">${esc(t('prov_claude'))}</button></div></div>
       <div class="field"><label class="lbl" for="set-gkey">${esc(t('gkey'))} · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${esc(t('get_key'))}</a></label><input type="password" id="set-gkey" data-set="gkey" value="${esc(LS.get('gkey', ''))}" placeholder="${SRV.ok && SRV.has.gemini ? esc(t('key_on_srv')) : ''}" autocomplete="off" spellcheck="false"></div>
       ${c.prov === 'gemini' ? `<div class="grid2"><div class="field"><label class="lbl" for="set-tmodel">${esc(t('tmodel'))}</label><select id="set-tmodel" data-set="tmodel">${opt('', t('auto') + (gm.length ? ' (' + bestModel(gm, 'text') + ')' : ''), c.tmodel)}${textModels.map(m => opt(m, /-pro/.test(m) ? m + ' (' + t('paid_only') + ')' : m, c.tmodel)).join('')}</select></div>
-        <div class="field"><label class="lbl" for="set-imodel">${esc(t('imodel'))}</label><select id="set-imodel" data-set="imodel">${opt('', t('auto') + (gm.length ? ' (' + bestModel(gm, 'image') + ')' : ''), c.imodel)}${imgModels.map(m => opt(m, m, c.imodel)).join('')}</select></div></div>
-      <div class="field"><label class="lbl" for="set-iq">${esc(t('iq'))}</label><select id="set-iq" data-set="iq">${opt('pro', t('iq_pro'), c.iq)}${opt('fast', t('iq_fast'), c.iq)}</select><p class="muted" style="font-size:12.5px">${esc(t('iq_note'))}</p></div>` : ''}
+        ${c.iprov === 'gemini' ? `<div class="field"><label class="lbl" for="set-imodel">${esc(t('imodel'))}</label><select id="set-imodel" data-set="imodel">${opt('', t('auto') + (gm.length ? ' (' + bestModel(gm, 'image') + ')' : ''), c.imodel)}${imgModels.map(m => opt(m, m, c.imodel)).join('')}</select></div>` : ''}</div>
+      ${c.iprov === 'gemini' ? `<div class="field"><label class="lbl" for="set-iq">${esc(t('iq'))}</label><select id="set-iq" data-set="iq">${opt('pro', t('iq_pro'), c.iq)}${opt('fast', t('iq_fast'), c.iq)}</select><p class="muted" style="font-size:12.5px">${esc(t('iq_note'))}</p></div>` : ''}` : ''}
       ${c.prov === 'claude' ? `<div class="field"><label class="lbl" for="set-ckey">${esc(t('ckey'))} · <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">${esc(t('get_key'))}</a></label><input type="password" id="set-ckey" data-set="ckey" value="${esc(LS.get('ckey', ''))}" placeholder="${SRV.ok && SRV.has.claude ? esc(t('key_on_srv')) : ''}" autocomplete="off" spellcheck="false"></div>
         <div class="field"><label class="lbl" for="set-cmodel">${esc(t('cmodel'))}</label><select id="set-cmodel" data-set="cmodel">${CLAUDE_MODELS.map(([v, l]) => opt(v, l, c.cmodel)).join('')}</select></div>` : ''}
       <div class="row"><button type="button" class="btn sm" data-act="testai">${esc(t('test'))}</button><span class="muted" id="testOut" style="font-size:13px"></span></div>
       <p class="muted" style="font-size:12.5px">${esc(t('key_note'))}</p></div>
+    <div class="plan"><h3>${esc(t('img_h'))}</h3>
+      <div class="field"><span class="lbl">${esc(t('iprov'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="iprov" data-p="gemini" aria-pressed="${c.iprov === 'gemini'}">${esc(t('iprov_gemini'))}</button><button type="button" class="chip" data-act="iprov" data-p="openai" aria-pressed="${c.iprov === 'openai'}">${esc(t('iprov_openai'))}</button></div></div>
+      ${c.iprov === 'openai' ? `<div class="field"><label class="lbl" for="set-okey">${esc(t('okey'))} · <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">${esc(t('get_key'))}</a></label><input type="password" id="set-okey" data-set="okey" value="${esc(LS.get('okey', ''))}" placeholder="${SRV.ok && SRV.has.openai ? esc(t('key_on_srv')) : ''}" autocomplete="off" spellcheck="false"></div>
+      <div class="grid2"><div class="field"><label class="lbl" for="set-omodel">${esc(t('imodel'))}</label><select id="set-omodel" data-set="omodel">${opt('', t('auto') + ' (' + bestOpenAIModel(om, c.iq === 'fast') + ')', c.omodel)}${om.map(m => opt(m, m, c.omodel)).join('')}</select></div>
+        <div class="field"><label class="lbl" for="set-oiq">${esc(t('iq'))}</label><select id="set-oiq" data-set="iq">${opt('pro', t('oiq_pro'), c.iq)}${opt('fast', t('oiq_fast'), c.iq)}</select></div></div>
+      <div class="row"><button type="button" class="btn sm" data-act="testoa">${esc(t('test'))}</button><span class="muted" id="testOa" style="font-size:13px"></span></div>
+      <p class="muted" style="font-size:12.5px">${esc(t('oa_note'))}</p>` : `<p class="muted" style="font-size:12.5px">${esc(t('iprov_gemini_note'))}</p>`}</div>
     <div class="field"><span class="lbl">${esc(t('engine'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="engine" data-e="art" aria-pressed="${c.engine !== 'photo'}">${esc(t('eng_art'))}</button><button type="button" class="chip" data-act="engine" data-e="photo" aria-pressed="${c.engine === 'photo'}">${esc(t('eng_photo'))}</button></div><p class="muted" style="font-size:12.5px">${esc(t('eng_photo_hint'))}</p></div>
     ${metaSettingsHTML()}
     <div class="field"><span class="lbl">${esc(t('data'))}</span><p class="muted" style="font-size:13.5px">${esc(t('data_note'))}</p>
@@ -2775,6 +2874,16 @@ async function testAI() {
     const o = $('#testOut'); renderModal(); const o2 = $('#testOut'); if (o2) o2.textContent = t('test_ok', { m: model });
     void o;
   } catch (e) { const o = $('#testOut'); if (o) o.textContent = errText(e); }
+}
+// checks the OpenAI key by listing its models (free), instead of drawing a paid test image
+async function testOA() {
+  const out = $('#testOa'); if (out) out.textContent = t('testing');
+  try {
+    const c = AI.cfg; if (!c.okey) throw { code: 'no_key' };
+    const list = await listOpenAIModels(c.okey); LS.set('omodels', list);
+    if (!list.some(id => /^gpt-image/.test(id))) throw { code: 'oa_noimg' };
+    const m = await openaiModel(c.iq === 'fast'); renderModal(); const o = $('#testOa'); if (o) o.textContent = t('test_oa_ok', { m });
+  } catch (e) { const o = $('#testOa'); if (o) o.textContent = e && e.code === 'oa_noimg' ? t('err_oa_noimg') : errText(e); }
 }
 async function exportData() {
   const files = Store.mode === 'idb' ? await DB.all('files') : [];
@@ -3017,7 +3126,7 @@ async function genSceneImage(id, i) {
   if (!sc || sc._drawing) return;
   sc._drawing = true; sc.artErr = false; vRefreshScene(id, i);
   try {
-    if (c.engine === 'photo' && c.gkey) {
+    if (c.engine === 'photo' && c.img) {
       const refs = await refBlobs(arr(b.styleRefs).map(r => r.url), 3);
       const blob = await aiImage(photoPrompt({ imagePrompt: sc.imagePrompt || '', hook: sc.visual }, b, refs.length, aspect), aspect, null, refs);
       const img = await storeImage(blob); sc.pic = img.url; sc.clip = null;
@@ -3436,7 +3545,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 30;
+const APP_V = 31;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4154,7 +4263,7 @@ document.addEventListener('click', ev => {
     case 'layout': { const e = S.idx.get(d.id); if (e) { e.it.layout = d.l; if (PROD_LAYOUTS.includes(d.l) && e.it.pic === 'art' && !e.it.art) e.it.pic = 'none'; persist(e.c); renderModal(); repaintItem(d.id); } break; }
     case 'pfmt': { const e = S.idx.get(d.id); if (!e) break; e.it.format = d.f; e.it.aspect = d.f === 'reel' ? '9:16' : '4:5'; persist(e.c); renderModal(); break; }
     case 'pic': { const e = S.idx.get(d.id); if (!e) break;
-      if (d.pic === 'art') { const photoEng = (AI.cfg.engine === 'photo' && AI.cfg.gkey) || e.it.full; if (photoEng && e.it.gen) { e.it.pic = e.it.gen; if (e.it.full) e.it.layout = 'raw'; } else if (!photoEng && e.it.art) { e.it.pic = 'art'; } else { queueArt(d.id); break; } }
+      if (d.pic === 'art') { const photoEng = (AI.cfg.engine === 'photo' && AI.cfg.img) || e.it.full; if (photoEng && e.it.gen) { e.it.pic = e.it.gen; if (e.it.full) e.it.layout = 'raw'; } else if (!photoEng && e.it.art) { e.it.pic = 'art'; } else { queueArt(d.id); break; } }
       else { e.it.pic = d.pic; if (e.it.layout === 'ui' && d.pic !== 'none') { refocus(d.id, d.pic); break; } }
       persist(e.c); repaintItem(d.id); break; }
     case 'redraw': { const e = S.idx.get(d.id); if (e) { if (e.c.type === 'ads') e.it.aspect = ASPECT[S.fmt] || '4:5'; e.it.pic = 'art'; delete e.it.shotRef; queueArt(d.id); } break; }
@@ -4209,6 +4318,8 @@ document.addEventListener('click', ev => {
     case 'quality': S.quality = d.q; LS.set('quality', S.quality); renderModal(); break;
     case 'prov': LS.set('prov', d.p); renderModal(); break;
     case 'engine': LS.set('engine', d.e); renderModal(); break;
+    case 'iprov': LS.set('iprov', d.p); renderModal(); break;
+    case 'testoa': testOA(); break;
     case 'testai': testAI(); break;
     case 'export': exportData(); break;
     case 'readsite': readSite(); break;
@@ -4237,7 +4348,7 @@ document.addEventListener('submit', ev => {
 });
 document.addEventListener('input', ev => {
   const el = ev.target, d = el.dataset;
-  if (d.set) { LS.set(d.set, el.value.trim()); if (d.set === 'gkey') LS.set('gmodels', null); return; }
+  if (d.set) { LS.set(d.set, el.value.trim()); if (d.set === 'gkey') LS.set('gmodels', null); if (d.set === 'okey') LS.set('omodels', null); return; }
   if (d.ef) { editField(d.id, d.ef, el.value); return; }
   if (el.id === 'vscrub' && VP.tm) { vpSeek(+el.value / 1000 * VP.tm.total); return; }
   if (d.vf != null && S.modal && S.modal.type === 'video') { const e = S.idx.get(S.modal.id); if (!e) return; const sc = e.it.scenes[+d.i]; sc[d.vf] = el.value; if (d.vf === 'voiceover') { sc.voiceRef = null; sc.voiceDur = 0; } persist(e.c); VP.tm = sceneTimes(e.it); clearTimeout(edT.v); edT.v = setTimeout(vpDraw, 120); return; }
