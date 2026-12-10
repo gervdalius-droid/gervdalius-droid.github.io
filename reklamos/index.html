@@ -3545,7 +3545,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 33;
+const APP_V = 34;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4711,7 +4711,7 @@ Object.assign(DICT.en, {
   q_c_active: 'Waiting', q_c_done: 'Finished', q_c_replied: 'Replied', q_c_unsubscribed: 'Said no', q_c_bounced: 'Bounced', q_c_paused: 'Paused', q_p_search: 'Search email, name or company', q_p_selall: 'Select all shown ({n})', q_p_none: 'Clear selection', q_p_sel: '{n} selected', q_p_del: 'Remove', q_p_pause: 'Pause', q_p_resume: 'Resume', q_p_edit: 'Edit', q_p_del_conf: 'Remove {n} people from this campaign? Their sent-email history stays in the statistics.', q_p_email: 'Email', q_p_name: 'Name', q_p_company: 'Company', q_p_save: 'Save', q_p_cancel: 'Cancel', q_p_bad: 'Check the email address.', q_p_dup: 'This email is already in the campaign.', q_p_done: 'Done: {n}', q_p_more: 'Showing {a} of {b} — search to narrow down',
   q_stats: '{n} people · {s} sent · {r} replied · {u} said no · {b} bounced', q_need_box: 'Add a mailbox first.', q_need_steps: 'Add at least one email with a subject and text.', q_need_people: 'Add people first.',
   q_e_no_password: 'This mailbox has no password saved yet.', q_running_note: 'Runs on the server every 2 minutes — your computer can be off.', q_next: 'next {t}', q_step_n: 'email {n}',
-  q_st_title: 'Statistics', q_st_all: 'All campaigns', q_k_sent: 'Sent', q_k_today: 'today {n}', q_k_open: 'Opened', q_k_opens: '{n} opens in total', q_k_reply: 'Replied', q_k_unsub: 'Said no', q_k_bounce: 'Bounced', q_k_fail: 'Send errors', q_k_wait: 'Waiting',
+  q_st_title: 'Statistics', q_st_all: 'All campaigns', q_k_sent: 'Sent', q_k_today: 'today {n}', q_k_open: 'Opened', q_k_opens: '{n} opens in total', q_k_open_sub: '{o} of {t} tracked emails', q_k_untracked: '{n} sent without tracking (not counted)', q_k_reply: 'Replied', q_k_unsub: 'Said no', q_k_bounce: 'Bounced', q_k_fail: 'Send errors', q_k_wait: 'Waiting',
   q_k_of: 'of {n} people', q_chart: 'Last 14 days', q_l_sent: 'sent', q_l_open: 'opened', q_l_reply: 'replied', q_step_tbl: 'By email', q_th_step: 'Email', q_th_sent: 'Sent', q_th_open: 'Opened', q_th_rate: 'Open rate',
   q_track: 'Count opens (a 1×1 image in each email)', q_open_note: 'Opens are approximate: some mail apps load images automatically (counts too many), others block them (counts too few). Replies are the most reliable signal.', q_opened_at: 'opened {t}', q_no_stats: 'No emails sent yet.',
   q_warm_tip: 'Warm-up tip: start low (5 a day, +3 a day), send only on working days during working hours, and keep the texts short and personal. Replies help the most.'
@@ -4732,7 +4732,7 @@ Object.assign(DICT.lt, {
   q_c_active: 'Laukia', q_c_done: 'Baigė seką', q_c_replied: 'Atsakė', q_c_unsubscribed: 'Atsisakė', q_c_bounced: 'Nepristatyta', q_c_paused: 'Sustabdyta', q_p_search: 'Ieškoti el. pašto, vardo ar įmonės', q_p_selall: 'Pažymėti visus rodomus ({n})', q_p_none: 'Atžymėti', q_p_sel: 'Pažymėta: {n}', q_p_del: 'Pašalinti', q_p_pause: 'Sustabdyti', q_p_resume: 'Tęsti', q_p_edit: 'Taisyti', q_p_del_conf: 'Pašalinti {n} žm. iš kampanijos? Jau išsiųstų laiškų istorija statistikoje liks.', q_p_email: 'El. paštas', q_p_name: 'Vardas', q_p_company: 'Įmonė', q_p_save: 'Išsaugoti', q_p_cancel: 'Atšaukti', q_p_bad: 'Patikrink el. pašto adresą.', q_p_dup: 'Šis el. paštas kampanijoje jau yra.', q_p_done: 'Atlikta: {n}', q_p_more: 'Rodoma {a} iš {b} — ieškok, kad susiaurintum',
   q_stats: '{n} žm. · {s} išsiųsta · {r} atsakė · {u} atsisakė · {b} nepristatyta', q_need_box: 'Pirmiau pridėk pašto dėžutę.', q_need_steps: 'Pridėk bent vieną laišką su tema ir tekstu.', q_need_people: 'Pirmiau pridėk žmonių.',
   q_e_no_password: 'Šiai dėžutei dar neišsaugotas slaptažodis.', q_running_note: 'Veikia serveryje kas 2 min. — kompiuteris gali būti išjungtas.', q_next: 'kitas {t}', q_step_n: '{n} laiškas',
-  q_st_title: 'Statistika', q_st_all: 'Visos kampanijos', q_k_sent: 'Išsiųsta', q_k_today: 'šiandien {n}', q_k_open: 'Atidarė', q_k_opens: 'iš viso atidarymų: {n}', q_k_reply: 'Atsakė', q_k_unsub: 'Atsisakė', q_k_bounce: 'Nepristatyta', q_k_fail: 'Siuntimo klaidos', q_k_wait: 'Laukia',
+  q_st_title: 'Statistika', q_st_all: 'Visos kampanijos', q_k_sent: 'Išsiųsta', q_k_today: 'šiandien {n}', q_k_open: 'Atidarė', q_k_opens: 'iš viso atidarymų: {n}', q_k_open_sub: '{o} iš {t} sekamų laiškų', q_k_untracked: '{n} išsiųsta be sekimo (neskaičiuojama)', q_k_reply: 'Atsakė', q_k_unsub: 'Atsisakė', q_k_bounce: 'Nepristatyta', q_k_fail: 'Siuntimo klaidos', q_k_wait: 'Laukia',
   q_k_of: 'iš {n} žm.', q_chart: 'Paskutinės 14 dienų', q_l_sent: 'išsiųsta', q_l_open: 'atidarė', q_l_reply: 'atsakė', q_step_tbl: 'Pagal laišką', q_th_step: 'Laiškas', q_th_sent: 'Išsiųsta', q_th_open: 'Atidarė', q_th_rate: 'Atidarymų %',
   q_track: 'Skaičiuoti atidarymus (1×1 paveikslėlis laiške)', q_open_note: 'Atidarymai apytiksliai: kai kurios pašto programos paveikslėlius užkrauna pačios (rodo per daug), kitos blokuoja (per mažai). Patikimiausias rodiklis — atsakymai.', q_opened_at: 'atidarė {t}', q_no_stats: 'Laiškų dar neišsiųsta.',
   q_warm_tip: 'Įšildymo patarimas: pradėk nuo mažai (5 per dieną, +3 kasdien), siųsk tik darbo dienomis darbo valandomis, tekstus rašyk trumpus ir asmeniškus. Labiausiai padeda atsakymai.'
@@ -4810,7 +4810,7 @@ function qStatsHTML(st, title) {
   const tile = (k, big, sub, color) => `<div class="ckpi" style="cursor:default"><span>${esc(t(k))}</span><b${color ? ` style="color:${color}"` : ''}>${big}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
   const tiles = [
     tile('q_k_sent', N(st.sent), t('q_k_today', { n: N(st.sent_today) })),
-    tile('q_k_open', pct(st.opened, st.tracked), `${N(st.opened)} / ${N(st.tracked)} · ${t('q_k_opens', { n: N(st.opens) })}`),
+    tile('q_k_open', pct(st.opened, st.tracked), [t('q_k_open_sub', { o: N(st.opened), t: N(st.tracked) }), t('q_k_opens', { n: N(st.opens) }), st.sent > st.tracked ? t('q_k_untracked', { n: N(st.sent - st.tracked) }) : ''].filter(Boolean).join(' · ')),
     tile('q_k_reply', pct(st.replied, contacted), `${N(st.replied)} ${t('q_k_of', { n: N(contacted) })}`, st.replied ? 'var(--good, #1a7f37)' : ''),
     tile('q_k_unsub', pct(st.unsubscribed, contacted), N(st.unsubscribed)),
     tile('q_k_bounce', pct(st.bounced, contacted), N(st.bounced), st.bounced / Math.max(1, contacted) > 0.03 ? 'var(--bad)' : ''),
