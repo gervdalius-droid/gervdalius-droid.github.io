@@ -3545,7 +3545,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 34;
+const APP_V = 35;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4701,7 +4701,7 @@ Object.assign(DICT.en, {
   q_box_hint: 'The password is stored only on the server; Reklamos Studija never shows it again.', q_test_res: 'Sending: {s} · Inbox: {i}',
   q_camps: 'Campaigns', q_new: 'New campaign', q_none: 'No campaigns yet. Create one, paste your list and press Start.', q_name: 'Campaign name', q_box: 'Send from', q_lang: 'Language of the "no" line',
   q_steps: 'Emails in the sequence', q_step: 'Email {n}', q_subject: 'Subject', q_body: 'Text', q_wait: 'Send {d} days after the previous email', q_add_step: 'Add email', q_del_step: 'Remove',
-  q_vars: 'Personalise: {{first_name}}, {{name}}, {{company}}, {{email}} or any column from your file; fallback {{first_name|there}}. Variations: {Hi|Hello} picks one at random for each email.',
+  q_vars: 'Personalise: {{first_name}}, {{name}}, {{company}}, {{email}} or any column from your file; fallback {{first_name|there}}. Variations: {Hi|Hello} picks one at random for each email. Picture: on its own line ![description](https://…/picture.jpg) — best hosted on your own website.',
   q_settings: 'Sending rules', q_ramp: 'Per day: start with {a}, add {b} each day, never more than {c}', q_hours: 'Hours (Vilnius time): from {a} to {b}', q_days: 'Days', q_gap: 'Random pause between emails: {a}–{b} min',
   q_stop: 'Stop the sequence for a person when they reply', q_opt: 'Add the "reply no" line to every email', q_today: 'Today\'s limit: {c} · sent in the last 24 h: {s}',
   q_list: 'People', q_paste: 'Paste emails — one per line: email, name, company (name and company optional)', q_file: 'or choose a CSV file', q_import: 'Add to campaign', q_added: 'Added {n} · skipped {s} (duplicates or invalid)',
@@ -4722,7 +4722,7 @@ Object.assign(DICT.lt, {
   q_box_hint: 'Slaptažodis saugomas tik serveryje; Reklamos Studija jo daugiau nerodo.', q_test_res: 'Siuntimas: {s} · Gauti: {i}',
   q_camps: 'Kampanijos', q_new: 'Nauja kampanija', q_none: 'Kampanijų dar nėra. Sukurk, įklijuok sąrašą ir spausk „Pradėti“.', q_name: 'Kampanijos pavadinimas', q_box: 'Siųsti iš', q_lang: '„Ne“ eilutės kalba',
   q_steps: 'Sekos laiškai', q_step: '{n} laiškas', q_subject: 'Tema', q_body: 'Tekstas', q_wait: 'Siųsti praėjus {d} d. po ankstesnio', q_add_step: 'Pridėti laišką', q_del_step: 'Išimti',
-  q_vars: 'Asmeninimas: {{first_name}}, {{name}}, {{company}}, {{email}} arba bet kuris failo stulpelis; jei tuščia — {{first_name|drauge}}. Variantai: {Labas|Sveiki} — kiekvienam laiškui parenka atsitiktinai.',
+  q_vars: 'Asmeninimas: {{first_name}}, {{name}}, {{company}}, {{email}} arba bet kuris failo stulpelis; jei tuščia — {{first_name|drauge}}. Variantai: {Labas|Sveiki} — kiekvienam laiškui parenka atsitiktinai. Paveikslėlis: atskiroje eilutėje ![aprašymas](https://…/paveikslelis.jpg) — geriausia iš savo svetainės.',
   q_settings: 'Siuntimo taisyklės', q_ramp: 'Per dieną: pradėti nuo {a}, kasdien +{b}, ne daugiau nei {c}', q_hours: 'Valandos (Vilniaus laiku): nuo {a} iki {b}', q_days: 'Dienos', q_gap: 'Atsitiktinė pauzė tarp laiškų: {a}–{b} min.',
   q_stop: 'Sustabdyti seką žmogui, kai jis atsako', q_opt: 'Kiekviename laiške pridėti eilutę „atsakykite ne“', q_today: 'Šiandienos riba: {c} · išsiųsta per 24 val.: {s}',
   q_list: 'Žmonės', q_paste: 'Įklijuok adresus — po vieną eilutėje: el. paštas, vardas, įmonė (vardas ir įmonė nebūtini)', q_file: 'arba pasirink CSV failą', q_import: 'Pridėti į kampaniją', q_added: 'Pridėta {n} · praleista {s} (pasikartoja ar netinkami)',
