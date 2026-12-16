@@ -27,7 +27,7 @@ The tools were built for and tested in his own working furniture workshop, on re
 ## Capabilities and Constraints
 
 - Static site on GitHub Pages (repo gervdalius-droid/gervdalius-droid.github.io). Plain HTML/CSS/JS in `index.html` plus `img/`; no build step.
-- `/reklamos/` and `/p1/` are private sub-apps hosted in the same repo. They must not be linked or mentioned from the portfolio, and their files are not touched.
+- `/launch/` (LAUNCH, formerly Reklamos Studija; `/reklamos/` only redirects to it) and `/p1/` are private sub-apps hosted in the same repo. They must not be linked or mentioned from the portfolio, and their files are not touched.
 - Projects shown: the ones on the previous site (floor plan, ShopFlow, Nesting, quote calculator, cabinet creator, automatic drawings, CNC operator interface, step2xxl, WorxLead, plus the full cut list), with **Whossup replacing CrewCal** everywhere and **worxmax added** (confirmed 2026-11-29).
 - Live links: ShopFlow demo gervdalius-droid.github.io/shopflow/, Whossup https://whossup.app, worxmax https://worxmax.com, WorxLead https://worxlead.lt.
 - All screenshots show sample data and say so.
