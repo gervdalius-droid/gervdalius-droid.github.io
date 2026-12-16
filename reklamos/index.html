@@ -3545,7 +3545,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 38;
+const APP_V = 39;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4114,6 +4114,7 @@ const C_CSS = `
 
 function cStPill(s) { const cls = { replied: 'st-done', meeting: 'st-done', trial: 'st-done', customer: 'st-done', contacted: 'st-scheduled', not_interested: '', do_not_contact: 'late' }[s] || 'st-draft'; return `<span class="lpill ${cls}">${esc(t('c_st_' + s))}</span>`; }
 function cSmtpHTML() {
+  return ''; // company emails go from the sending mailboxes in Outreach (start@), see sqBox()
   if (SRV.has.smtp && !C.smtpOpen) return `<div class="note" style="font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${icon('check', 15)} ${esc(t('c_smtp_ok'))}${SRV.mail ? ` · <b>${esc(t('c_warm', { s: SRV.mail.sent24h, c: SRV.mail.cap, d: SRV.mail.warmDay }))}</b>` : ''} <button type="button" class="link" data-cact="smtptest">${esc(t('c_smtp_test'))}</button><button type="button" class="link" data-cact="smtpopen">${esc(t('l_edit'))}</button></div>`;
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>${icon('email', 16)} ${esc(t('c_smtp_title'))}</h3><p class="muted" style="font-size:13.5px">${esc(t('c_smtp_text'))}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" id="c-smtp" autocomplete="new-password" placeholder="${esc(t('c_smtp_ph'))}" style="max-width:280px"><button type="button" class="cta sm" data-cact="smtpsave">${esc(t('c_smtp_save'))}</button></div></div>`;
@@ -4152,8 +4153,8 @@ function cDetailHTML() {
       <div class="field"><label class="lbl" for="cm-subject">${esc(t('c_subject'))}</label><input type="text" id="cm-subject" value="${esc(comp.subject)}"></div>
       <div class="field"><label class="lbl" for="cm-body">${esc(t('c_body'))}</label><textarea id="cm-body" rows="12" data-lang="${esc(comp.lang)}">${esc(comp.body)}</textarea></div>
       <p class="muted" style="font-size:12.5px;margin:0">${esc(t('c_optout_note'))}</p>
-      ${cQueued(d) ? `<div class="note" style="font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">⏳ <b>${esc(t('sq_in_queue'))}</b>${d.mailbox ? ` · ${esc(d.mailbox)}` : ''}<span class="muted">${esc(t('sq_edit_note'))}</span>${d.status === 'queued' ? `<button type="button" class="btn sm" data-sq="unq">${esc(t('sq_unq'))}</button>` : ''}</div>` : `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="send"${C.sending || !SRV.has.smtp || consentBlock ? ' disabled' : ''} title="${consentBlock ? esc(t('c_e_consent')) : SRV.has.smtp ? '' : esc(t('c_e_no_smtp'))}">${C.sending ? '<span class="spin"></span>' + esc(t('c_sending')) : icon('email', 15) + esc(t('c_send'))}</button>
-        <button type="button" class="btn sm" data-cact="draft">${esc(t('c_draft'))}</button><button type="button" class="btn sm" data-cact="mailto"${consentBlock ? ' disabled' : ''}>${esc(t('c_mailto'))}</button><button type="button" class="link" data-cact="marksent">${esc(t('c_mark_sent'))}</button>${d ? `<button type="button" class="link" data-cact="deldraft" data-id="${esc(d.id)}">${esc(t('c_del_draft'))}</button>` : ''}</div>`}
+      ${cQueued(d) ? `<div class="note" style="font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">⏳ <b>${esc(t('sq_in_queue'))}</b>${d.mailbox ? ` · ${esc(d.mailbox)}` : ''}<span class="muted">${esc(t('sq_edit_note'))}</span>${d.status === 'queued' ? `<button type="button" class="btn sm" data-sq="unq">${esc(t('sq_unq'))}</button>` : ''}</div>` : `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="send"${C.sending || !(sqBox() || {}).has_pass || consentBlock ? ' disabled' : ''} title="${consentBlock ? esc(t('c_e_consent')) : (sqBox() || {}).has_pass ? '' : esc(t('q_e_no_password'))}">${C.sending ? '<span class="spin"></span>' + esc(t('c_sending')) : icon('email', 15) + esc(t('c_send_now', { b: (sqBox() || {}).mailbox || '—' }))}</button>
+        <button type="button" class="btn sm" data-cact="draft">${esc(t('c_draft'))}</button><button type="button" class="link" data-cact="marksent">${esc(t('c_mark_sent'))}</button>${d ? `<button type="button" class="link" data-cact="deldraft" data-id="${esc(d.id)}">${esc(t('c_del_draft'))}</button>` : ''}</div>`}
     </div>`}
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>${esc(t('c_thread'))}</h3>${thread}
       <div class="field"><textarea id="cm-reply" rows="2" placeholder="${esc(t('c_reply_ph'))}"></textarea></div>
@@ -4204,11 +4205,10 @@ document.addEventListener('click', async ev => {
         if (!m.subject || !m.body.trim()) { toast(t('c_e_empty')); break; }
         if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m.to)) { toast(t('c_e_bad_to')); break; }
         C.sending = true; renderMain();
-        const d = await cSaveDraft(co); const r = await srv('mail', { message_id: d.id });
-        C.sending = false;
-        if (r.mail) SRV.mail = r.mail;
+        const d = await cSaveDraft(co); const r = await qSrv('crm_send_now', { message_id: d.id, mailbox: (sqBox() || {}).mailbox });
+        C.sending = false; sqLoad();
         if (r.ok) { const list = C.msgs[co.id], i = list.findIndex(x => x.id === d.id); list[i] = r.message; if (r.company) Object.assign(co, r.company); toast(t('c_sent_ok', { to: r.message.to_email })); }
-        else { toast(r.error === 'no_smtp' ? t('c_e_no_smtp') : r.error === 'daily_cap' ? t('c_e_cap', { n: r.cap }) : r.error === 'do_not_contact' ? t('c_e_dnc') : r.error === 'consent_required' ? t('c_e_consent') : r.error === 'bad_to' ? t('c_e_bad_to') : t('c_e_send', { d: r.detail || r.error || '?' })); await cLoadMsgs(co.id); }
+        else { toast(r.error === 'no_password' ? t('q_e_no_password') : r.error === 'daily_cap' ? t('c_e_cap', { n: r.cap }) : r.error === 'do_not_contact' ? t('c_e_dnc') : r.error === 'consent_required' ? t('c_e_consent') : r.error === 'bad_to' ? t('c_e_bad_to') : t('c_e_send', { d: r.detail || r.error || '?' })); await cLoadMsgs(co.id); }
         renderMain(); break;
       }
       case 'mailto': if (co && !(cNeedsConsent(co) && !(co.data || {}).consent)) { const m = cCompose(); await cSaveDraft(co); const opt = { en: "If this isn't relevant, just reply 'no' and I won't write again.", de: 'Falls kein Interesse besteht, antworten Sie einfach mit „Nein“ – dann schreibe ich nicht wieder.', pl: 'Jeśli to nieaktualne, proszę odpisać „nie” – nie będę więcej pisać.' }[m.lang] || 'Jei neaktualu, tiesiog atsakykite „ne“ ir daugiau nerašysiu.'; const body = /nerašysiu|won't write again|nicht wieder|nie będę więcej/.test(m.body) ? m.body : m.body.replace(/\s+$/, '') + '\n\n' + opt; location.href = `mailto:${encodeURIComponent(m.to)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(body)}`; } break;
@@ -4473,7 +4473,7 @@ Object.assign(C, { f: LS.get('cf2', {}), sort: LS.get('csort', 'name'), dir: LS.
 const cCur = () => C.list.find(c => c.id === C.sel) || (C.cur && C.cur.id === C.sel ? C.cur : null);
 const cRpc = (fn, body) => cApi('POST', 'rpc/' + fn, body);
 const cFArr = k => arr(C.f[k]);
-function cFCount() { const f = C.f; return ['countries', 'regions', 'statuses', 'sources', 'tags'].reduce((n, k) => n + (arr(f[k]).length ? 1 : 0), 0) + ['q', 'city', 'size', 'seg', 'consent', 'due', 'msg'].filter(k => f[k]).length + ['hasEmail', 'hasWebsite', 'hasPhone'].filter(k => f[k] != null).length + (f.minPriority ? 1 : 0); }
+function cFCount() { const f = C.f; return ['countries', 'regions', 'statuses', 'sources', 'tags'].reduce((n, k) => n + (arr(f[k]).length ? 1 : 0), 0) + ['q', 'city', 'size', 'seg', 'consent', 'due', 'msg'].filter(k => f[k]).length + (f.empMin != null || f.empMax != null ? 1 : 0) + ['hasEmail', 'hasWebsite', 'hasPhone'].filter(k => f[k] != null).length + (f.minPriority ? 1 : 0); }
 function cSetF(patch, keep) { C.f = Object.assign({}, C.f, patch); Object.keys(C.f).forEach(k => { const v = C.f[k]; if (v === '' || v == null || (Array.isArray(v) && !v.length)) delete C.f[k]; }); LS.set('cf2', C.f); C.page = 0; if (!keep) { C.checked.clear(); C.allMatch = false; } cQuery(); }
 async function cQuery() {
   if (!ONLINE) return; const seq = ++C.qSeq; C.qBusy = true; if (S.view === 'launch' && L.tab === 'crm' && !C.sel) { const m = $('.cmain'); if (m) m.style.opacity = '.55'; }
@@ -4494,6 +4494,17 @@ const D_CSS = `
 .cdash{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}@media(max-width:980px){.cdash{grid-template-columns:1fr}.cfp:not(.open){display:none}}
 .cfp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .cfp h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.cfp .chk{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:2px 0;cursor:pointer}.cfp .chk em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px}
+.rng2{position:relative;height:30px;margin:2px 4px 0}.rng2 .tr,.rng2 .on{position:absolute;top:13px;height:4px;border-radius:4px}.rng2 .tr{left:0;right:0;background:var(--line)}.rng2 .on{background:var(--ink)}
+.rng2 input[type=range]{position:absolute;left:-4px;right:-4px;top:5px;width:calc(100% + 8px);margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:20px}
+.rng2 input[type=range]::-webkit-slider-runnable-track{background:none}.rng2 input[type=range]::-moz-range-track{background:none}
+.rng2 input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:grab}
+.rng2 input[type=range]::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:grab}
+.rngv{font-size:13.5px;font-weight:700}
+.sqp{display:flex;flex-direction:column;gap:0;border-color:var(--ink)}.sqp .sec{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line)}.sqp .sec:first-of-type{border-top:0}
+.sqp .sec h4{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.sqp .big{font-size:30px;font-weight:800;line-height:1}.sqp input[type=range]{width:100%;accent-color:var(--ink)}
+.sqp .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;align-self:flex-start}.sqp .seg button{all:unset;cursor:pointer;padding:6px 13px;border-radius:99px;font-size:13.5px;font-weight:600}.sqp .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sqp .days{display:flex;gap:4px;flex-wrap:wrap}.sqp .days button{all:unset;cursor:pointer;width:38px;text-align:center;padding:6px 0;border-radius:10px;border:1px solid var(--line);font-size:13px;font-weight:600}.sqp .days button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sqp .nums{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}.sqp .nums input{width:64px}.sqp .sum{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
 .cfp .chips{display:flex;flex-wrap:wrap;gap:6px}.cfp .chip{font-size:12.5px;padding:4px 9px}.cfp select,.cfp input[type=text]{font-size:13.5px}.cfp .rlist{max-height:190px;overflow:auto}
 .cmain{display:flex;flex-direction:column;gap:10px;min-width:0;transition:opacity .15s}
 .ctbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13.5px}
@@ -4518,6 +4529,26 @@ function cKpis() {
   return `<div class="ckpis">${tile('d_kpi_total', k.total, 'kpi', 'all', false)}${tile('d_kpi_email', k.email, 'kpi', 'email', C.f.hasEmail === true, pct(k.email))}${tile('d_kpi_web', k.website, 'kpi', 'web', C.f.hasWebsite === true, pct(k.website))}${tile('d_kpi_phone', k.phone, 'kpi', 'phone', C.f.hasPhone === true, pct(k.phone))}
     ${tile('d_kpi_contacted', k.contacted, 'kpi', 'contacted', false)}${tile('d_kpi_replied', k.replied, 'kpi', 'replied', false)}${tile('d_kpi_customers', k.customers, 'kpi', 'customer', false)}${tile('d_kpi_due', k.due, 'kpi', 'due', C.f.due === 'today')}</div>`;
 }
+// people slider: steps are finer at the small end, where most workshops are
+const PPL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
+const pplIdx = (v, d) => { if (v == null || v === '') return d; const i = PPL.findIndex(x => x >= +v); return i < 0 ? PPL.length - 1 : i; };
+function pplLabel(a, b) { const top = b >= PPL.length - 1; return a <= 0 && top ? t('ppl_any') : a <= 0 ? t('ppl_upto', { b: PPL[b] }) : top ? t('ppl_from', { a: PPL[a] }) : t('ppl_range', { a: PPL[a], b: PPL[b] }); }
+function pplHTML() {
+  const f = C.f, a = pplIdx(f.empMin, 0), b = pplIdx(f.empMax, PPL.length - 1), n = PPL.length - 1;
+  return `<div class="rng2" data-n="${n}"><span class="tr"></span><span class="on" style="left:${a / n * 100}%;right:${100 - b / n * 100}%"></span>
+    <input type="range" min="0" max="${n}" step="1" value="${a}" data-ppl="a" aria-label="${esc(t('ppl_drag'))}"><input type="range" min="0" max="${n}" step="1" value="${b}" data-ppl="b" aria-label="${esc(t('ppl_drag'))}"></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="rngv" id="ppl-v">${esc(pplLabel(a, b))}</span>${f.empMin != null || f.empMax != null ? `<button type="button" class="link" data-cact="ppl-clear">×</button>` : ''}</div>`;
+}
+function pplRead(fix) {
+  const ia = $('[data-ppl="a"]'), ib = $('[data-ppl="b"]'); if (!ia || !ib) return null; let a = +ia.value, b = +ib.value;
+  if (a > b) { if (fix === 'a') a = b; else b = a; ia.value = a; ib.value = b; }
+  const w = $('.rng2'), n = PPL.length - 1, on = w && w.querySelector('.on'); if (on) { on.style.left = a / n * 100 + '%'; on.style.right = 100 - b / n * 100 + '%'; }
+  const v = $('#ppl-v'); if (v) v.textContent = pplLabel(a, b);
+  return [a, b];
+}
+document.addEventListener('input', ev => { const x = ev.target.dataset && ev.target.dataset.ppl; if (x) pplRead(x); });
+document.addEventListener('change', ev => { const x = ev.target.dataset && ev.target.dataset.ppl; if (!x) return; const r = pplRead(x); if (!r) return; const [a, b] = r;
+  cSetF({ size: '', empMin: a > 0 ? PPL[a] : null, empMax: b < PPL.length - 1 ? PPL[b] : null }); });
 function cFilterPanel() {
   const fa = C.facets || {}, f = C.f, ck = (act, v, on, label, n) => `<label class="chk"><input type="checkbox" data-fchk="${act}" value="${esc(v)}"${on ? ' checked' : ''}> ${label}${n != null ? `<em>${Number(n).toLocaleString(loc())}</em>` : ''}</label>`;
   const chip = (act, v, on, label, n) => `<button type="button" class="chip" data-cact="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${label}${n != null ? ` <span class="lpill" style="padding:0 6px">${Number(n).toLocaleString(loc())}</span>` : ''}</button>`;
@@ -4528,7 +4559,7 @@ function cFilterPanel() {
     ${views.length ? `<div><h4>${esc(t('d_views'))}</h4><div class="chips">${views.map((v, i) => `<span class="chip" style="display:inline-flex;gap:6px;align-items:center"><button type="button" class="link" data-cact="view" data-v="${i}">${esc(v.name)}</button><button type="button" class="link" data-cact="viewdel" data-v="${i}" aria-label="×">×</button></span>`).join('')}</div></div>` : ''}
     ${regions.length ? `<div><h4>${esc(t('d_region'))}</h4><div class="rlist">${regions.map(([r, n]) => ck('regions', r, cFArr('regions').includes(r), esc(r), n)).join('')}</div></div>` : ''}
     <div><h4>${esc(t('d_city'))}</h4><input type="text" id="cd-city" value="${esc(f.city || '')}"></div>
-    <div><h4>${esc(t('d_size'))}</h4><div class="chips">${chip('f-size', '', !f.size, esc(t('c_sz_all')))}${['le20', 's5', 's10', 's20', 'big', 'unk'].filter(k => sizes[k]).map(k => chip('f-size', k, f.size === k, esc(t('c_sz_' + k)), sizes[k])).join('')}</div></div>
+    <div><h4>${esc(t('d_size'))}</h4>${pplHTML()}<div class="chips" style="margin-top:8px">${chip('f-size', '', !f.size && f.empMin == null && f.empMax == null, esc(t('c_sz_all')))}${['le20', 's5', 's10', 's20', 'big', 'unk'].filter(k => sizes[k]).map(k => chip('f-size', k, f.size === k, esc(t('c_sz_' + k)), sizes[k])).join('')}</div></div>
     <div><h4>${esc(t('d_contacts'))}</h4>${tri('hasEmail', t('d_email'))}${tri('hasWebsite', t('d_web'))}${tri('hasPhone', t('d_phone'))}</div>
     ${sqMsgFilterHTML()}
     <div><h4>${esc(t('d_status'))}</h4>${C_ST.filter(s => sts[s] || cFArr('statuses').includes(s)).map(s => ck('statuses', s, cFArr('statuses').includes(s), esc(t('c_st_' + s)), sts[s] || 0)).join('')}</div>
@@ -4634,7 +4665,8 @@ document.addEventListener('click', async ev => {
   try {
     switch (a) {
       case 'f-country': { if (!v) { cSetF({ countries: [], regions: [] }); break; } const cur = new Set(cFArr('countries')); if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { if (cur.has(v)) cur.delete(v); else cur.add(v); cSetF({ countries: [...cur], regions: [] }); } else cSetF({ countries: cur.size === 1 && cur.has(v) ? [] : [v], regions: [] }); break; }
-      case 'f-size': cSetF({ size: v }); break;
+      case 'f-size': cSetF({ size: v, empMin: null, empMax: null }); break;
+      case 'ppl-clear': cSetF({ empMin: null, empMax: null }); break;
       case 'f-seg': cSetF({ seg: v }); break;
       case 'f-consent': cSetF({ consent: v }); break;
       case 'f-pri': cSetF({ minPriority: +v || null }); break;
@@ -4664,6 +4696,12 @@ document.addEventListener('click', async ev => {
 
 /* ================= Gamintojai: send the drafts of the chosen companies (send queue; the seq-runner server function sends one email every few minutes) ================= */
 Object.assign(DICT.en, {
+  ppl_range: '{a}–{b} people', ppl_from: '{a}+ people', ppl_any: 'Any number of people', ppl_upto: 'Up to {b} people', ppl_drag: 'Drag to choose the size',
+  sp_which: 'Which version', sp_v_tailored: 'Tailored', sp_v_simple: 'Simple', sp_v_note_s: 'Short and plain: what worxmax is and the 14-day trial. {n} of the drafts have it; the rest go as written.', sp_v_note_t: 'The email written for each company.',
+  sp_howmany: 'How many to send', sp_of: 'of {n} ready', sp_largest: 'Largest companies go first.', sp_pace: 'Pace', sp_every: 'Every', sp_to: 'to', sp_min: 'min, at random', sp_perday: 'At most', sp_perday2: 'a day',
+  sp_p_slow: 'Gentle', sp_p_norm: 'Normal', sp_p_fast: 'Faster', sp_when: 'When', sp_hours: 'Sending hours', sp_from_h: 'from', sp_to_h: 'to', sp_vil: '(Vilnius time)', sp_now: 'Start now', sp_later: 'Start later', sp_at: 'Start at',
+  sp_sum: '{n} emails from {b}', sp_sum2: 'About {d} a day · done in about {k} working days', sp_sum1: 'All go out today if the hours allow', sp_sum_at: 'Starts {t}', sp_go: 'Start sending {n}', sp_go_conf: 'Sure? Start sending {n} emails', sp_test: 'Send me a test first',
+  sp_days: 'Days', sp_dn: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], sq_plan: 'every {a}–{b} min · {f}:00–{t}:00 · up to {c} a day', sq_starts: 'starts {t}', c_send_now: 'Send now from {b}',
   hub_title: 'Company emails', hub_counts: 'Drafts ready: {d} · in the queue: {q} · sent: {s} · trial or sign-up: {u}', hub_all: 'Send all drafts…', hub_pick: 'Choose companies…', hub_all_title: 'Send all company drafts', hub_warm: 'Mailbox warm-up', hub_warm_note: 'The warm-up keeps running on its own mailbox. Company emails go from the mailbox you choose below, with their own daily limit.', hub_open_seq: 'Open Auto emails', hub_agent: 'Agent suggestions', hub_boxes_note: 'Add the mailbox you want to send company emails from (a worxmax.com mailbox on Hostinger). Then choose it under “Send from”.', hub_w_hello: 'auto-replies to trials, not recommended', hub_w_warm: 'used by the warm-up',
   sq_btn: 'Send their drafts…', sq_title: 'Send the drafts of the chosen companies', sq_ready: '{n} emails will be sent', sq_none: 'None of the chosen companies has a draft that can be sent.', sq_checking: 'Checking the drafts…',
   sq_skip: 'Not sent:', sq_k_no_draft: 'no draft', sq_k_already: 'already in the queue', sq_k_blocked: 'not interested / do not contact / customer', sq_k_consent: 'needs consent (DE/PL)', sq_k_bad_email: 'no valid email', sq_k_empty: 'empty subject or text', sq_k_sent_before: 'this email was already sent',
@@ -4679,6 +4717,12 @@ Object.assign(DICT.en, {
   sq_in_queue: 'In the send queue — goes out by itself', sq_unq: 'Take out of the queue', sq_unq_ok: 'Taken out of the queue — you can edit it again', sq_edit_note: 'Take it out of the queue to edit or send it now.'
 });
 Object.assign(DICT.lt, {
+  ppl_range: '{a}–{b} žmonių', ppl_from: '{a}+ žmonių', ppl_any: 'Bet kiek žmonių', ppl_upto: 'Iki {b} žmonių', ppl_drag: 'Tempk ir pasirink dydį',
+  sp_which: 'Kuri versija', sp_v_tailored: 'Pritaikyta', sp_v_simple: 'Paprasta', sp_v_note_s: 'Trumpai ir paprastai: kas yra worxmax ir 14 dienų bandymas. Paprastą versiją turi {n} juodraščiai, kiti išeis kaip parašyti.', sp_v_note_t: 'Kiekvienai įmonei parašytas laiškas.',
+  sp_howmany: 'Kiek siųsti', sp_of: 'iš {n} paruoštų', sp_largest: 'Pirmiausia didžiausioms įmonėms.', sp_pace: 'Tempas', sp_every: 'Kas', sp_to: '–', sp_min: 'min., atsitiktinai', sp_perday: 'Daugiausia', sp_perday2: 'per dieną',
+  sp_p_slow: 'Ramiai', sp_p_norm: 'Įprastai', sp_p_fast: 'Greičiau', sp_when: 'Kada', sp_hours: 'Siuntimo valandos', sp_from_h: 'nuo', sp_to_h: 'iki', sp_vil: '(Vilniaus laiku)', sp_now: 'Pradėti dabar', sp_later: 'Pradėti vėliau', sp_at: 'Pradžia',
+  sp_sum: '{n} laiškai iš {b}', sp_sum2: 'Apie {d} per dieną · baigsis maždaug per {k} darbo d.', sp_sum1: 'Visi išeis šiandien, jei leis valandos', sp_sum_at: 'Pradžia {t}', sp_go: 'Pradėti siųsti {n}', sp_go_conf: 'Tikrai? Pradėti siųsti {n} laiškų', sp_test: 'Pirma atsiųsti man bandomąjį',
+  sp_days: 'Dienos', sp_dn: ['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Št', 'Sk'], sq_plan: 'kas {a}–{b} min. · {f}:00–{t}:00 · iki {c} per dieną', sq_starts: 'pradžia {t}', c_send_now: 'Siųsti dabar iš {b}',
   hub_title: 'Laiškai įmonėms', hub_counts: 'Paruošta juodraščių: {d} · eilėje: {q} · išsiųsta: {s} · bandymas ar registracija: {u}', hub_all: 'Siųsti visus juodraščius…', hub_pick: 'Pasirinkti įmones…', hub_all_title: 'Siųsti visų įmonių juodraščius', hub_warm: 'Pašto įšildymas', hub_warm_note: 'Įšildymas toliau vyksta savo dėžutėje. Laiškai įmonėms siunčiami iš žemiau pasirinktos dėžutės, su savo dienos limitu.', hub_open_seq: 'Atidaryti Auto-laiškus', hub_agent: 'Agento pasiūlymai', hub_boxes_note: 'Pridėk dėžutę, iš kurios siųsi laiškus įmonėms (worxmax.com dėžutė Hostinger’yje). Tada pasirink ją ties „Siųsti iš“.', hub_w_hello: 'automatiškai atsako į bandymus, nerekomenduojama', hub_w_warm: 'naudoja įšildymas',
   sq_btn: 'Siųsti jų juodraščius…', sq_title: 'Siųsti pasirinktų įmonių juodraščius', sq_ready: 'Bus išsiųsta laiškų: {n}', sq_none: 'Nė viena pasirinkta įmonė neturi juodraščio, kurį galima siųsti.', sq_checking: 'Tikrinami juodraščiai…',
   sq_skip: 'Nebus siunčiama:', sq_k_no_draft: 'nėra juodraščio', sq_k_already: 'jau eilėje', sq_k_blocked: 'nesidomi / nekontaktuoti / klientas', sq_k_consent: 'reikia sutikimo (DE/PL)', sq_k_bad_email: 'nėra tinkamo el. pašto', sq_k_empty: 'tuščia tema ar tekstas', sq_k_sent_before: 'šis laiškas jau išsiųstas',
@@ -4693,19 +4737,21 @@ Object.assign(DICT.lt, {
   sq_m_signup: 'Bando / užsiregistravo', fn_trial_request: 'paprašė bandymo', fn_trial: 'pradėjo bandymą', fn_paid: 'mokantis klientas', fn_via: 'rasta pagal: {v}', fn_v_email_link: 'nuorodą mūsų laiške', fn_v_same_email: 'tą patį el. paštą', fn_v_same_domain: 'tą patį įmonės domeną', fn_ends: 'bandymas baigiasi {d}',
   sq_in_queue: 'Siuntimo eilėje — išeis automatiškai', sq_unq: 'Išimti iš eilės', sq_unq_ok: 'Išimta iš eilės — vėl galima redaguoti', sq_edit_note: 'Išimk iš eilės, jei nori redaguoti ar išsiųsti dabar.'
 });
-const SQ = { st: null, open: false, prev: null, busy: false, scope: '', fac: null, box: LS.get('sqbox', ''), armed: '' };
+const SQ = { st: null, open: false, prev: null, busy: false, scope: '', fac: null, cfg: { variant: LS.get('sqvar', 'tailored'), n: 0, when: 'now', at: '' }, box: LS.get('sqbox', ''), armed: '' };
 const SQ_TAG = { draft: '✉', queued: '⏳', sent: '✓', failed: '⚠' };
-const sqBox = () => arr(SQ.st).find(b => b.mailbox === SQ.box) || arr(SQ.st)[0] || null;
+// hello@ answers trial sign-ups automatically: company emails never go from it
+const sqBoxes = () => arr(SQ.st).filter(b => b.mailbox !== 'hello@worxmax.com');
+const sqBox = () => sqBoxes().find(b => b.mailbox === SQ.box) || sqBoxes()[0] || null;
 const sqCap = b => Math.max(1, Math.min(200, +((b && b.crm && b.crm.cap) || 30)));
 async function sqLoad() {
   try { SQ.st = await cRpc('lc_queue_status', {}); } catch { /* keep the last state */ }
-  if (SQ.st && SQ.st.length && !SQ.st.some(b => b.mailbox === SQ.box)) SQ.box = SQ.st[0].mailbox;
+  if (sqBoxes().length && !sqBoxes().some(b => b.mailbox === SQ.box)) SQ.box = sqBoxes()[0].mailbox;
 }
-const sqSel = () => SQ.scope === 'all' ? { f: { campaign: L.campaign, msg: 'draft' }, ids: null } : { f: Object.assign({ campaign: L.campaign }, C.f), ids: C.allMatch ? null : [...C.checked] };
+const sqSel = (lim) => { const x = SQ.scope === 'all' ? { f: { campaign: L.campaign, msg: 'draft' }, ids: null } : { f: Object.assign({ campaign: L.campaign }, C.f), ids: C.allMatch ? null : [...C.checked] }; x.f.variant = SQ.cfg.variant; if (lim) x.f.lim = lim; return x; };
 async function sqFacLoad() { try { SQ.fac = await cRpc('lc_msg_facets', { f: { campaign: L.campaign } }); } catch { SQ.fac = SQ.fac || {}; } }
 async function sqPreview() {
   SQ.prev = null; SQ.busy = true; renderMain();
-  try { const s = sqSel(); SQ.prev = await cRpc('lc_queue_drafts', { f: s.f, ids: s.ids, mailbox: SQ.box, dry: true }); }
+  try { const s = sqSel(); SQ.prev = await cRpc('lc_queue_drafts', { f: s.f, ids: s.ids, mailbox: (sqBox() || {}).mailbox || SQ.box, dry: true }); if (!SQ.cfg.plan) SQ.cfg.plan = sqPlan(sqBox()); }
   catch { SQ.prev = { error: true }; } finally { SQ.busy = false; renderMain(); }
 }
 // rough number of working days the queue needs at this daily limit
@@ -4714,39 +4760,60 @@ function sqPassHTML(b) {
   return `<div class="note err" style="font-size:13px;display:flex;flex-direction:column;gap:8px">${esc(t('sq_pass_need', { b: b.mailbox }))}
     <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" autocomplete="new-password" placeholder="${esc(t('sq_pass_ph'))}" style="max-width:260px"><button type="button" class="btn sm" data-sq="pass" data-v="${esc(b.mailbox)}">${esc(t('sq_pass_save'))}</button></div></div>`;
 }
+// the pace and hours of a mailbox (mail_boxes.crm), as the sender reads them
+function sqPlan(b) { const c = Object.assign({ cap: 30, gapMin: 4, gapMax: 9, from: 9, to: 17, days: [1, 2, 3, 4, 5] }, (b && b.crm) || {}); c.cap = sqCap(b); return c; }
+const SQ_PACE = { slow: [10, 18, 20], norm: [4, 9, 30], fast: [2, 5, 60] };
+function sqPerDay(c) { const avg = (+c.gapMin + +c.gapMax) / 2 + 1, slots = Math.floor(Math.max(1, (+c.to - +c.from) * 60) / Math.max(1, avg)); return Math.max(1, Math.min(+c.cap, slots)); }
 function sqPanelHTML(scope) {
   if (!SQ.open || SQ.scope !== (scope || '')) return '';
-  const p = SQ.prev, boxes = arr(SQ.st), b = sqBox(), cap = sqCap(b);
-  let body;
-  if (SQ.busy || !p) body = `<p class="muted"><span class="spin"></span> ${esc(t('sq_checking'))}</p>`;
-  else if (p.error) body = `<div class="note err">${esc(t('l_err'))}</div>`;
-  else {
-    const sk = Object.entries(p.skipped || {}).filter(([, n]) => n);
-    body = `${p.ready ? `<p style="margin:0"><b>${esc(t('sq_ready', { n: p.ready }))}</b></p>
-      <ul style="margin:0;padding-left:18px;font-size:13px">${arr(p.sample).map(m => `<li>${esc(m.name)} → <span class="mono">${esc(m.to)}</span> · <i>${esc(m.subject)}</i></li>`).join('')}${p.ready > arr(p.sample).length ? `<li class="muted">… +${p.ready - arr(p.sample).length}</li>` : ''}</ul>` : `<div class="note">${esc(t('sq_none'))}</div>`}
-      ${sk.length ? `<p class="muted" style="font-size:12.5px;margin:0">${esc(t('sq_skip'))} ${sk.map(([k, n]) => `${esc(t('sq_k_' + k))}: ${n}`).join(' · ')}</p>` : ''}`;
-  }
-  const ready = p && !p.error ? p.ready : 0, hasPass = b && b.has_pass;
-  return `<div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:var(--ink)">
-    <h3 style="margin:0">${icon('send', 16)} ${esc(t(SQ.scope === 'all' ? 'hub_all_title' : 'sq_title'))}</h3>${body}
-    ${boxes.length ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><label class="lbl" for="sq-box" style="margin:0">${esc(t('sq_from'))}</label>
-      <select id="sq-box" style="max-width:300px">${boxes.map(x => `<option value="${esc(x.mailbox)}"${x.mailbox === (b && b.mailbox) ? ' selected' : ''}>${esc((x.from_name ? x.from_name + ' · ' : '') + x.mailbox)}${x.has_pass ? '' : ' — ' + esc(t('sq_nopass'))}${x.mailbox === 'hello@worxmax.com' ? ' — ' + esc(t('hub_w_hello')) : x.warmup ? ' — ' + esc(t('hub_w_warm')) : ''}</option>`).join('')}</select>
-      <label class="lbl" for="sq-cap" style="margin:0">${esc(t('sq_cap'))}</label><input type="number" id="sq-cap" min="1" max="200" value="${cap}" style="max-width:80px"></div>` : ''}
-    ${b && !hasPass ? sqPassHTML(b) : ''}
-    <p class="muted" style="font-size:12.5px;margin:0">${esc(t('sq_how', { c: cap }))}${ready ? ' ' + esc(ready <= cap ? t('sq_eta1', { n: ready }) : t('sq_eta', { n: ready, d: sqDays(ready, cap) })) : ''}</p>
-    <p class="muted" style="font-size:12.5px;margin:0">${esc(t('sq_optout'))}</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-sq="go"${ready && hasPass ? '' : ' disabled'}>${icon('send', 15)}<span>${esc(SQ.armed === 'go' ? t('sq_go_conf', { n: ready }) : t('sq_go', { n: ready }))}</span></button>
-      <button type="button" class="btn sm" data-sq="test"${ready && hasPass ? '' : ' disabled'}>${esc(t('sq_test'))}</button><button type="button" class="link" data-sq="close">${esc(t('sq_cancel'))}</button></div></div>`;
+  const p = SQ.prev, boxes = sqBoxes(), b = sqBox(), c = SQ.cfg, pl = c.plan || sqPlan(b), hasPass = b && b.has_pass;
+  const seg = (k, v, label) => `<button type="button" data-sq="cfg" data-k="${k}" data-v="${esc(v)}" aria-pressed="${String(c[k] ?? pl[k]) === String(v)}">${esc(label)}</button>`;
+  let head;
+  if (SQ.busy || !p) head = `<p class="muted"><span class="spin"></span> ${esc(t('sq_checking'))}</p>`;
+  else if (p.error) head = `<div class="note err">${esc(t('l_err'))}</div>`;
+  else if (!p.ready) head = `<div class="note">${esc(t('sq_none'))}</div>`;
+  else head = '';
+  const ready = p && !p.error ? p.ready : 0, n = Math.max(1, Math.min(ready, c.n || Math.min(ready, pl.cap)));
+  const sk = p && !p.error ? Object.entries(p.skipped || {}).filter(([, k]) => k) : [];
+  const perDay = sqPerDay(pl), days = Math.max(1, Math.ceil(n / perDay));
+  const startTxt = c.when === 'later' && c.at ? new Date(c.at).toLocaleString(loc(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const pace = Object.entries(SQ_PACE).find(([, v]) => v[0] === +pl.gapMin && v[1] === +pl.gapMax);
+  const body = ready ? `
+    ${p.simple ? `<div class="sec"><h4>${esc(t('sp_which'))}</h4><div class="seg">${seg('variant', 'tailored', t('sp_v_tailored'))}${seg('variant', 'simple', t('sp_v_simple'))}</div>
+      <p class="muted" style="font-size:12.5px;margin:0">${esc(c.variant === 'simple' ? t('sp_v_note_s', { n: p.simple }) : t('sp_v_note_t'))}</p></div>` : ''}
+    <div class="sec"><h4>${esc(t('sp_howmany'))}</h4>
+      <div class="row" style="gap:10px;align-items:baseline"><span class="big" id="sp-n">${n}</span><span class="muted">${esc(t('sp_of', { n: ready }))}</span></div>
+      ${ready > 1 ? `<input type="range" min="1" max="${ready}" value="${n}" id="sp-range" aria-label="${esc(t('sp_howmany'))}">` : ''}
+      <ul style="margin:0;padding-left:18px;font-size:13px">${arr(p.sample).slice(0, Math.min(3, n)).map(m => `<li>${esc(m.name)} → <span class="mono">${esc(m.to)}</span> · <i>${esc(m.subject)}</i></li>`).join('')}${n > 3 ? `<li class="muted">… +${n - 3}</li>` : ''}</ul>
+      <p class="muted" style="font-size:12.5px;margin:0">${esc(t('sp_largest'))}${sk.length ? ' ' + esc(t('sq_skip')) + ' ' + sk.map(([k, x]) => `${esc(t('sq_k_' + k))}: ${x}`).join(' · ') : ''}</p></div>
+    <div class="sec"><h4>${esc(t('sp_pace'))}</h4>
+      <div class="seg">${Object.keys(SQ_PACE).map(k => `<button type="button" data-sq="pace" data-v="${k}" aria-pressed="${!!pace && pace[0] === k}">${esc(t('sp_p_' + k))}</button>`).join('')}</div>
+      <div class="nums">${esc(t('sp_every'))} <input type="number" min="1" max="240" id="sp-gmin" value="${+pl.gapMin}"> ${esc(t('sp_to'))} <input type="number" min="1" max="240" id="sp-gmax" value="${+pl.gapMax}"> ${esc(t('sp_min'))}</div>
+      <div class="nums">${esc(t('sp_perday'))} <input type="number" min="1" max="200" id="sp-cap" value="${+pl.cap}"> ${esc(t('sp_perday2'))}</div></div>
+    <div class="sec"><h4>${esc(t('sp_when'))}</h4>
+      <div class="seg">${seg('when', 'now', t('sp_now'))}${seg('when', 'later', t('sp_later'))}</div>
+      ${c.when === 'later' ? `<div class="nums">${esc(t('sp_at'))} <input type="datetime-local" id="sp-at" value="${esc(c.at || '')}" style="width:auto"></div>` : ''}
+      <div class="nums">${esc(t('sp_hours'))}: ${esc(t('sp_from_h'))} <input type="number" min="0" max="23" id="sp-from" value="${+pl.from}"> ${esc(t('sp_to_h'))} <input type="number" min="1" max="24" id="sp-to" value="${+pl.to}"> <span class="muted">${esc(t('sp_vil'))}</span></div>
+      <div class="days">${t('sp_dn').map((d, i) => `<button type="button" data-sq="day" data-v="${i + 1}" aria-pressed="${arr(pl.days).map(Number).includes(i + 1)}">${esc(d)}</button>`).join('')}</div></div>
+    <div class="sec" style="border-top:0;padding-top:4px"><div class="sum"><b>${esc(t('sp_sum', { n, b: b ? b.mailbox : '—' }))}</b>
+      <span>${esc(days > 1 ? t('sp_sum2', { d: perDay, k: days }) : t('sp_sum1'))}</span>${startTxt ? `<span>${esc(t('sp_sum_at', { t: startTxt }))}</span>` : ''}<span class="muted" style="font-size:12.5px">${esc(t('sq_optout'))}</span></div></div>` : '';
+  return `<div class="card sqp">
+    <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">${icon('send', 16)} ${esc(t(SQ.scope === 'all' ? 'hub_all_title' : 'sq_title'))}</h3>
+      ${boxes.length > 1 ? `<select id="sq-box" style="max-width:280px">${boxes.map(x => `<option value="${esc(x.mailbox)}"${x.mailbox === (b && b.mailbox) ? ' selected' : ''}>${esc(x.mailbox)}${x.has_pass ? '' : ' — ' + esc(t('sq_nopass'))}</option>`).join('')}</select>` : `<span class="lpill">${esc(t('sq_from'))}: ${esc(b ? b.mailbox : '—')}</span>`}</div>
+    ${head}${b && !hasPass ? sqPassHTML(b) : ''}${body}
+    <div class="row" style="gap:8px;flex-wrap:wrap;padding-top:6px"><button type="button" class="cta sm" data-sq="go"${ready && hasPass ? '' : ' disabled'}>${icon('send', 15)}<span>${esc(SQ.armed === 'go' ? t('sp_go_conf', { n }) : t('sp_go', { n }))}</span></button>
+      <button type="button" class="btn sm" data-sq="test"${ready && hasPass ? '' : ' disabled'}>${esc(t('sp_test'))}</button><button type="button" class="link" data-sq="close">${esc(t('sq_cancel'))}</button></div></div>`;
 }
 function sqVilniusOpen() { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Vilnius', hour: '2-digit', weekday: 'short', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value])); return !['Sat', 'Sun'].includes(p.weekday) && +p.hour >= 9 && +p.hour < 17; }
 function sqStatusHTML() {
-  const live = arr(SQ.st).filter(b => b.queued || b.sent24h || b.failed24h || b.error);
+  const live = sqBoxes().filter(b => b.queued || b.sent24h || b.failed24h || b.error);
   if (!live.length) return '';
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0">${icon('send', 16)} ${esc(t('sq_q'))}</h3>${live.map(b => {
     const paused = !!(b.crm || {}).paused, next = arr(b.next).map(x => x.name).slice(0, 2).join(', ');
     return `<div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px">
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span>${esc(t('sq_q_line', { b: b.mailbox, w: b.queued, s: b.sent24h, c: sqCap(b) }))}</span>${paused ? `<span class="lpill">${esc(t('sq_paused'))}</span>` : ''}
         ${b.queued ? `<button type="button" class="btn sm" data-sq="${paused ? 'resume' : 'pause'}" data-v="${esc(b.mailbox)}">${esc(t(paused ? 'sq_resume' : 'sq_pause'))}</button><button type="button" class="link" data-sq="clear" data-v="${esc(b.mailbox)}"><span>${esc(SQ.armed === 'clear:' + b.mailbox ? t('sq_clear_conf', { n: b.queued }) : t('sq_clear'))}</span></button>` : ''}</div>
+      ${b.queued ? (() => { const pl = sqPlan(b), st = pl.start_at && new Date(pl.start_at) > new Date() ? ' · ' + t('sq_starts', { t: new Date(pl.start_at).toLocaleString(loc(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : ''; return `<span class="muted" style="font-size:12.5px">${esc(t('sq_plan', { a: pl.gapMin, b: pl.gapMax, f: pl.from, t: pl.to, c: pl.cap }) + st)}</span>`; })() : ''}
       ${next && b.queued && !paused ? `<span class="muted" style="font-size:12.5px">${esc(t('sq_q_next', { n: next }))}${sqVilniusOpen() ? '' : ' · ' + esc(t('sq_off_hours'))}</span>` : ''}
       ${b.error ? `<div class="note err" style="font-size:12.5px">${esc(t('sq_err', { e: b.error }))}</div>` : ''}
       ${b.queued && !b.has_pass ? sqPassHTML(b) : ''}</div>`; }).join('')}</div>`;
@@ -4785,9 +4852,16 @@ async function sqSavePass(mailbox, pass) {
   if (!r.ok) throw 0;
   if (mailbox === 'hello@worxmax.com') await srvMe().catch(() => {});
 }
+function sqReadPlan() {
+  const c = SQ.cfg, pl = c.plan || (c.plan = sqPlan(sqBox())), num = (id, lo, hi, d) => { const x = $('#' + id); const v = x ? Math.round(+x.value) : NaN; return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+  pl.gapMin = num('sp-gmin', 1, 240, pl.gapMin); pl.gapMax = Math.max(pl.gapMin, num('sp-gmax', 1, 240, pl.gapMax)); pl.cap = num('sp-cap', 1, 200, pl.cap);
+  pl.from = num('sp-from', 0, 23, pl.from); pl.to = Math.max(pl.from + 1, num('sp-to', 1, 24, pl.to)); const at = $('#sp-at'); if (at) c.at = at.value;
+}
+document.addEventListener('input', ev => { if (ev.target.id !== 'sp-range') return; SQ.cfg.n = +ev.target.value; const x = $('#sp-n'); if (x) x.textContent = ev.target.value; const g = $('[data-sq="go"] span'); if (g) { SQ.armed = ''; g.textContent = t('sp_go', { n: ev.target.value }); } });
 document.addEventListener('change', async ev => {
   const el = ev.target;
-  if (el.id === 'sq-box') { SQ.box = el.value; LS.set('sqbox', SQ.box); SQ.armed = ''; sqPreview(); }
+  if (/^sp-/.test(el.id || '')) { if (el.id === 'sp-range') SQ.cfg.n = +el.value; else sqReadPlan(); SQ.armed = ''; renderMain(); return; }
+  if (el.id === 'sq-box') { SQ.box = el.value; LS.set('sqbox', SQ.box); SQ.armed = ''; SQ.cfg.plan = sqPlan(sqBox()); sqPreview(); }
   else if (el.id === 'sq-cap') {
     const b = sqBox(); if (!b) return; const cap = Math.max(1, Math.min(200, Math.round(+el.value || 30)));
     try { await cApi('PATCH', 'mail_boxes?email=eq.' + encodeURIComponent(b.mailbox), { crm: Object.assign({}, b.crm, { cap }), updated_at: new Date().toISOString() }); b.crm = Object.assign({}, b.crm, { cap }); } catch { toast(t('l_err_save')); }
@@ -4800,24 +4874,31 @@ document.addEventListener('click', async ev => {
   if (SQ.armed && a !== 'go' && a !== 'clear') SQ.armed = '';
   try {
     switch (a) {
-      case 'openall': SQ.scope = 'all'; SQ.open = true; SQ.armed = ''; if (!SQ.st) await sqLoad(); sqPreview(); break;
+      case 'openall': SQ.scope = 'all'; SQ.open = true; SQ.armed = ''; if (!SQ.st) await sqLoad(); Object.assign(SQ.cfg, { n: 0, when: 'now', at: '', plan: sqPlan(sqBox()) }); sqPreview(); break;
+      case 'cfg': { const k = el.dataset.k; SQ.cfg[k] = v; SQ.armed = ''; if (k === 'variant') { LS.set('sqvar', v); sqPreview(); break; } if (k === 'when' && v === 'later' && !SQ.cfg.at) { const d = new Date(Date.now() + 86400000); d.setHours(9, 0, 0, 0); SQ.cfg.at = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); } renderMain(); break; }
+      case 'pace': { sqReadPlan(); const [a, b, cap] = SQ_PACE[v]; Object.assign(SQ.cfg.plan, { gapMin: a, gapMax: b, cap }); SQ.armed = ''; renderMain(); break; }
+      case 'day': { sqReadPlan(); const pl = SQ.cfg.plan, d = +v, ds = new Set(arr(pl.days).map(Number)); if (ds.has(d)) { if (ds.size > 1) ds.delete(d); } else ds.add(d); pl.days = [...ds].sort(); SQ.armed = ''; renderMain(); break; }
       case 'pick': SQ.open = false; SQ.scope = ''; L.tab = 'crm'; LS.set('ltab', L.tab); C.sel = null; cSetF({ msg: 'draft' }); renderMain(); scrollTo(0, 0); break;
       case 'camp': L.tab = 'seq'; LS.set('ltab', L.tab); Q.sel = el.dataset.id; renderMain(); qLoadCamp(Q.sel); scrollTo(0, 0); break;
-      case 'open': SQ.scope = ''; SQ.open = true; SQ.armed = ''; if (!SQ.st) await sqLoad(); sqPreview(); scrollTo(0, 0); break;
+      case 'open': SQ.scope = ''; SQ.open = true; SQ.armed = ''; Object.assign(SQ.cfg, { n: 0, when: 'now', at: '', plan: null }); if (!SQ.st) await sqLoad(); sqPreview(); scrollTo(0, 0); break;
       case 'close': SQ.open = false; SQ.prev = null; SQ.armed = ''; renderMain(); break;
       case 'fmsg': cSetF({ msg: v }); break;
       case 'pass': { const inp = el.parentElement.querySelector('input'), pass = inp ? inp.value : ''; if (!pass) break; await sqSavePass(v, pass); toast(t('sq_pass_ok', { b: v })); await sqLoad(); renderMain(); break; }
       case 'test': {
         const p = SQ.prev, m = p && arr(p.sample)[0]; if (!m) break;
-        const to = str(prompt(t('sq_test_to'), SRV.email || SQ.box) || '').toLowerCase(); if (!to) break;
-        el.disabled = true; const r = await qSrv('crm_test', { message_id: m.id, mailbox: SQ.box, to }); el.disabled = false;
+        const to = str(prompt(t('sq_test_to'), SRV.email || '') || '').toLowerCase(); if (!to) break;
+        el.disabled = true; const r = await qSrv('crm_test', { message_id: m.id, mailbox: (sqBox() || {}).mailbox, to, variant: SQ.cfg.variant }); el.disabled = false;
         toast(r.ok ? t('sq_test_ok', { to: r.to }) : r.error === 'no_password' ? t('q_e_no_password') : r.error === 'test_to_company' ? t('c_e_bad_to') : t('c_e_send', { d: r.detail || r.error })); break;
       }
       case 'go': {
         const p = SQ.prev; if (!p || !p.ready) break;
         if (SQ.armed !== 'go') { SQ.armed = 'go'; renderMain(); break; }
         SQ.armed = ''; el.disabled = true;
-        const s = sqSel(), r = await cRpc('lc_queue_drafts', { f: s.f, ids: s.ids, mailbox: SQ.box, dry: false });
+        sqReadPlan(); const b = sqBox(), pl = SQ.cfg.plan, n = Math.max(1, Math.min(p.ready, SQ.cfg.n || Math.min(p.ready, pl.cap)));
+        const startAt = SQ.cfg.when === 'later' && SQ.cfg.at ? new Date(SQ.cfg.at).toISOString() : null;
+        const crm = Object.assign({}, b.crm, { cap: pl.cap, gapMin: pl.gapMin, gapMax: pl.gapMax, from: pl.from, to: pl.to, days: pl.days, start_at: startAt, paused: false });
+        await cApi('PATCH', 'mail_boxes?email=eq.' + encodeURIComponent(b.mailbox), { crm, updated_at: new Date().toISOString() }); b.crm = crm;
+        const s = sqSel(n), r = await cRpc('lc_queue_drafts', { f: s.f, ids: s.ids, mailbox: b.mailbox, dry: false });
         toast(t('sq_queued', { n: r.queued })); SQ.open = false; SQ.prev = null; C.checked.clear(); C.allMatch = false;
         await sqLoad(); await sqFacLoad(); renderMain(); await cQuery(); break;
       }
