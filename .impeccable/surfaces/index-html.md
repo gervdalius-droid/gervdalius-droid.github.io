@@ -7,7 +7,7 @@ related_targets: []
 
 # Surface: portfolio home (index.html)
 
-Mode: Experience. Audience: employers / hiring managers deciding whether Dalius runs a business and ships real software. Action: open a tool, then get in touch. Proof: real screens (sample data), stated numbers, live links (ShopFlow demo, Whossup, worxmax.com, worxlead.lt). Constraints: /reklamos/ and /p1/ never linked; Whossup replaces CrewCal; worxmax added as the outcome of tools proven in his own workshop.
+Mode: Experience. Audience: employers / hiring managers deciding whether Dalius runs a business and ships real software. Action: open a tool, then get in touch. Proof: real screens (sample data), stated numbers, live links (ShopFlow demo, Whossup, worxmax.com, worxlead.lt). Constraints: /launch/ (formerly /reklamos/) and /p1/ never linked; Whossup replaces CrewCal; worxmax added as the outcome of tools proven in his own workshop.
 
 ## Direction contract
 
