@@ -3545,7 +3545,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 36;
+const APP_V = 37;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3936,7 +3936,7 @@ function launchHTML() {
     body = days.map(k => lGroup(k ? lFmtDate(k) : '—', posts.filter(it => (it.due || '') === k))).join('');
   } else if (L.tab === 'leads') {
     const ls = byDue(L.items.filter(it => it.kind === 'lead'));
-    body = lGroup(t('l_to_send'), ls.filter(lOpen), true) + lGroup(t('l_replied_n'), ls.filter(it => it.status === 'done' && lData(it).replied)) + lGroup(t('l_sent_n'), ls.filter(it => it.status === 'done' && !lData(it).replied)) + lGroup(t('l_st_skipped'), ls.filter(it => it.status === 'skipped'));
+    body = sqHubHTML() + (ls.length ? `<h3 style="margin:6px 0 0">${esc(t('hub_agent'))}</h3>` : '') + lGroup(t('l_to_send'), ls.filter(lOpen), true) + lGroup(t('l_replied_n'), ls.filter(it => it.status === 'done' && lData(it).replied)) + lGroup(t('l_sent_n'), ls.filter(it => it.status === 'done' && !lData(it).replied)) + lGroup(t('l_st_skipped'), ls.filter(it => it.status === 'skipped'));
   } else if (L.tab === 'crm') {
     body = crmHTML();
   } else if (L.tab === 'seq') {
@@ -4664,6 +4664,7 @@ document.addEventListener('click', async ev => {
 
 /* ================= Gamintojai: send the drafts of the chosen companies (send queue; the seq-runner server function sends one email every few minutes) ================= */
 Object.assign(DICT.en, {
+  hub_title: 'Company emails', hub_counts: 'Drafts ready: {d} · in the queue: {q} · sent: {s} · trial or sign-up: {u}', hub_all: 'Send all drafts…', hub_pick: 'Choose companies…', hub_all_title: 'Send all company drafts', hub_warm: 'Mailbox warm-up', hub_warm_note: 'The warm-up keeps running on its own mailbox. Company emails go from the mailbox you choose below, with their own daily limit.', hub_open_seq: 'Open Auto emails', hub_agent: 'Agent suggestions',
   sq_btn: 'Send their drafts…', sq_title: 'Send the drafts of the chosen companies', sq_ready: '{n} emails will be sent', sq_none: 'None of the chosen companies has a draft that can be sent.', sq_checking: 'Checking the drafts…',
   sq_skip: 'Not sent:', sq_k_no_draft: 'no draft', sq_k_already: 'already in the queue', sq_k_blocked: 'not interested / do not contact / customer', sq_k_consent: 'needs consent (DE/PL)', sq_k_bad_email: 'no valid email', sq_k_empty: 'empty subject or text', sq_k_sent_before: 'this email was already sent',
   sq_from: 'Send from', sq_nopass: 'no password yet', sq_pass_need: 'Enter the password of {b} to send from it. It is stored on the server only.', sq_pass_ph: 'Mailbox password', sq_pass_save: 'Save password', sq_pass_ok: 'Password saved for {b}',
@@ -4678,6 +4679,7 @@ Object.assign(DICT.en, {
   sq_in_queue: 'In the send queue — goes out by itself', sq_unq: 'Take out of the queue', sq_unq_ok: 'Taken out of the queue — you can edit it again', sq_edit_note: 'Take it out of the queue to edit or send it now.'
 });
 Object.assign(DICT.lt, {
+  hub_title: 'Laiškai įmonėms', hub_counts: 'Paruošta juodraščių: {d} · eilėje: {q} · išsiųsta: {s} · bandymas ar registracija: {u}', hub_all: 'Siųsti visus juodraščius…', hub_pick: 'Pasirinkti įmones…', hub_all_title: 'Siųsti visų įmonių juodraščius', hub_warm: 'Pašto įšildymas', hub_warm_note: 'Įšildymas toliau vyksta savo dėžutėje. Laiškai įmonėms siunčiami iš žemiau pasirinktos dėžutės, su savo dienos limitu.', hub_open_seq: 'Atidaryti Auto-laiškus', hub_agent: 'Agento pasiūlymai',
   sq_btn: 'Siųsti jų juodraščius…', sq_title: 'Siųsti pasirinktų įmonių juodraščius', sq_ready: 'Bus išsiųsta laiškų: {n}', sq_none: 'Nė viena pasirinkta įmonė neturi juodraščio, kurį galima siųsti.', sq_checking: 'Tikrinami juodraščiai…',
   sq_skip: 'Nebus siunčiama:', sq_k_no_draft: 'nėra juodraščio', sq_k_already: 'jau eilėje', sq_k_blocked: 'nesidomi / nekontaktuoti / klientas', sq_k_consent: 'reikia sutikimo (DE/PL)', sq_k_bad_email: 'nėra tinkamo el. pašto', sq_k_empty: 'tuščia tema ar tekstas', sq_k_sent_before: 'šis laiškas jau išsiųstas',
   sq_from: 'Siųsti iš', sq_nopass: 'dar be slaptažodžio', sq_pass_need: 'Kad siųstum iš {b}, įvesk šios pašto dėžutės slaptažodį. Jis saugomas tik serveryje.', sq_pass_ph: 'Pašto dėžutės slaptažodis', sq_pass_save: 'Išsaugoti slaptažodį', sq_pass_ok: 'Slaptažodis išsaugotas: {b}',
@@ -4691,7 +4693,7 @@ Object.assign(DICT.lt, {
   sq_m_signup: 'Bando / užsiregistravo', fn_trial_request: 'paprašė bandymo', fn_trial: 'pradėjo bandymą', fn_paid: 'mokantis klientas', fn_via: 'rasta pagal: {v}', fn_v_email_link: 'nuorodą mūsų laiške', fn_v_same_email: 'tą patį el. paštą', fn_v_same_domain: 'tą patį įmonės domeną', fn_ends: 'bandymas baigiasi {d}',
   sq_in_queue: 'Siuntimo eilėje — išeis automatiškai', sq_unq: 'Išimti iš eilės', sq_unq_ok: 'Išimta iš eilės — vėl galima redaguoti', sq_edit_note: 'Išimk iš eilės, jei nori redaguoti ar išsiųsti dabar.'
 });
-const SQ = { st: null, open: false, prev: null, busy: false, box: LS.get('sqbox', 'hello@worxmax.com'), armed: '' };
+const SQ = { st: null, open: false, prev: null, busy: false, scope: '', fac: null, box: LS.get('sqbox', 'hello@worxmax.com'), armed: '' };
 const SQ_TAG = { draft: '✉', queued: '⏳', sent: '✓', failed: '⚠' };
 const sqBox = () => arr(SQ.st).find(b => b.mailbox === SQ.box) || arr(SQ.st)[0] || null;
 const sqCap = b => Math.max(1, Math.min(200, +((b && b.crm && b.crm.cap) || 30)));
@@ -4699,7 +4701,8 @@ async function sqLoad() {
   try { SQ.st = await cRpc('lc_queue_status', {}); } catch { /* keep the last state */ }
   if (SQ.st && SQ.st.length && !SQ.st.some(b => b.mailbox === SQ.box)) SQ.box = SQ.st[0].mailbox;
 }
-const sqSel = () => ({ f: Object.assign({ campaign: L.campaign }, C.f), ids: C.allMatch ? null : [...C.checked] });
+const sqSel = () => SQ.scope === 'all' ? { f: { campaign: L.campaign, msg: 'draft' }, ids: null } : { f: Object.assign({ campaign: L.campaign }, C.f), ids: C.allMatch ? null : [...C.checked] };
+async function sqFacLoad() { try { SQ.fac = await cRpc('lc_msg_facets', { f: { campaign: L.campaign } }); } catch { SQ.fac = SQ.fac || {}; } }
 async function sqPreview() {
   SQ.prev = null; SQ.busy = true; renderMain();
   try { const s = sqSel(); SQ.prev = await cRpc('lc_queue_drafts', { f: s.f, ids: s.ids, mailbox: SQ.box, dry: true }); }
@@ -4711,8 +4714,8 @@ function sqPassHTML(b) {
   return `<div class="note err" style="font-size:13px;display:flex;flex-direction:column;gap:8px">${esc(t('sq_pass_need', { b: b.mailbox }))}
     <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" autocomplete="new-password" placeholder="${esc(t('sq_pass_ph'))}" style="max-width:260px"><button type="button" class="btn sm" data-sq="pass" data-v="${esc(b.mailbox)}">${esc(t('sq_pass_save'))}</button></div></div>`;
 }
-function sqPanelHTML() {
-  if (!SQ.open) return '';
+function sqPanelHTML(scope) {
+  if (!SQ.open || SQ.scope !== (scope || '')) return '';
   const p = SQ.prev, boxes = arr(SQ.st), b = sqBox(), cap = sqCap(b);
   let body;
   if (SQ.busy || !p) body = `<p class="muted"><span class="spin"></span> ${esc(t('sq_checking'))}</p>`;
@@ -4725,7 +4728,7 @@ function sqPanelHTML() {
   }
   const ready = p && !p.error ? p.ready : 0, hasPass = b && b.has_pass;
   return `<div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:var(--ink)">
-    <h3 style="margin:0">${icon('send', 16)} ${esc(t('sq_title'))}</h3>${body}
+    <h3 style="margin:0">${icon('send', 16)} ${esc(t(SQ.scope === 'all' ? 'hub_all_title' : 'sq_title'))}</h3>${body}
     ${boxes.length ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><label class="lbl" for="sq-box" style="margin:0">${esc(t('sq_from'))}</label>
       <select id="sq-box" style="max-width:300px">${boxes.map(x => `<option value="${esc(x.mailbox)}"${x.mailbox === (b && b.mailbox) ? ' selected' : ''}>${esc((x.from_name ? x.from_name + ' · ' : '') + x.mailbox)}${x.has_pass ? '' : ' — ' + esc(t('sq_nopass'))}</option>`).join('')}</select>
       <label class="lbl" for="sq-cap" style="margin:0">${esc(t('sq_cap'))}</label><input type="number" id="sq-cap" min="1" max="200" value="${cap}" style="max-width:80px"></div>` : ''}
@@ -4747,6 +4750,20 @@ function sqStatusHTML() {
       ${next && b.queued && !paused ? `<span class="muted" style="font-size:12.5px">${esc(t('sq_q_next', { n: next }))}${sqVilniusOpen() ? '' : ' · ' + esc(t('sq_off_hours'))}</span>` : ''}
       ${b.error ? `<div class="note err" style="font-size:12.5px">${esc(t('sq_err', { e: b.error }))}</div>` : ''}
       ${b.queued && !b.has_pass ? sqPassHTML(b) : ''}</div>`; }).join('')}</div>`;
+}
+// Outreach tab: one place for company emails (send queue) and the mailbox warm-up
+function sqHubHTML() {
+  if (SQ.fac === null) { SQ.fac = false; Promise.all([sqLoad(), sqFacLoad()]).then(() => { if (S.view === 'launch' && L.tab === 'leads') renderMain(); }); }
+  if (!Q.loaded && !Q.loading && !Q.err) setTimeout(() => qLoad().then(() => { if (S.view === 'launch' && L.tab === 'leads') renderMain(); }), 0);
+  const m = SQ.fac || {}, n = v => Number(v || 0).toLocaleString(loc());
+  const camps = Q.camps.map(c => { const x = Q.counts[c.id] || {}; return `<button type="button" class="crow" data-sq="camp" data-id="${esc(c.id)}"><b>${esc(c.name)}</b>
+      <span class="lmeta">${qStPill(c.status)}<span>${esc(c.mailbox || '—')}</span>${c.status === 'active' ? `<span>${esc(t('q_today', { c: qCap(c), s: x.s24 || 0 }))}</span>` : ''}</span></button>`; }).join('');
+  return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">${icon('email', 16)} ${esc(t('hub_title'))}</h3>
+    <p style="margin:0;font-size:13.5px">${SQ.fac ? esc(t('hub_counts', { d: n(m.draft), q: n(m.queued), s: n(m.sent), u: n(m.signup) })) : '<span class="spin"></span>'}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-sq="openall"${m.draft ? '' : ' disabled'}>${icon('send', 15)}${esc(t('hub_all'))}</button><button type="button" class="btn sm" data-sq="pick">${esc(t('hub_pick'))}</button></div></div>
+  ${sqPanelHTML('all')}${sqStatusHTML()}
+  <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${icon('spark', 16)} ${esc(t('hub_warm'))}</h3><button type="button" class="link" data-lact="tab" data-tab="seq">${esc(t('hub_open_seq'))}</button></div>
+    ${Q.loaded ? camps || `<p class="muted">${esc(t('q_none'))}</p>` : '<span class="spin"></span>'}<p class="muted" style="font-size:12.5px;margin:0">${esc(t('hub_warm_note'))}</p></div>`;
 }
 function sqMsgFilterHTML() {
   const m = (C.facets || {}).msgs || {}, cur = C.f.msg || '';
@@ -4782,7 +4799,10 @@ document.addEventListener('click', async ev => {
   if (SQ.armed && a !== 'go' && a !== 'clear') SQ.armed = '';
   try {
     switch (a) {
-      case 'open': SQ.open = true; SQ.armed = ''; if (!SQ.st) await sqLoad(); sqPreview(); scrollTo(0, 0); break;
+      case 'openall': SQ.scope = 'all'; SQ.open = true; SQ.armed = ''; if (!SQ.st) await sqLoad(); sqPreview(); break;
+      case 'pick': SQ.open = false; SQ.scope = ''; L.tab = 'crm'; LS.set('ltab', L.tab); C.sel = null; cSetF({ msg: 'draft' }); renderMain(); scrollTo(0, 0); break;
+      case 'camp': L.tab = 'seq'; LS.set('ltab', L.tab); Q.sel = el.dataset.id; renderMain(); qLoadCamp(Q.sel); scrollTo(0, 0); break;
+      case 'open': SQ.scope = ''; SQ.open = true; SQ.armed = ''; if (!SQ.st) await sqLoad(); sqPreview(); scrollTo(0, 0); break;
       case 'close': SQ.open = false; SQ.prev = null; SQ.armed = ''; renderMain(); break;
       case 'fmsg': cSetF({ msg: v }); break;
       case 'pass': { const inp = el.parentElement.querySelector('input'), pass = inp ? inp.value : ''; if (!pass) break; await sqSavePass(v, pass); toast(t('sq_pass_ok', { b: v })); await sqLoad(); renderMain(); break; }
@@ -4798,7 +4818,7 @@ document.addEventListener('click', async ev => {
         SQ.armed = ''; el.disabled = true;
         const s = sqSel(), r = await cRpc('lc_queue_drafts', { f: s.f, ids: s.ids, mailbox: SQ.box, dry: false });
         toast(t('sq_queued', { n: r.queued })); SQ.open = false; SQ.prev = null; C.checked.clear(); C.allMatch = false;
-        await sqLoad(); await cQuery(); break;
+        await sqLoad(); await sqFacLoad(); renderMain(); await cQuery(); break;
       }
       case 'pause': case 'resume': {
         const b = arr(SQ.st).find(x => x.mailbox === v); if (!b) break; const crm = Object.assign({}, b.crm, { paused: a === 'pause' });
@@ -4814,7 +4834,7 @@ document.addEventListener('click', async ev => {
   } catch { SQ.busy = false; toast(t('l_err_save')); renderMain(); }
 });
 // keep the queue card fresh while the list is open
-setInterval(async () => { if (document.hidden || S.view !== 'launch' || L.tab !== 'crm' || C.sel) return; const before = JSON.stringify(SQ.st); await sqLoad(); if (JSON.stringify(SQ.st) !== before && !SQ.open && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) renderMain(); }, 60000);
+setInterval(async () => { if (document.hidden || S.view !== 'launch' || (L.tab !== 'crm' && L.tab !== 'leads') || C.sel) return; if (L.tab === 'leads') await sqFacLoad(); const before = JSON.stringify(SQ.st); await sqLoad(); if (JSON.stringify(SQ.st) !== before && !SQ.open && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) renderMain(); }, 60000);
 
 
 /* ---- Poland: CEIDG register import (ceidg-import server function) ---- */
