@@ -3545,7 +3545,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 37;
+const APP_V = 38;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4664,7 +4664,7 @@ document.addEventListener('click', async ev => {
 
 /* ================= Gamintojai: send the drafts of the chosen companies (send queue; the seq-runner server function sends one email every few minutes) ================= */
 Object.assign(DICT.en, {
-  hub_title: 'Company emails', hub_counts: 'Drafts ready: {d} · in the queue: {q} · sent: {s} · trial or sign-up: {u}', hub_all: 'Send all drafts…', hub_pick: 'Choose companies…', hub_all_title: 'Send all company drafts', hub_warm: 'Mailbox warm-up', hub_warm_note: 'The warm-up keeps running on its own mailbox. Company emails go from the mailbox you choose below, with their own daily limit.', hub_open_seq: 'Open Auto emails', hub_agent: 'Agent suggestions',
+  hub_title: 'Company emails', hub_counts: 'Drafts ready: {d} · in the queue: {q} · sent: {s} · trial or sign-up: {u}', hub_all: 'Send all drafts…', hub_pick: 'Choose companies…', hub_all_title: 'Send all company drafts', hub_warm: 'Mailbox warm-up', hub_warm_note: 'The warm-up keeps running on its own mailbox. Company emails go from the mailbox you choose below, with their own daily limit.', hub_open_seq: 'Open Auto emails', hub_agent: 'Agent suggestions', hub_boxes_note: 'Add the mailbox you want to send company emails from (a worxmax.com mailbox on Hostinger). Then choose it under “Send from”.', hub_w_hello: 'auto-replies to trials, not recommended', hub_w_warm: 'used by the warm-up',
   sq_btn: 'Send their drafts…', sq_title: 'Send the drafts of the chosen companies', sq_ready: '{n} emails will be sent', sq_none: 'None of the chosen companies has a draft that can be sent.', sq_checking: 'Checking the drafts…',
   sq_skip: 'Not sent:', sq_k_no_draft: 'no draft', sq_k_already: 'already in the queue', sq_k_blocked: 'not interested / do not contact / customer', sq_k_consent: 'needs consent (DE/PL)', sq_k_bad_email: 'no valid email', sq_k_empty: 'empty subject or text', sq_k_sent_before: 'this email was already sent',
   sq_from: 'Send from', sq_nopass: 'no password yet', sq_pass_need: 'Enter the password of {b} to send from it. It is stored on the server only.', sq_pass_ph: 'Mailbox password', sq_pass_save: 'Save password', sq_pass_ok: 'Password saved for {b}',
@@ -4679,7 +4679,7 @@ Object.assign(DICT.en, {
   sq_in_queue: 'In the send queue — goes out by itself', sq_unq: 'Take out of the queue', sq_unq_ok: 'Taken out of the queue — you can edit it again', sq_edit_note: 'Take it out of the queue to edit or send it now.'
 });
 Object.assign(DICT.lt, {
-  hub_title: 'Laiškai įmonėms', hub_counts: 'Paruošta juodraščių: {d} · eilėje: {q} · išsiųsta: {s} · bandymas ar registracija: {u}', hub_all: 'Siųsti visus juodraščius…', hub_pick: 'Pasirinkti įmones…', hub_all_title: 'Siųsti visų įmonių juodraščius', hub_warm: 'Pašto įšildymas', hub_warm_note: 'Įšildymas toliau vyksta savo dėžutėje. Laiškai įmonėms siunčiami iš žemiau pasirinktos dėžutės, su savo dienos limitu.', hub_open_seq: 'Atidaryti Auto-laiškus', hub_agent: 'Agento pasiūlymai',
+  hub_title: 'Laiškai įmonėms', hub_counts: 'Paruošta juodraščių: {d} · eilėje: {q} · išsiųsta: {s} · bandymas ar registracija: {u}', hub_all: 'Siųsti visus juodraščius…', hub_pick: 'Pasirinkti įmones…', hub_all_title: 'Siųsti visų įmonių juodraščius', hub_warm: 'Pašto įšildymas', hub_warm_note: 'Įšildymas toliau vyksta savo dėžutėje. Laiškai įmonėms siunčiami iš žemiau pasirinktos dėžutės, su savo dienos limitu.', hub_open_seq: 'Atidaryti Auto-laiškus', hub_agent: 'Agento pasiūlymai', hub_boxes_note: 'Pridėk dėžutę, iš kurios siųsi laiškus įmonėms (worxmax.com dėžutė Hostinger’yje). Tada pasirink ją ties „Siųsti iš“.', hub_w_hello: 'automatiškai atsako į bandymus, nerekomenduojama', hub_w_warm: 'naudoja įšildymas',
   sq_btn: 'Siųsti jų juodraščius…', sq_title: 'Siųsti pasirinktų įmonių juodraščius', sq_ready: 'Bus išsiųsta laiškų: {n}', sq_none: 'Nė viena pasirinkta įmonė neturi juodraščio, kurį galima siųsti.', sq_checking: 'Tikrinami juodraščiai…',
   sq_skip: 'Nebus siunčiama:', sq_k_no_draft: 'nėra juodraščio', sq_k_already: 'jau eilėje', sq_k_blocked: 'nesidomi / nekontaktuoti / klientas', sq_k_consent: 'reikia sutikimo (DE/PL)', sq_k_bad_email: 'nėra tinkamo el. pašto', sq_k_empty: 'tuščia tema ar tekstas', sq_k_sent_before: 'šis laiškas jau išsiųstas',
   sq_from: 'Siųsti iš', sq_nopass: 'dar be slaptažodžio', sq_pass_need: 'Kad siųstum iš {b}, įvesk šios pašto dėžutės slaptažodį. Jis saugomas tik serveryje.', sq_pass_ph: 'Pašto dėžutės slaptažodis', sq_pass_save: 'Išsaugoti slaptažodį', sq_pass_ok: 'Slaptažodis išsaugotas: {b}',
@@ -4693,7 +4693,7 @@ Object.assign(DICT.lt, {
   sq_m_signup: 'Bando / užsiregistravo', fn_trial_request: 'paprašė bandymo', fn_trial: 'pradėjo bandymą', fn_paid: 'mokantis klientas', fn_via: 'rasta pagal: {v}', fn_v_email_link: 'nuorodą mūsų laiške', fn_v_same_email: 'tą patį el. paštą', fn_v_same_domain: 'tą patį įmonės domeną', fn_ends: 'bandymas baigiasi {d}',
   sq_in_queue: 'Siuntimo eilėje — išeis automatiškai', sq_unq: 'Išimti iš eilės', sq_unq_ok: 'Išimta iš eilės — vėl galima redaguoti', sq_edit_note: 'Išimk iš eilės, jei nori redaguoti ar išsiųsti dabar.'
 });
-const SQ = { st: null, open: false, prev: null, busy: false, scope: '', fac: null, box: LS.get('sqbox', 'hello@worxmax.com'), armed: '' };
+const SQ = { st: null, open: false, prev: null, busy: false, scope: '', fac: null, box: LS.get('sqbox', ''), armed: '' };
 const SQ_TAG = { draft: '✉', queued: '⏳', sent: '✓', failed: '⚠' };
 const sqBox = () => arr(SQ.st).find(b => b.mailbox === SQ.box) || arr(SQ.st)[0] || null;
 const sqCap = b => Math.max(1, Math.min(200, +((b && b.crm && b.crm.cap) || 30)));
@@ -4730,7 +4730,7 @@ function sqPanelHTML(scope) {
   return `<div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:var(--ink)">
     <h3 style="margin:0">${icon('send', 16)} ${esc(t(SQ.scope === 'all' ? 'hub_all_title' : 'sq_title'))}</h3>${body}
     ${boxes.length ? `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><label class="lbl" for="sq-box" style="margin:0">${esc(t('sq_from'))}</label>
-      <select id="sq-box" style="max-width:300px">${boxes.map(x => `<option value="${esc(x.mailbox)}"${x.mailbox === (b && b.mailbox) ? ' selected' : ''}>${esc((x.from_name ? x.from_name + ' · ' : '') + x.mailbox)}${x.has_pass ? '' : ' — ' + esc(t('sq_nopass'))}</option>`).join('')}</select>
+      <select id="sq-box" style="max-width:300px">${boxes.map(x => `<option value="${esc(x.mailbox)}"${x.mailbox === (b && b.mailbox) ? ' selected' : ''}>${esc((x.from_name ? x.from_name + ' · ' : '') + x.mailbox)}${x.has_pass ? '' : ' — ' + esc(t('sq_nopass'))}${x.mailbox === 'hello@worxmax.com' ? ' — ' + esc(t('hub_w_hello')) : x.warmup ? ' — ' + esc(t('hub_w_warm')) : ''}</option>`).join('')}</select>
       <label class="lbl" for="sq-cap" style="margin:0">${esc(t('sq_cap'))}</label><input type="number" id="sq-cap" min="1" max="200" value="${cap}" style="max-width:80px"></div>` : ''}
     ${b && !hasPass ? sqPassHTML(b) : ''}
     <p class="muted" style="font-size:12.5px;margin:0">${esc(t('sq_how', { c: cap }))}${ready ? ' ' + esc(ready <= cap ? t('sq_eta1', { n: ready }) : t('sq_eta', { n: ready, d: sqDays(ready, cap) })) : ''}</p>
@@ -4762,6 +4762,7 @@ function sqHubHTML() {
     <p style="margin:0;font-size:13.5px">${SQ.fac ? esc(t('hub_counts', { d: n(m.draft), q: n(m.queued), s: n(m.sent), u: n(m.signup) })) : '<span class="spin"></span>'}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-sq="openall"${m.draft ? '' : ' disabled'}>${icon('send', 15)}${esc(t('hub_all'))}</button><button type="button" class="btn sm" data-sq="pick">${esc(t('hub_pick'))}</button></div></div>
   ${sqPanelHTML('all')}${sqStatusHTML()}
+  ${Q.loaded ? qBoxesHTML().replace('</h3>', `</h3><p class="muted" style="font-size:12.5px;margin:0">${esc(t('hub_boxes_note'))}</p>`) : ''}
   <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${icon('spark', 16)} ${esc(t('hub_warm'))}</h3><button type="button" class="link" data-lact="tab" data-tab="seq">${esc(t('hub_open_seq'))}</button></div>
     ${Q.loaded ? camps || `<p class="muted">${esc(t('q_none'))}</p>` : '<span class="spin"></span>'}<p class="muted" style="font-size:12.5px;margin:0">${esc(t('hub_warm_note'))}</p></div>`;
 }
@@ -5130,7 +5131,7 @@ document.addEventListener('click', async ev => {
         if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { toast(t('c_e_bad_to')); break; }
         const body = { email, password }; if ($('#q-bf')) body.from_name = $('#q-bf').value; if ($('#q-bi')) body.imap = $('#q-bi').checked;
         const r = await qSrv('mailbox_save', body); if (!r.ok) { toast(t('l_err_save')); break; }
-        Q.boxOpen = false; Q.newPass = null; toast(t('q_saved')); await qLoad(); break;
+        Q.boxOpen = false; Q.newPass = null; toast(t('q_saved')); await qLoad(); await sqLoad(); if (email !== 'hello@worxmax.com' && arr(SQ.st).some(b => b.mailbox === email)) { SQ.box = email; LS.set('sqbox', email); if (SQ.open) sqPreview(); } renderMain(); break;
       }
       case 'boxtest': { el.disabled = true; const r = await qSrv('mailbox_test', { email: el.dataset.v }); el.disabled = false;
         toast(r.error === 'no_password' ? t('q_e_no_password') : t('q_test_res', { s: r.smtp || '—', i: r.imap || '—' })); break; }
