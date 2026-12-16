@@ -2216,7 +2216,7 @@ async function runGenerate(br) {
         if (it.layout === 'ui' && shots.length) { it.pic = matchShot(it, shots, k); k++; }
       });
       const uiItems = list.filter(it => it.layout === 'ui' && it.pic && it.pic !== 'none');
-      if (uiItems.length) { $$('.progText').forEach(pe => pe.textContent = t('focusing')); try { await focusUI(uiItems, b, S.gen.ctl.signal); } catch (e) { if (e && e.code === 'cancelled') throw e; } }
+      if (uiItems.length && AI.cfg.prov !== 'chatgpt') { $$('.progText').forEach(pe => pe.textContent = t('focusing')); try { await focusUI(uiItems, b, S.gen.ctl.signal); } catch (e) { if (e && e.code === 'cancelled') throw e; } }
     }
     if ((type === 'ads' || type === 'social') && !prodMode && AI.cfg.prov !== 'chatgpt') { $$('.progText').forEach(pe => pe.textContent = t('directing')); for (let k = 0; k < 2; k++) { try { await artDirect(b, br, type, list, S.gen.ctl.signal); break; } catch (e) { if (e && e.code === 'cancelled') throw e; } } }
     c.items = list; delete c.pending;
@@ -3597,7 +3597,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 49;
+const APP_V = 50;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
