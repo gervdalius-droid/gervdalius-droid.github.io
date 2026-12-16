@@ -4133,7 +4133,7 @@ function cDetailHTML() {
   return `<div class="crm-det">
     <div class="row" style="gap:8px"><button type="button" class="link" data-cact="back">← ${esc(t('d_back'))}</button></div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="lt" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(co.name)}</h3><div class="lmeta" style="margin-top:6px">${cStPill(co.status)}<span>${C_FLAG[co.country] || ''} ${esc(cCName(co.country))}</span>${co.region ? `<span>${esc(co.region)}</span>` : ''}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.priority ? `<span>${cStars(co.priority)}</span>` : ''}${co.legal_form ? `<span>${esc(co.legal_form)}</span>` : ''}${co.employees != null ? `<span title="${esc(t('c_emp_t'))}">👥 ${esc(t('c_emp', { n: co.employees, m: co.employees_month || '' }))}</span>` : ''}${co.company_code ? `<span>${esc(t('c_code'))} ${esc(co.company_code)}</span>` : ''}${!co.website || !co.email ? `<a class="link" href="https://www.google.com/search?q=${encodeURIComponent(cShort(co.name) + ' ' + (co.city || '') + (co.country === 'LT' ? ' baldai kontaktai' : ' furniture contact'))}" target="_blank" rel="noopener">${esc(t('c_websearch'))} ↗</a>` : ''}${co.website ? `<a class="link" href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener">${esc(cDom(co.website))} ↗</a>` : ''}${co.phone ? `<a class="link" href="tel:${esc(co.phone.replace(/\s/g, ''))}">${esc(co.phone)}</a>` : ''}</div></div>
+      <div class="lt" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(co.name)}</h3><div class="lmeta" style="margin-top:6px">${cStPill(co.status)}${fnTag(co, true)}<span>${C_FLAG[co.country] || ''} ${esc(cCName(co.country))}</span>${co.region ? `<span>${esc(co.region)}</span>` : ''}${co.city ? `<span>${esc(co.city)}</span>` : ''}${co.priority ? `<span>${cStars(co.priority)}</span>` : ''}${co.legal_form ? `<span>${esc(co.legal_form)}</span>` : ''}${co.employees != null ? `<span title="${esc(t('c_emp_t'))}">👥 ${esc(t('c_emp', { n: co.employees, m: co.employees_month || '' }))}</span>` : ''}${co.company_code ? `<span>${esc(t('c_code'))} ${esc(co.company_code)}</span>` : ''}${!co.website || !co.email ? `<a class="link" href="https://www.google.com/search?q=${encodeURIComponent(cShort(co.name) + ' ' + (co.city || '') + (co.country === 'LT' ? ' baldai kontaktai' : ' furniture contact'))}" target="_blank" rel="noopener">${esc(t('c_websearch'))} ↗</a>` : ''}${co.website ? `<a class="link" href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener">${esc(cDom(co.website))} ↗</a>` : ''}${co.phone ? `<a class="link" href="tel:${esc(co.phone.replace(/\s/g, ''))}">${esc(co.phone)}</a>` : ''}</div></div>
         <select id="cf-status" data-cact="status" style="max-width:190px">${C_ST.map(s => `<option value="${s}"${s === co.status ? ' selected' : ''}>${esc(t('c_st_' + s))}</option>`).join('')}</select></div>
       ${co.description ? `<p class="muted" style="font-size:13.5px;margin:0">${esc(co.description)}</p>` : ''}
       ${cFlags(co).includes('maybe_person') ? `<div class="note err" style="font-size:13px">${esc(t('c_person'))}</div>` : ''}
@@ -4674,6 +4674,7 @@ Object.assign(DICT.en, {
   sq_err: 'Sending stopped: {e}', sq_wait_pass: 'Waiting for the password of {b}', sq_off_hours: 'Outside sending hours — continues on the next working day at 9:00.',
   sq_m: 'Email', sq_m_all: 'All', sq_m_draft: 'Has draft', sq_m_queued: 'In queue', sq_m_sent: 'Emailed', sq_m_never: 'Not emailed yet',
   sq_tag_draft: 'draft', sq_tag_queued: 'in queue', sq_tag_sent: 'emailed', sq_tag_failed: 'failed',
+  sq_m_signup: 'Trial / sign-up', fn_trial_request: 'asked for a trial', fn_trial: 'started a trial', fn_paid: 'paying customer', fn_via: 'found by: {v}', fn_v_email_link: 'the link in our email', fn_v_same_email: 'same email address', fn_v_same_domain: 'same company domain', fn_ends: 'trial ends {d}',
   sq_in_queue: 'In the send queue — goes out by itself', sq_unq: 'Take out of the queue', sq_unq_ok: 'Taken out of the queue — you can edit it again', sq_edit_note: 'Take it out of the queue to edit or send it now.'
 });
 Object.assign(DICT.lt, {
@@ -4687,6 +4688,7 @@ Object.assign(DICT.lt, {
   sq_err: 'Siuntimas sustojo: {e}', sq_wait_pass: 'Laukiama {b} slaptažodžio', sq_off_hours: 'Ne siuntimo valandos — tęsis kitą darbo dieną 9:00.',
   sq_m: 'El. laiškas', sq_m_all: 'Visi', sq_m_draft: 'Yra juodraštis', sq_m_queued: 'Eilėje', sq_m_sent: 'Parašyta', sq_m_never: 'Dar nerašyta',
   sq_tag_draft: 'juodraštis', sq_tag_queued: 'eilėje', sq_tag_sent: 'išsiųsta', sq_tag_failed: 'nepavyko',
+  sq_m_signup: 'Bando / užsiregistravo', fn_trial_request: 'paprašė bandymo', fn_trial: 'pradėjo bandymą', fn_paid: 'mokantis klientas', fn_via: 'rasta pagal: {v}', fn_v_email_link: 'nuorodą mūsų laiške', fn_v_same_email: 'tą patį el. paštą', fn_v_same_domain: 'tą patį įmonės domeną', fn_ends: 'bandymas baigiasi {d}',
   sq_in_queue: 'Siuntimo eilėje — išeis automatiškai', sq_unq: 'Išimti iš eilės', sq_unq_ok: 'Išimta iš eilės — vėl galima redaguoti', sq_edit_note: 'Išimk iš eilės, jei nori redaguoti ar išsiųsti dabar.'
 });
 const SQ = { st: null, open: false, prev: null, busy: false, box: LS.get('sqbox', 'hello@worxmax.com'), armed: '' };
@@ -4749,9 +4751,16 @@ function sqStatusHTML() {
 function sqMsgFilterHTML() {
   const m = (C.facets || {}).msgs || {}, cur = C.f.msg || '';
   const chip = (v, label, n) => `<button type="button" class="chip" data-sq="fmsg" data-v="${v}" aria-pressed="${cur === v}">${esc(t(label))}${n != null ? ` <span class="lpill" style="padding:0 6px">${Number(n).toLocaleString(loc())}</span>` : ''}</button>`;
-  return `<div><h4>${esc(t('sq_m'))}</h4><div class="chips">${chip('', 'sq_m_all')}${chip('draft', 'sq_m_draft', m.draft)}${chip('queued', 'sq_m_queued', m.queued)}${chip('sent', 'sq_m_sent', m.sent)}${chip('never', 'sq_m_never')}</div></div>`;
+  return `<div><h4>${esc(t('sq_m'))}</h4><div class="chips">${chip('', 'sq_m_all')}${chip('draft', 'sq_m_draft', m.draft)}${chip('queued', 'sq_m_queued', m.queued)}${chip('sent', 'sq_m_sent', m.sent)}${chip('never', 'sq_m_never')}${chip('signup', 'sq_m_signup', m.signup)}</div></div>`;
 }
-const sqTag = co => co.msg ? `<div class="sub" title="${esc(t('sq_m'))}">${SQ_TAG[co.msg] || ''} ${esc(t('sq_tag_' + co.msg))}</div>` : '';
+// what the company did on worxmax.com after our email (crm-funnel server function, every 15 min)
+function fnTag(co, big) {
+  if (!co.funnel) return ''; const d = co.funnel_data || {}, via = { 'email link': 'email_link', 'same email': 'same_email', 'same domain': 'same_domain' }[d.via] || '';
+  const ends = d.workshop && d.workshop.trial_ends_at && co.funnel === 'trial' ? ' · ' + t('fn_ends', { d: new Date(d.workshop.trial_ends_at).toLocaleDateString(loc()) }) : '';
+  const title = (via ? t('fn_via', { v: t('fn_v_' + via) }) : '') + (co.funnel_at ? ' · ' + new Date(co.funnel_at).toLocaleDateString(loc()) : '');
+  return big ? `<span class="lpill st-done" title="${esc(title)}">🎯 ${esc(t('fn_' + co.funnel))}${esc(ends)}</span>` : `<div class="sub" style="color:var(--ok);font-weight:600" title="${esc(title)}">🎯 ${esc(t('fn_' + co.funnel))}</div>`;
+}
+const sqTag = co => fnTag(co) + (co.msg ? `<div class="sub" title="${esc(t('sq_m'))}">${SQ_TAG[co.msg] || ''} ${esc(t('sq_tag_' + co.msg))}</div>` : '');
 async function sqSavePass(mailbox, pass) {
   // hello@worxmax.com is also the mailbox of the single "Send" button: one password for both
   const r = mailbox === 'hello@worxmax.com' ? await srv('setkey', { name: 'smtp_pass', value: pass }) : await qSrv('mailbox_save', { email: mailbox, password: pass });
