@@ -442,7 +442,7 @@ en:{
   p_steps:'Steps (one per line: Step — explanation)', p_before:'Before (one per line)', p_after:'After (one per line)', p_rows:'Rows in the app screen (one per line: Name — details — status)', p_callout:'Callout on the screen', p_metric:'Number', p_metric_l:'What the number means', p_bt:'Before title', p_at:'After title',
   up_own:'Upload your own', up_day:'Upload', own_title:'My uploaded posts', own_media:'Your photo or video', own_replace:'Replace file', ai_cap:'AI writes the text', ai_cap_busy:'AI is looking at your file…', ai_cap_done:'Text written. Check it before approving.',
   own_hint:'Your file is posted as it is. Add the text below, or let AI write it from the picture.', up_done:'Uploaded {n}. Add the text and schedule it.', up_big:'This video is too big (up to 300 MB).', up_bad:'Only photos and videos can be uploaded.', own_vid:'Video',
-  ai:'AI connection', prov:'Writes the text', prov_gemini:'Google Gemini (free key)', prov_claude:'Claude API (paid key)',
+  ai:'AI connection', prov:'Writes the text', prov_gemini:'Google Gemini (free key)', prov_claude:'Claude API (paid key)', prov_chatgpt:'ChatGPT (your plan, copy & paste)', th_title:'Text from ChatGPT', th_step1:'1. Copy the task and open ChatGPT. 2. Paste it there (Ctrl/⌘+V) and send. 3. Copy ChatGPT\'s whole answer and come back — it is filled in automatically, or paste it below.', th_send:'Copy & open ChatGPT', th_again:'Copy again', th_ph:'Paste ChatGPT\'s answer here…', th_use:'Use answer', th_cancel:'Cancel', th_imgs:'Attach your images in ChatGPT too (they cannot be sent automatically).', th_nocredit:'Gemini has no credit left — switched to ChatGPT (no extra cost).', th_bad:'That does not look like the full answer. Copy ChatGPT\'s entire reply.',
   gkey:'Gemini API key', ckey:'Claude API key', get_key:'Get a key', key_note:'Keys are stored only in this browser on this computer.',
   tmodel:'Text model', imodel:'Image model', cmodel:'Claude model', auto:'Automatic', engine:'Images', eng_art:'Illustrations (drawn by the AI)', eng_photo:'AI photos (image model)',
   eng_photo_hint:'AI photos use the image model chosen above. If it asks for billing, the illustrations still work for free.',
@@ -551,7 +551,7 @@ lt:{
   p_steps:'Žingsniai (po vieną eilutėje: Žingsnis — paaiškinimas)', p_before:'Prieš (po vieną eilutėje)', p_after:'Po (po vieną eilutėje)', p_rows:'Eilutės programos ekrane (po vieną: Pavadinimas — detalės — būsena)', p_callout:'Paaiškinimas ant ekrano', p_metric:'Skaičius', p_metric_l:'Ką reiškia skaičius', p_bt:'„Prieš“ antraštė', p_at:'„Po“ antraštė',
   up_own:'Įkelti savo', up_day:'Įkelti', own_title:'Mano įkelti įrašai', own_media:'Jūsų nuotrauka ar video', own_replace:'Pakeisti failą', ai_cap:'AI parašys tekstą', ai_cap_busy:'AI žiūri į jūsų failą…', ai_cap_done:'Tekstas parašytas. Patikrinkite prieš tvirtindami.',
   own_hint:'Jūsų failas skelbiamas toks, koks yra. Įrašykite tekstą žemiau arba leiskite AI jį parašyti pagal vaizdą.', up_done:'Įkelta: {n}. Pridėkite tekstą ir suplanuokite.', up_big:'Šis video per didelis (iki 300 MB).', up_bad:'Galima įkelti tik nuotraukas ir video.', own_vid:'Video',
-  ai:'AI ryšys', prov:'Tekstą rašo', prov_gemini:'Google Gemini (nemokamas raktas)', prov_claude:'Claude API (mokamas raktas)',
+  ai:'AI ryšys', prov:'Tekstą rašo', prov_gemini:'Google Gemini (nemokamas raktas)', prov_claude:'Claude API (mokamas raktas)', prov_chatgpt:'ChatGPT (jūsų planas, kopijuoti ir įklijuoti)', th_title:'Tekstas iš ChatGPT', th_step1:'1. Nukopijuokite užduotį ir atidarykite ChatGPT. 2. Įklijuokite ten (Ctrl/⌘+V) ir išsiųskite. 3. Nukopijuokite visą ChatGPT atsakymą ir grįžkite — jis įsiklijuos pats arba įklijuokite žemiau.', th_send:'Kopijuoti ir atidaryti ChatGPT', th_again:'Kopijuoti dar kartą', th_ph:'Įklijuokite ChatGPT atsakymą čia…', th_use:'Naudoti atsakymą', th_cancel:'Atšaukti', th_imgs:'Paveikslėlius pridėkite ChatGPT patys (automatiškai jų perduoti negalima).', th_nocredit:'Gemini kreditas baigėsi — perjungta į ChatGPT (be papildomų išlaidų).', th_bad:'Tai neatrodo kaip visas atsakymas. Nukopijuokite visą ChatGPT atsakymą.',
   gkey:'Gemini API raktas', ckey:'Claude API raktas', get_key:'Gauti raktą', key_note:'Raktai saugomi tik šioje naršyklėje, šiame kompiuteryje.',
   tmodel:'Teksto modelis', imodel:'Vaizdų modelis', cmodel:'Claude modelis', auto:'Automatiškai', engine:'Vaizdai', eng_art:'Iliustracijos (piešia AI)', eng_photo:'AI nuotraukos (vaizdų modelis)',
   eng_photo_hint:'AI nuotraukoms naudojamas aukščiau pasirinktas vaizdų modelis. Jei jis paprašys mokėjimo, iliustracijos vis tiek veiks nemokamai.',
@@ -895,7 +895,7 @@ const AI = {
     const ip0 = LS.get('iprov', 'chatgpt'), iprov = ['openai', 'gemini'].includes(ip0) ? ip0 : 'chatgpt', img = iprov === 'openai' ? !!okey : iprov === 'gemini' ? !!gkey : false; // img: complete designs / AI photos are drawn automatically (paid APIs); chatgpt = hand-off to the user's ChatGPT plan
     return { handoff: iprov === 'chatgpt', freeOnly: LS.get('freeonly', true) !== false, prov: LS.get('prov', 'gemini'), gkey, ckey: LS.get('ckey', '') || (SRV.ok && SRV.has.claude ? 'server' : ''), okey, iprov, img, omodel: LS.get('omodel', ''), tmodel: LS.get('tmodel', ''), imodel: LS.get('imodel', ''), cmodel: LS.get('cmodel', 'claude-sonnet-5-5'), engine: LS.get('engine', img ? 'photo' : 'art'), iq: LS.get('iq', 'pro') };
   },
-  ready() { const c = this.cfg; return c.prov === 'claude' ? !!c.ckey : !!c.gkey; }
+  ready() { const c = this.cfg; return c.prov === 'chatgpt' ? true : c.prov === 'claude' ? !!c.ckey : !!c.gkey; }
 };
 /* ================= account: sign-in and keys kept on the server ================= */
 const SB = { url: 'https://niveinyzkkwtreeeaziv.supabase.co', key: 'sb_publishable_tgzBMZQ-zUkWil0bX75y_A_k6hBt868' }; // publishable key: safe to ship, grants nothing without a login
@@ -1022,6 +1022,8 @@ async function geminiModel(kind) {
 }
 async function aiText(prompt, { images = [], signal, json = false, urlContext = false, maxTokens = 32768, force } = {}) {
   const c = AI.cfg, prov = force || c.prov;
+  if (prov === 'chatgpt') return textHandoff(prompt, { json, signal, images });
+  if (prov === 'gemini' && !c.gkey) return textHandoff(prompt, { json, signal, images });
   if (prov === 'claude') {
     if (!c.ckey) throw { code: 'no_key' };
     const content = [];
@@ -1048,7 +1050,11 @@ async function aiText(prompt, { images = [], signal, json = false, urlContext = 
     toast(t('fallback', { m: model }));
     r = await send(model); d = await r.json().catch(() => ({}));
   }
-  if (!r.ok) throw quotaErr(r.status, d.error && d.error.message, model);
+  if (!r.ok) {
+    const em = (d.error && d.error.message) || '';
+    if (/prepayment|credits? (are|is) depleted|billing|insufficient.*(credit|fund)/i.test(em)) { LS.set('prov', 'chatgpt'); toast(t('th_nocredit')); return textHandoff(prompt, { json, signal, images }); }
+    throw quotaErr(r.status, em, model);
+  }
   const cand = d.candidates && d.candidates[0];
   if (!cand) throw { code: d.promptFeedback && d.promptFeedback.blockReason ? 'refused' : 'empty_completion' };
   const txt = arr(cand.content && cand.content.parts).filter(p => !p.thought).map(p => p.text || '').join('');
@@ -2212,7 +2218,7 @@ async function runGenerate(br) {
       const uiItems = list.filter(it => it.layout === 'ui' && it.pic && it.pic !== 'none');
       if (uiItems.length) { $$('.progText').forEach(pe => pe.textContent = t('focusing')); try { await focusUI(uiItems, b, S.gen.ctl.signal); } catch (e) { if (e && e.code === 'cancelled') throw e; } }
     }
-    if ((type === 'ads' || type === 'social') && !prodMode) { $$('.progText').forEach(pe => pe.textContent = t('directing')); for (let k = 0; k < 2; k++) { try { await artDirect(b, br, type, list, S.gen.ctl.signal); break; } catch (e) { if (e && e.code === 'cancelled') throw e; } } }
+    if ((type === 'ads' || type === 'social') && !prodMode && AI.cfg.prov !== 'chatgpt') { $$('.progText').forEach(pe => pe.textContent = t('directing')); for (let k = 0; k < 2; k++) { try { await artDirect(b, br, type, list, S.gen.ctl.signal); break; } catch (e) { if (e && e.code === 'cancelled') throw e; } } }
     c.items = list; delete c.pending;
     if (!str(br.offer)) { const f = list[0]; c.title = str(f.headline || f.hook || f.name || f.title || (f.subjects && f.subjects[0])) || c.title; }
     reindex(); persist(c, true);
@@ -2888,7 +2894,7 @@ function settingsBody() {
   return `<div class="field"><span class="lbl">${esc(t('language'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="lang" data-l="lt" aria-pressed="${S.lang === 'lt'}">Lietuvių</button><button type="button" class="chip" data-act="lang" data-l="en" aria-pressed="${S.lang === 'en'}">English</button></div></div>
     ${accountHTML()}
     <div class="plan"><h3>${esc(t('ai'))}</h3>
-      <div class="field"><span class="lbl">${esc(t('prov'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="prov" data-p="gemini" aria-pressed="${c.prov === 'gemini'}">${esc(t('prov_gemini'))}</button><button type="button" class="chip" data-act="prov" data-p="claude" aria-pressed="${c.prov === 'claude'}">${esc(t('prov_claude'))}</button></div></div>
+      <div class="field"><span class="lbl">${esc(t('prov'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="prov" data-p="gemini" aria-pressed="${c.prov === 'gemini'}">${esc(t('prov_gemini'))}</button><button type="button" class="chip" data-act="prov" data-p="claude" aria-pressed="${c.prov === 'claude'}">${esc(t('prov_claude'))}</button><button type="button" class="chip" data-act="prov" data-p="chatgpt" aria-pressed="${c.prov === 'chatgpt'}">${esc(t('prov_chatgpt'))}</button></div></div>
       <div class="field"><label class="lbl" for="set-gkey">${esc(t('gkey'))} · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${esc(t('get_key'))}</a></label><input type="password" id="set-gkey" data-set="gkey" value="${esc(LS.get('gkey', ''))}" placeholder="${SRV.ok && SRV.has.gemini ? esc(t('key_on_srv')) : ''}" autocomplete="off" spellcheck="false"></div>
       ${c.prov === 'gemini' ? `<div class="grid2"><div class="field"><label class="lbl" for="set-tmodel">${esc(t('tmodel'))}</label><select id="set-tmodel" data-set="tmodel">${opt('', t('auto') + (gm.length ? ' (' + bestModel(gm, 'text') + ')' : ''), c.tmodel)}${textModels.map(m => opt(m, /-pro/.test(m) ? m + ' (' + t('paid_only') + ')' : m, c.tmodel)).join('')}</select></div>
         ${c.iprov === 'gemini' ? `<div class="field"><label class="lbl" for="set-imodel">${esc(t('imodel'))}</label><select id="set-imodel" data-set="imodel">${opt('', t('auto') + (gm.length ? ' (' + bestModel(gm, 'image') + ')' : ''), c.imodel)}${imgModels.map(m => opt(m, m, c.imodel)).join('')}</select></div>` : ''}</div>
@@ -3590,7 +3596,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 43;
+const APP_V = 44;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3708,6 +3714,47 @@ Format: ${aspect === '9:16' ? 'tall portrait (9:16)' : 'portrait (4:5)'}. Keep a
 ${base}`;
 }
 /* ---------- ChatGPT queue: one click per image, the image comes back by itself ---------- */
+/* ===== ChatGPT text hand-off (user copies & pastes; nothing automated inside ChatGPT) ===== */
+const TH = { cur: null, win: null, sent: false };
+function thLooksDone(txt, json) { const x = String(txt || '').trim(); if (x.length < 20) return false; if (!json) return true; try { JSON.parse(x.replace(/^```(?:json)?\s*|\s*```$/g, '')); return true; } catch {} return !!salvageJSON(x); }
+function textHandoff(prompt, { json, signal, images } = {}) {
+  if (TH.cur) TH.cur.reject({ code: 'cancelled' });
+  const full = prompt + (json ? '\n\nReply with the JSON only, in one code block — no commentary before or after.' : '');
+  return new Promise((resolve, reject) => {
+    const done = v => { TH.cur = null; thRender(); v instanceof Error || (v && v.code) ? reject(v) : resolve(v); };
+    TH.cur = { full, json, imgs: arr(images).length, resolve: v => done(v), reject: e => done(e) };
+    TH.sent = false;
+    if (signal) signal.addEventListener('abort', () => { if (TH.cur && TH.cur.full === full) TH.cur.reject({ code: 'cancelled' }); }, { once: true });
+    thRender(); thSend();
+  });
+}
+async function thSend() {
+  const c = TH.cur; if (!c) return;
+  try { await navigator.clipboard.writeText(c.full); } catch {}
+  const fresh = !TH.win || TH.win.closed;
+  try { TH.win = window.open(fresh ? (c.full.length <= 1900 ? 'https://chatgpt.com/?q=' + encodeURIComponent(c.full) : 'https://chatgpt.com/') : '', 'rs_chatgpt_text'); if (TH.win) TH.win.focus(); } catch {}
+  TH.sent = true; thRender();
+}
+function thUse(txt) {
+  const c = TH.cur; if (!c) return;
+  const x = String(txt || '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+  if (!thLooksDone(x, c.json)) { toast(t('th_bad')); return; }
+  c.resolve(x);
+}
+async function thCheck() {
+  const c = TH.cur; if (!c || !TH.sent || document.hidden || !navigator.clipboard || !navigator.clipboard.readText) return;
+  try { const txt = await navigator.clipboard.readText(); if (txt && txt.trim() !== c.full.trim() && thLooksDone(txt, c.json)) { const ta = document.getElementById('th-in'); if (ta) ta.value = txt; thUse(txt); } } catch {}
+}
+window.addEventListener('focus', () => setTimeout(thCheck, 200)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(thCheck, 200); });
+function thRender() {
+  let el = document.getElementById('th'); const c = TH.cur;
+  if (!c) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('section'); el.id = 'th'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', t('th_title')); el.style.cssText = 'position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:55;width:min(520px,calc(100% - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.35);padding:16px;display:flex;flex-direction:column;gap:12px'; document.body.appendChild(el); }
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(t('th_title'))}</b><button type="button" class="iconbtn" data-act="thcancel" aria-label="${esc(t('th_cancel'))}">${icon('x', 18)}</button></div>
+    <p class="muted" style="font-size:13.5px">${esc(t('th_step1'))}</p>${c.imgs ? `<p class="muted" style="font-size:12.5px">${esc(t('th_imgs'))}</p>` : ''}
+    <textarea id="th-in" rows="4" placeholder="${esc(t('th_ph'))}" style="width:100%"></textarea>
+    <div class="row"><button type="button" class="${TH.sent ? 'btn' : 'cta'} sm" data-act="thsend">${icon('spark', 16)}${esc(t(TH.sent ? 'th_again' : 'th_send'))}</button><span class="sp" style="flex:1"></span><button type="button" class="cta sm" data-act="thuse">${esc(t('th_use'))}</button></div>`;
+}
 const GQ = { ids: [], i: 0, on: false, sent: false, busy: false, win: null, n0: 0 };
 function gqAdd(id) { if (!GQ.ids.includes(id)) GQ.ids.push(id); if (!GQ.on) { GQ.on = true; GQ.sent = false; } gqRender(); }
 function gqWaitingIds(cid) { const out = []; S.creations.forEach(c => { if (cid && c.id !== cid) return; if (!cid && c.brandId !== (curBrand() || {}).id) return; arr(c.items).forEach(it => { if (it.gptWait && !it.gen) out.push(it.id); }); }); return out; }
@@ -4383,6 +4430,9 @@ document.addEventListener('click', ev => {
     case 'cback': readCreateForm(); S.create.step = 1; S.create.err = null; renderModal(true); break;
     case 'cgo': readCreateForm(); runGenerate(clone(S.create.brief)); break;
     case 'aibrief': suggestBriefs(); break;
+    case 'thsend': thSend(); break;
+    case 'thuse': { const ta = document.getElementById('th-in'); thUse(ta ? ta.value : ''); break; }
+    case 'thcancel': if (TH.cur) TH.cur.reject({ code: 'cancelled' }); break;
     case 'usebrief': { readCreateForm(); const cr = S.create, x = Array.isArray(cr.sugg) && cr.sugg[+d.i]; if (!x) break; Object.assign(cr.brief, { offer: x.offer, notes: x.notes, goal: x.goal, channel: x.channel }); cr.sugg = null; renderModal(); toast(t('brief_used')); const ta = $('#cf-offer'); if (ta) ta.focus(); break; }
     case 'homeideas': { if (!curBrand()) break; const v = $('#homeText') ? $('#homeText').value : ''; S.create = { step: 2, brief: Object.assign(defBrief(S.homeType), { offer: v }), err: null }; openModal({ type: 'create' }); suggestBriefs(); break; }
     case 'cplat': { readCreateForm(); const p = S.create.brief.platforms; const i = p.indexOf(d.p); if (i >= 0) p.splice(i, 1); else p.push(d.p); renderModal(); break; }
