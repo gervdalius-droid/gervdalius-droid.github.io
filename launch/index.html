@@ -3596,7 +3596,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 44;
+const APP_V = 45;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4330,15 +4330,20 @@ function cDetailHTML() {
 function cSimple(d) { const v = ((d && d.data) || {}).variants, x = v && v.simple; return x && x.body && (d.data || {}).sent_variant !== 'simple' ? x : null; }
 // what the worxmax signature looks like under the text (the sender adds it, see seq-runner signedEmail)
 function cSigPreview(lang) {
-  const en = lang === 'en', b = (sqBox() || {}).mailbox || 'start@worxmax.com', f = 'font-family:Arial,Helvetica,sans-serif;';
+  const b = (sqBox() || {}).mailbox || 'start@worxmax.com', f = 'font-family:Arial,Helvetica,sans-serif;';
+  const T = { lt: ['Programos baldų dirbtuvėms. Profesionalus lygis be profesionalios kainos.', 'Išbandykite visas 7 programas 14 dienų nemokamai →', 'Jei neaktualu, tiesiog atsakykite „ne“ ir daugiau nerašysiu.'],
+    en: ['Software for furniture workshops. Pro-level, without the pro-level price.', 'Try all 7 apps free for 14 days →', "If this isn't relevant, just reply 'no' and I won't write again."],
+    de: ['Software für Möbelwerkstätten. Profi-Niveau ohne Profi-Preis.', 'Alle 7 Apps 14 Tage kostenlos testen →', 'Falls kein Interesse besteht, antworten Sie einfach mit „Nein“ – dann schreibe ich nicht wieder.'],
+    pl: ['Oprogramowanie dla zakładów meblarskich. Profesjonalny poziom bez profesjonalnej ceny.', 'Wypróbuj wszystkie 7 aplikacji przez 14 dni za darmo →', 'Jeśli to nieaktualne, proszę odpisać „nie” – nie będę więcej pisać.'] };
+  const [tag, cta, opt] = T[lang] || T.lt;
   return `<div class="muted" style="font-size:12.5px">${esc(t('cv_sig'))}</div>
     <div style="border-left:4px solid #d4f26a;padding:2px 0 2px 16px;${f}color:#1d1d1d">
       <div style="font-size:15px;font-weight:bold;margin:0 0 8px">Dalius</div>
       <img src="https://worxmax.com/assets/brand/worxmax-logo-email.png" width="130" height="26" alt="worxmax" style="display:block;border:0">
-      <div style="font-size:12.5px;color:#6b6b6b;margin:6px 0 8px">${en ? 'Software for furniture workshops. Pro-level, without the pro-level price.' : 'Programos baldų dirbtuvėms. Profesionalus lygis be profesionalios kainos.'}</div>
+      <div style="font-size:12.5px;color:#6b6b6b;margin:6px 0 8px">${esc(tag)}</div>
       <div style="font-size:13px;margin:0 0 10px"><b style="color:#2b5bd7">worxmax.com</b> <span style="color:#bbb">&nbsp;|&nbsp;</span> ${esc(b)}</div>
-      <span style="display:inline-block;background:#d4f26a;color:#111;font-size:13px;font-weight:bold;padding:8px 14px;border:2px solid #111;border-radius:8px">${en ? 'Try all 7 apps free for 14 days →' : 'Išbandykite visas 7 programas 14 dienų nemokamai →'}</span>
-      <div style="font-size:11.5px;color:#8a8a8a;margin-top:10px">${esc(en ? "If this isn't relevant, just reply 'no' and I won't write again." : 'Jei neaktualu, tiesiog atsakykite „ne“ ir daugiau nerašysiu.')}</div></div>`;
+      <span style="display:inline-block;background:#d4f26a;color:#111;font-size:13px;font-weight:bold;padding:8px 14px;border:2px solid #111;border-radius:8px">${esc(cta)}</span>
+      <div style="font-size:11.5px;color:#8a8a8a;margin-top:10px">${esc(opt)}</div></div>`;
 }
 function cCompose() { const v = k => { const x = $('#cm-' + k); return x ? x.value : ''; }; const b = $('#cm-body'); return { to: str(v('to')).toLowerCase(), subject: str(v('subject')), body: v('body'), lang: (b && b.dataset.lang) || 'lt' }; }
 async function cSaveDraft(co, sending) {
