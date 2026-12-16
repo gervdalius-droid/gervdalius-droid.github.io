@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kalbam angliškai</title>
+<meta name="theme-color" content="#1b54b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalbam">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>#hd{padding-top:max(8px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}#app{padding-bottom:calc(80px + env(safe-area-inset-bottom))}html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}</style>
+
+<meta name="claude:search" content="A friendly English course for Lithuanian speakers: everyday language, travel or films, chosen at sign-up. Learners can answer out loud through the microphone and get their spoken answers checked. Each learner has their own profile, takes a short daily lesson with spoken pronunciation and phonetic hints, practises dialogue scenes, and collects stamps in a travel passport. Similar to a language-learning app such as Duolingo, in a calm blue and red postcard style.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141b);--ink:light-dark(#151a22,#eef1f5);--mut:light-dark(#566173,#a7b2c2);--soft:light-dark(#f1f5fc,#18212d);--line:light-dark(#d6deeb,#2b3746);--blue:light-dark(#1b54b8,#2f68c9);--sky:light-dark(#dce9fc,#16243a);--red:light-dark(#c8243a,#e3485b);--ok:light-dark(#17703f,#4cc47f);--okbg:light-dark(#e2f4e9,#14301f);--warm:light-dark(#9a4a00,#ffb066);--warmbg:light-dark(#fff1e0,#3a2612);--z:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(18px * var(--z))}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em;font-weight:800}h1{font-size:clamp(1.8rem,5vw,2.5rem)}h2{font-size:1.45rem}h3{font-size:1.15rem}
+p{margin:0 0 .8em}button,input,textarea{font:inherit;color:inherit}input,textarea{font-size:max(16px,1rem)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hd{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 16px;min-height:60px}
+#hd .ttl{font-weight:800;font-size:1.1rem;flex:1;display:flex;align-items:center;gap:10px}
+#hd .ttl svg{flex:none}
+#hd button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+#hd button[hidden]{display:none}
+@media(max-width:480px){#bk:not([hidden])~.ttl span,#bk:not([hidden])~#me span:last-child{display:none}}
+.av{width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+#app{max-width:820px;margin:0 auto;padding:22px 16px 80px}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:52px;font-weight:700;cursor:pointer;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center}
+.btn.p{background:var(--red);color:#fff}.btn.b{background:var(--blue);color:#fff}.btn.o{background:transparent;border:2px solid var(--line)}.btn.w{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--soft);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.mut{color:var(--mut)}.sm{font-size:.88rem}
+.sec{margin:28px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sec h2{margin:0}
+.spk{width:3.1rem;height:3.1rem;border-radius:50%;border:0;background:var(--blue);color:#fff;display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.spk.s{width:2.5rem;height:2.5rem;background:var(--sky);color:var(--blue)}
+.spk.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--blue) 25%,transparent)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+#dlg{position:fixed;inset:0;background:rgba(10,15,25,.55);display:none;place-items:center;z-index:30;padding:16px}
+#dlg.on{display:grid}#dlg .box{background:var(--bg);border-radius:18px;padding:24px;max-width:440px;width:100%}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);border-radius:6px}
+</style>
+<header id="hd">
+<button id="bk" data-a="back" hidden aria-label="Atgal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Atgal</button>
+<div class="ttl"><svg width="30" height="30" viewBox="0 0 32 32"><rect x="2" y="5" width="20" height="15" rx="5" fill="#fff"/><path d="M7 20l-2 5 6-5z" fill="#fff"/><rect x="11" y="11" width="19" height="14" rx="5" fill="#ff8a96"/><path d="M25 25l2 4-6-4z" fill="#ff8a96"/></svg><span>Kalbam angliškai</span></div>
+<button id="me" data-a="home" hidden></button>
+</header>
+<main id="app"><h1>Kalbam angliškai</h1><p class="mut">Kraunama…</p></main>
+<div id="toast" role="status"></div>
+<div id="dlg" role="dialog" aria-modal="true"><div class="box"><p id="dlgT" style="font-size:1.1rem;font-weight:700"></p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn o" id="dlgN">Ne</button><button class="btn p" id="dlgY">Taip</button></div></div></div>
+
+<style>
+.hero{border-radius:22px;overflow:hidden;background:var(--sky);margin-bottom:22px}
+.hero svg{display:block;width:100%;height:auto}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.pc{background:var(--soft);border:2px solid transparent;border-radius:18px;padding:18px;text-align:left;cursor:pointer;display:flex;gap:14px;align-items:center;font:inherit;color:inherit}
+.pc:hover{border-color:var(--blue)}.pc .av{width:3.2rem;height:3.2rem;font-size:1.3rem}
+.pc b{display:block;font-size:1.2rem}
+.pc.add{border:2px dashed var(--line);background:transparent;justify-content:center;color:var(--blue);font-weight:800;min-height:96px}
+.fld{margin-bottom:22px}.fld>label,.fld>.lb{display:block;font-weight:800;margin-bottom:8px;font-size:1.05rem}
+.fld .hint{font-size:.88rem;color:var(--mut);margin:-4px 0 8px}
+.in{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);min-height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 16px;cursor:pointer;font-weight:700;min-height:48px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.trks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.chip.trk{border-radius:16px;text-align:left;padding:14px 16px;display:grid;gap:4px}
+.chip.trk b{font-size:1.1rem}.chip.trk span{font-weight:400;font-size:.9rem;opacity:.85}
+.cdot{width:48px;height:48px;border-radius:50%;border:4px solid transparent;cursor:pointer}
+.cdot[aria-pressed=true]{border-color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:0 auto}
+.keys button{font-size:1.5rem;font-weight:800;min-height:64px;border-radius:16px;border:0;background:var(--soft);cursor:pointer}
+.pins{display:flex;gap:14px;justify-content:center;margin:18px 0 24px}.pins i{width:20px;height:20px;border-radius:50%;border:3px solid var(--blue)}.pins i.f{background:var(--blue)}
+</style>
+
+<style>
+.top{background:var(--blue);color:#fff;border-radius:22px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.top h1{color:#fff;margin-bottom:6px}
+.top .trip{font-weight:700;background:rgba(255,255,255,.16);display:inline-block;padding:6px 12px;border-radius:10px;margin-bottom:14px}
+.dots{display:flex;gap:8px;flex-wrap:wrap}
+.dot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:700}
+.dot i{width:34px;height:34px;border-radius:50%;border:2px solid currentColor;opacity:.55;display:grid;place-items:center}
+.dot.on i{background:#fff;color:var(--blue);opacity:1;border-color:#fff}
+.dot.td i{opacity:1;border-width:3px}
+.light .dot.on i{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--bg);border:3px solid var(--red);border-radius:20px;padding:20px;margin-bottom:16px}
+.cta h2{margin-bottom:4px}
+@media(max-width:560px){.cta{grid-template-columns:minmax(0,1fr)}.cta .btn{width:100%}}
+.ready{display:flex;gap:16px;align-items:center;border-radius:18px;padding:16px 18px;background:var(--warmbg);margin-bottom:16px}
+.ready svg{flex:none}
+.pod{display:flex;gap:14px;align-items:center}
+.pod .en{font-size:1.5rem;font-weight:800;line-height:1.15}
+.can{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.can li{display:flex;gap:12px;align-items:center}
+.can li i{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--line)}
+.can li.y i{background:var(--ok);border-color:var(--ok);color:#fff}
+.can li.n{color:var(--mut)}
+.units{display:grid;gap:10px}
+.unit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:14px 16px;border:0;text-align:left;cursor:pointer;width:100%;font:inherit;color:inherit}
+.unit .ico{width:3rem;height:3rem;border-radius:14px;display:grid;place-items:center;color:#fff}
+.unit b{display:block;font-size:1.08rem}
+.unit .prog{margin-top:6px;height:7px}
+.stars{display:flex;gap:2px;color:#e0a100}
+.scn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.scn button{background:var(--soft);border:0;border-radius:16px;padding:16px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;gap:12px;align-items:center}
+.scn button b{display:block}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,130px),1fr));gap:12px;justify-items:center}
+.stamp{width:100%;max-width:140px}
+.stamp.new{animation:thump .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes thump{0%{transform:scale(2.4) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+</style>
+
+<style>
+.qtop{display:flex;align-items:center;gap:14px;margin-bottom:22px}.qtop .prog{flex:1}
+.flash{background:var(--soft);border-radius:22px;padding:28px 22px;text-align:center;margin-bottom:18px}
+.flash .en{font-size:clamp(2rem,7vw,2.9rem);font-weight:800;line-height:1.1;margin:10px 0}
+.flash .ph{font-size:1.25rem;color:var(--blue);font-weight:700}
+.flash .lt{font-size:1.3rem;margin-top:14px;padding-top:14px;border-top:2px solid var(--line)}
+.tip{background:var(--warmbg);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.92rem;margin-top:14px;display:inline-block}
+.say{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+.say .spk{width:4.4rem;height:4.4rem}
+.q{font-size:1.05rem;color:var(--mut);font-weight:700;margin-bottom:6px}
+.qbig{font-size:clamp(1.6rem,6vw,2.3rem);font-weight:800;line-height:1.15;margin-bottom:18px;display:flex;gap:14px;align-items:center}
+.opts{display:grid;gap:10px;margin-bottom:16px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 18px;min-height:56px;text-align:left;font-size:1.1rem;font-weight:700;cursor:pointer;color:inherit}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--warmbg);border-color:var(--warm)}
+.opt.hid{opacity:.3;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fb{border-radius:16px;padding:16px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:center}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--warmbg)}
+.fb b{display:block;font-size:1.15rem}
+.line{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tile{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px;font-size:1.15rem;font-weight:700;cursor:pointer;min-height:50px;color:inherit}
+.tile.u{visibility:hidden}
+.res{text-align:center;padding:10px 0}
+.res .score{font-size:3.2rem;font-weight:800;color:var(--blue);line-height:1}
+.chat{display:grid;gap:12px;margin-bottom:18px}
+.bub{max-width:85%;border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.bub.t{background:var(--soft);border-bottom-left-radius:4px}
+.bub.y{background:var(--blue);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.bub b{display:block;font-size:1.15rem}.bub small{display:block;opacity:.8}
+.bub.y .spk.s{background:rgba(255,255,255,.2);color:#fff}
+.who{font-size:.8rem;font-weight:700;color:var(--mut)}
+.plist{display:grid;gap:8px}
+.pr{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px}
+.pr b{display:block}.pr .ok{color:var(--ok);font-weight:800;margin-left:auto}
+.set .opt-row{display:flex;flex-wrap:wrap;gap:8px}
+.mic{border:0;border-radius:999px;background:var(--red);color:#fff;padding:12px 22px 12px 16px;min-height:56px;font-weight:800;display:inline-flex;gap:10px;align-items:center;cursor:pointer;font-size:1.05rem}
+.mic.on{background:var(--ok);animation:pulse 1s infinite}
+.mic[hidden]{display:none}
+.typed{display:flex;gap:8px;margin-top:10px}.typed .in{flex:1}
+.heard{margin-top:8px;color:var(--mut);font-style:italic;min-height:1.2em}
+.w-ok{color:var(--ok);font-weight:800}.w-no{color:var(--warm);font-weight:800;text-decoration:underline wavy}
+textarea.in{min-height:110px;font-family:ui-monospace,monospace;font-size:14px}
+</style>
+
+<script>
+{
+/* ---------- Turinys ---------- */
+const TH='Garsas „th“: liežuvio galiukas tarp dantų ir švelniai pučiate orą.';
+const U=[
+{id:'known',t:'Jūs jau mokate!',e:'Words you already know',ic:'star',city:'PRADŽIA',can:'Jau mokate daugybę angliškų žodžių',items:[
+['Taxi','Taksi','teksi'],['Hotel','Viešbutis','houtel'],['Pizza','Pica','pyca'],['Coffee','Kava','kofi'],['Bus','Autobusas','bas'],['Bank','Bankas','benk'],['Music','Muzika','mjuzik'],['Telephone','Telefonas','telefoun'],['Film','Filmas','film'],['Doctor','Daktaras, gydytojas','dokter']]},
+{id:'greet',t:'Pasisveikinimas',e:'Greetings',ic:'hand',city:'LONDON',can:'Galite pasisveikinti ir prisistatyti',items:[
+['Hello','Sveiki / Labas','hėlou'],['Good morning','Labas rytas','gud morning'],['Good evening','Labas vakaras','gud yvning'],['Goodbye','Viso gero','gudbai'],['How are you?','Kaip sekasi?','hau ar ju?'],["I'm fine, thank you",'Gerai, ačiū','aim fain, tenk ju',TH],['My name is ...','Mano vardas ...','mai neim iz ...'],['What is your name?','Koks jūsų vardas?','uot iz jor neim?'],['Nice to meet you','Malonu susipažinti','nais tu myt ju'],['See you later','Iki pasimatymo','sy ju leiter']]},
+{id:'polite',t:'Mandagumas',e:'Being polite',ic:'heart',city:'DUBLIN',can:'Galite mandagiai paprašyti ir padėkoti',items:[
+['Please','Prašau','plyz'],['Thank you','Ačiū','tenk ju',TH],['Thank you very much','Labai ačiū','tenk ju veri mač',TH],["You're welcome",'Prašom (nėra už ką)','jor uelkam'],['Excuse me','Atsiprašau (kreipiantis)','ikskjuz mi'],['Sorry','Atsiprašau (dėl klaidos)','sori'],['Yes','Taip','jes'],['No','Ne','nou'],["I don't understand",'Nesuprantu','ai dount anderstend'],['Please speak slowly','Prašau kalbėti lėčiau','plyz spyk slouli']]},
+{id:'num',t:'Skaičiai',e:'Numbers',ic:'hash',city:'EDINBURGH',can:'Suprantate kainas ir skaičius',items:[
+['One','Vienas','uan'],['Two','Du','tu'],['Three','Trys','tri',TH],['Four','Keturi','for'],['Five','Penki','faiv'],['Six','Šeši','siks'],['Seven','Septyni','sevn'],['Eight','Aštuoni','eit'],['Nine','Devyni','nain'],['Ten','Dešimt','ten'],['Twenty','Dvidešimt','tuenti'],['One hundred','Šimtas','uan handred']]},
+{id:'air',t:'Oro uoste',e:'At the airport',ic:'plane',city:'NEW YORK',can:'Susitvarkote oro uoste',items:[
+['Airport','Oro uostas','erport'],['Passport','Pasas','pėsport'],['Ticket','Bilietas','tikit'],['Flight','Skrydis','flait'],['Gate','Išėjimas į lėktuvą','geit'],['Luggage','Bagažas','lagidž'],['Where is the gate?','Kur yra išėjimas į lėktuvą?','uer iz de geit?',TH],['My flight is delayed','Mano skrydis vėluoja','mai flait iz dileid'],['Window or aisle?','Prie lango ar prie praėjimo?','uindou or ail?'],['Boarding pass','Įlaipinimo talonas','bording pės'],['One ticket, please','Vieną bilietą, prašau','uan tikit, plyz']]},
+{id:'hotel',t:'Viešbutyje',e:'At the hotel',ic:'bed',city:'TORONTO',can:'Galite apsistoti viešbutyje',items:[
+['I have a reservation','Turiu rezervaciją','ai hev e rezerveišn'],['Room','Kambarys','rum'],['Key','Raktas','ki'],['One night','Viena naktis','uan nait'],['Breakfast','Pusryčiai','brekfest'],['What time is breakfast?','Kada pusryčiai?','uot taim iz brekfest?'],['The Wi-Fi password','Wi-Fi slaptažodis','de uaifai pėsuerd',TH],['Check out','Išsiregistruoti','ček aut'],['Can I have a towel?','Ar galiu gauti rankšluostį?','ken ai hev e tauel?'],['The room is cold','Kambaryje šalta','de rum iz kould',TH],['Where is the elevator?','Kur yra liftas?','uer iz di eleveiter?']]},
+{id:'food',t:'Kavinėje',e:'At a café',ic:'cup',city:'ROMA',can:'Galite užsisakyti kavinėje ir restorane',items:[
+['A table for two, please','Staliuką dviem, prašau','e teibl for tu, plyz'],['The menu, please','Meniu, prašau','de meniu, plyz',TH],['Water','Vanduo','uoter'],['Tea','Arbata','ti'],['Beer','Alus','byr'],['Wine','Vynas','uain'],['I would like ...','Norėčiau ...','ai ud laik ...'],['Delicious!','Labai skanu!','dilišes!'],['The bill, please','Sąskaitą, prašau','de bil, plyz',TH],['Without sugar','Be cukraus','uidaut šuger'],['Can I have some water?','Ar galima vandens?','ken ai hev sam uoter?'],['Is it spicy?','Ar aštru?','iz it spaisi?']]},
+{id:'shop',t:'Parduotuvėje',e:'Shopping',ic:'bag',city:'BARCELONA',can:'Galite apsipirkti ir sumokėti',items:[
+['How much is it?','Kiek tai kainuoja?','hau mač iz it?'],['Too expensive','Per brangu','tu ikspensiv'],['Cheap','Pigu','čyp'],['Can I pay by card?','Ar galiu mokėti kortele?','ken ai pei bai kard?'],['Cash','Grynieji pinigai','keš'],['Open','Atidaryta','oupen'],['Closed','Uždaryta','klouzd'],["I'm just looking",'Tik apsižvalgau','aim džast luking'],['Bag','Maišelis, krepšys','beg'],['Receipt','Kvitas, čekis','risyt'],['Do you have a smaller size?','Ar turite mažesnį dydį?','du ju hev e smoler saiz?'],["I'll take it",'Paimsiu','ail teik it']]},
+{id:'dir',t:'Kelias ir kryptys',e:'Directions',ic:'sign',city:'SYDNEY',can:'Galite paklausti kelio ir jį suprasti',items:[
+['Where is ...?','Kur yra ...?','uer iz ...?'],['Toilet','Tualetas','toilet'],['Left','Kairėn','left'],['Right','Dešinėn','rait'],['Straight ahead','Tiesiai','streit ehed'],['Near','Arti','nyr'],['Far','Toli','far'],['Bus stop','Autobusų stotelė','bas stop'],['Train station','Traukinių stotis','trein steišn'],['Is it far?','Ar toli?','iz it far?'],['Can you show me on the map?','Ar galite parodyti žemėlapyje?','ken ju šou mi on de mep?',TH]]},
+{id:'help',t:'Pagalba ir sveikata',e:'Help and health',ic:'plus',city:'MALTA',can:'Galite paprašyti pagalbos',items:[
+['Help!','Padėkite!','help!'],['I need a doctor','Man reikia gydytojo','ai nyd e dokter'],['Pharmacy','Vaistinė','farmesi'],['Hospital','Ligoninė','hospitl'],['Police','Policija','polys'],['I am lost','Aš pasiklydau','ai em lost'],['Call an ambulance','Iškvieskite greitąją','kol en embjulens'],['It hurts here','Čia skauda','it herts hyr'],['I am allergic to ...','Esu alergiškas (-a) ...','ai em elerdžik tu ...'],['Do you speak English?','Ar kalbate angliškai?','du ju spyk ingliš?'],['Headache','Galvos skausmas','hedeik'],['I need something for a headache','Man reikia vaistų nuo galvos skausmo','ai nyd samting for e hedeik',TH]]},
+{id:'movie',t:'Filmų frazės',e:'Movie phrases',ic:'film',city:'HOLLYWOOD',can:'Atpažįstate dažnas filmų frazes',items:[
+["What's going on?",'Kas vyksta?','uots gouing on?'],["Let's go!",'Einam!','lets gou!'],['Are you okay?','Ar viskas gerai?','ar ju oukei?'],["I don't know",'Nežinau','ai dount nou'],['Wait!','Palauk!','ueit!'],['Come on!','Nagi! Eime!','kam on!'],['Never mind','Nesvarbu','never maind'],['Take care','Saugok save','teik ker'],['I love you','Aš tave myliu','ai lav ju'],['Watch out!','Atsargiai!','uoč aut!'],['What happened?','Kas atsitiko?','uot hepend?'],['Trust me','Pasitikėk manimi','trast mi']]},
+{id:'time',t:'Laikas ir dienos',e:'Time and days',ic:'clock',city:'CHICAGO',can:'Galite kalbėti apie laiką ir dienas',items:[
+['Today','Šiandien','tudei'],['Tomorrow','Rytoj','tumorou'],['Yesterday','Vakar','jesterdei'],['What time is it?','Kiek valandų?','uot taim iz it?'],['Morning','Rytas','morning'],['Evening','Vakaras','yvning'],['Monday','Pirmadienis','mandei'],['Friday','Penktadienis','fraidei'],['Sunday','Sekmadienis','sandei'],['Week','Savaitė','uyk'],['At ten thirty','Dešimt trisdešimt','et ten terti',TH]]},
+{id:'family',t:'Šeima',e:'Family',ic:'users',city:'MANCHESTER',can:'Galite papasakoti apie savo šeimą',items:[
+['Family','Šeima','femili'],['Mother','Mama','mader',TH],['Father','Tėtis','fader',TH],['Son','Sūnus','san'],['Daughter','Dukra','doter'],['Grandson','Anūkas','grendsan'],['Granddaughter','Anūkė','grenddoter'],['Husband','Vyras','hazbend'],['Wife','Žmona','uaif'],['I have two children','Turiu du vaikus','ai hev tu čildren']]},
+{id:'colors',t:'Spalvos',e:'Colors',ic:'palette',city:'BRIGHTON',can:'Galite apibūdinti spalvas',items:[
+['Red','Raudona','red'],['Blue','Mėlyna','blu'],['Green','Žalia','gryn'],['Yellow','Geltona','jelou'],['White','Balta','uait'],['Black','Juoda','blek'],['Brown','Ruda','braun'],['Grey','Pilka','grei'],['Pink','Rožinė','pink'],['What color is it?','Kokios tai spalvos?','uot kaler iz it?']]},
+{id:'home',t:'Namai',e:'At home',ic:'house',city:'OXFORD',can:'Galite kalbėti apie savo namus',items:[
+['House','Namas','haus'],['Kitchen','Virtuvė','kičen'],['Bedroom','Miegamasis','bedrum'],['Bathroom','Vonios kambarys','batrum',TH],['Door','Durys','dor'],['Window','Langas','uindou'],['Table','Stalas','teibl'],['Chair','Kėdė','čer'],['Garden','Sodas','garden'],['Welcome to my home','Sveiki atvykę į mano namus','uelkam tu mai houm'],['Coffee or tea?','Kavos ar arbatos?','kofi or ti?']]},
+{id:'weather',t:'Oras',e:'Weather',ic:'sun',city:'CORK',can:'Galite pasikalbėti apie orą',items:[
+['Weather','Oras','ueder',TH],['It is sunny','Saulėta','it iz sani'],['It is raining','Lyja','it iz reining'],['It is cold','Šalta','it iz kould'],['It is hot','Karšta','it iz hot'],['Snow','Sniegas','snou'],['Wind','Vėjas','uind'],['Umbrella','Skėtis','ambrela'],['Nice weather today!','Šiandien graži diena!','nais ueder tudei!',TH],["What's the weather like?",'Koks oras?','uots de ueder laik?',TH],['Do you have an umbrella?','Ar turite skėtį?','du ju hev en ambrela?']]},
+{id:'feel',t:'Jausmai',e:'Feelings',ic:'smile',city:'BRISTOL',can:'Galite pasakyti, kaip jaučiatės',items:[
+['Happy','Laimingas (-a)','hepi'],['Tired','Pavargęs (-usi)','taierd'],['Hungry','Alkanas (-a)','hangri'],['Thirsty','Ištroškęs (-usi)','tersti',TH],["I'm happy",'Esu laimingas (-a)','aim hepi'],["I'm tired",'Esu pavargęs (-usi)','aim taierd'],['I like it','Man patinka','ai laik it'],["I don't like it",'Man nepatinka','ai dount laik it'],['Great!','Puiku!','greit!'],["I'm sorry to hear that",'Gaila tai girdėti','aim sori tu hyr det',TH]]},
+{id:'verbs',t:'Kasdieniai veiksmai',e:'Everyday actions',ic:'walk',city:'CARDIFF',can:'Galite pasakyti, ką veikiate',items:[
+['I eat','Aš valgau','ai yt'],['I drink','Aš geriu','ai drink'],['I sleep','Aš miegu','ai slyp'],['I go','Aš einu','ai gou'],['I read','Aš skaitau','ai ryd'],['I work','Aš dirbu','ai uerk'],['I watch TV','Aš žiūriu televizorių','ai uoč tivi'],['I cook','Aš gaminu valgį','ai kuk'],['I like to walk','Man patinka vaikščioti','ai laik tu uok'],['I want to learn English','Noriu išmokti anglų kalbą','ai uont tu lern ingliš']]},
+{id:'talk',t:'Kasdieniai pokalbiai',e:'Small talk',ic:'chat',city:'GLASGOW',can:'Galite palaikyti paprastą pokalbį',items:[
+['Where are you from?','Iš kur jūs esate?','uer ar ju from?'],["I'm from Lithuania",'Aš iš Lietuvos','aim from litueinija'],['I speak a little English','Truputį kalbu angliškai','ai spyk e litl ingliš'],['Can you repeat, please?','Ar galite pakartoti?','ken ju ripyt, plyz?'],['What does it mean?','Ką tai reiškia?','uot daz it myn?'],['How do you say it in English?','Kaip tai pasakyti angliškai?','hau du ju sei it in ingliš?'],['Can you help me?','Ar galite man padėti?','ken ju help mi?'],['Of course','Žinoma','ov kors'],['No problem','Jokių problemų','nou problem'],['Me too','Aš taip pat','mi tu'],['I think so','Manau, kad taip','ai tink sou',TH],['Have a nice day!','Geros dienos!','hev e nais dei!'],['You too!','Jums taip pat!','ju tu!']]}
+];
+/* Kursai: temų eilė pagal tai, ką žmogus pasirinko registruodamasis */
+const TRACKS={
+general:{t:'Bendrinė kalba',d:'Kasdienė anglų kalba nuo pagrindų: šeima, namai, oras, jausmai, kasdieniai veiksmai.',o:['known','greet','polite','talk','num','family','colors','home','weather','feel','verbs','time','food','shop','dir','help','air','hotel','movie']},
+travel:{t:'Kelionėms',d:'Oro uostas, viešbutis, kavinė, parduotuvė, kelias ir pagalba kelionėje.',o:['known','greet','polite','talk','num','air','hotel','food','shop','dir','help','time','movie','family','feel','weather','colors','home','verbs']},
+film:{t:'Filmams ir serialams',d:'Dažniausios filmų frazės, jausmai ir kasdieniai pokalbiai.',o:['known','greet','movie','talk','feel','polite','verbs','family','time','weather','num','home','colors','food','shop','dir','help','air','hotel']},
+mix:{t:'Visko po truputį',d:'Kaitaliojame kasdienes ir kelionių temas.',o:['known','greet','polite','talk','family','num','food','feel','air','weather','hotel','verbs','shop','colors','dir','time','home','help','movie']}};
+const trackOf=p=>TRACKS[p.track]?p.track:'travel';
+const order=p=>TRACKS[trackOf(p)].o.map(id=>UI[id]).filter(Boolean);
+/* Scenos: [kas, en, lt] arba ['you', [[en,lt], ...] — pirmas teisingas] */
+const SC=[
+{id:'s-greet',u:'greet',t:'Pažintis kelionėje',place:'Londonas',lines:[
+['t','Hello! How are you?','Sveiki! Kaip sekasi?'],['y',[["I'm fine, thank you.",'Gerai, ačiū.'],['Goodbye.','Viso gero.'],['Excuse me.','Atsiprašau.']]],
+['t','What is your name?','Koks jūsų vardas?'],['y',[['My name is {n}.','Mano vardas {n}.'],["I don't know.",'Nežinau.'],['Yes, please.','Taip, prašau.']]],
+['t','Nice to meet you!','Malonu susipažinti!'],['y',[['Nice to meet you too.','Man taip pat malonu.'],['The bill, please.','Sąskaitą, prašau.']]]]},
+{id:'s-air',u:'air',t:'Oro uoste',place:'Niujorkas',lines:[
+['t','Good morning. Passport, please.','Labas rytas. Pasą, prašau.'],['y',[['Here you are.','Štai, prašom.'],['Too expensive.','Per brangu.']]],
+['t','Window or aisle?','Prie lango ar prie praėjimo?'],['y',[['Window, please.','Prie lango, prašau.'],['Help!','Padėkite!']]],
+['t','Your gate is number five.','Jūsų išėjimas – penktas.'],['y',[['Thank you very much!','Labai ačiū!'],["I'm just looking.",'Tik apsižvalgau.']]]]},
+{id:'s-food',u:'food',t:'Kavinėje',place:'Roma',lines:[
+['t','Hello! A table for two?','Sveiki! Staliukas dviem?'],['y',[['Yes, please.','Taip, prašau.'],['Goodbye.','Viso gero.']]],
+['t','What would you like?','Ko norėtumėte?'],['y',[['A coffee and water, please.','Kavos ir vandens, prašau.'],['Where is the hotel?','Kur yra viešbutis?']]],
+['t','Anything else?','Dar ko nors?'],['y',[['No, thank you. The bill, please.','Ne, ačiū. Sąskaitą, prašau.'],['Good morning.','Labas rytas.']]]]},
+{id:'s-hotel',u:'hotel',t:'Viešbučio registratūra',place:'Torontas',lines:[
+['t','Good evening! Can I help you?','Labas vakaras! Kuo galiu padėti?'],['y',[['I have a reservation.','Turiu rezervaciją.'],['I am lost.','Aš pasiklydau.']]],
+['t','Your name, please?','Jūsų vardas?'],['y',[['My name is {n}.','Mano vardas {n}.'],['Wine, please.','Vyno, prašau.']]],
+['t','Room twelve. Breakfast is at eight.','Dvyliktas kambarys. Pusryčiai aštuntą.'],['y',[['Thank you very much!','Labai ačiū!'],['Too expensive.','Per brangu.']]]]},
+{id:'s-shop',u:'shop',t:'Turguje',place:'Barselona',lines:[
+['t','Hello! Can I help you?','Sveiki! Galiu jums padėti?'],['y',[["I'm just looking, thank you.",'Tik apsižvalgau, ačiū.'],['Call an ambulance.','Iškvieskite greitąją.']]],
+['t','This bag is ten euros.','Šis krepšys kainuoja dešimt eurų.'],['y',[['Can I pay by card?','Ar galiu mokėti kortele?'],['Good evening.','Labas vakaras.']]],
+['t','Yes, of course.','Taip, žinoma.'],['y',[['Thank you. Goodbye!','Ačiū. Viso gero!'],['Where is the gate?','Kur yra išėjimas?']]]]},
+{id:'s-dir',u:'dir',t:'Gatvėje',place:'Sidnėjus',lines:[
+['t','Hi! Can I help you?','Labas! Galiu padėti?'],['y',[['Where is the train station?','Kur yra traukinių stotis?'],['Delicious!','Labai skanu!']]],
+['t','Go straight ahead, then turn left.','Eikite tiesiai, tada sukite kairėn.'],['y',[['Is it far?','Ar toli?'],['I love you.','Aš tave myliu.']]],
+['t',"No, it's near. Five minutes.",'Ne, arti. Penkios minutės.'],['y',[['Thank you very much!','Labai ačiū!'],['Never mind.','Nesvarbu.']]]]},
+{id:'s-movie',u:'movie',t:'Kaip filme',place:'Holivudas',lines:[
+['t','Watch out!','Atsargiai!'],['y',[['What happened?','Kas atsitiko?'],['The menu, please.','Meniu, prašau.']]],
+['t','Are you okay?','Ar viskas gerai?'],['y',[["Yes, I'm fine. Thank you.",'Taip, viskas gerai. Ačiū.'],['Check out.','Išsiregistruoti.']]],
+['t',"Come on, let's go!",'Nagi, einam!'],['y',[["Okay, let's go!",'Gerai, einam!'],['Breakfast.','Pusryčiai.']]]]},
+{id:'s-family',u:'family',t:'Pokalbis su kaimynu',place:'Mančesteris',lines:[
+['t','Hello! Is this your family?','Sveiki! Ar tai jūsų šeima?'],['y',[['Yes. This is my daughter.','Taip. Tai mano dukra.'],['No, thank you.','Ne, ačiū.']]],
+['t','How many children do you have?','Kiek turite vaikų?'],['y',[['I have two children.','Turiu du vaikus.'],['It is raining.','Lyja.']]],
+['t','Nice weather today!','Šiandien graži diena!'],['y',[['Yes! It is sunny.','Taip! Saulėta.'],['I am lost.','Aš pasiklydau.']]]]},
+{id:'s-feel',u:'feel',t:'Svečiuose',place:'Bristolis',lines:[
+['t','Welcome to my home! Are you tired?','Sveiki atvykę! Ar pavargote?'],['y',[["Yes, I'm tired.",'Taip, esu pavargęs (-usi).'],['Black.','Juoda.']]],
+['t','Are you hungry?','Ar esate alkanas (-a)?'],['y',[['Yes, a little.','Taip, truputį.'],['Good morning.','Labas rytas.']]],
+['t','Do you like it?','Ar jums patinka?'],['y',[['I like it. Delicious!','Man patinka. Labai skanu!'],['Check out.','Išsiregistruoti.']]]]},
+{id:'s-talk',u:'talk',t:'Kelionės draugas',place:'Glazgas',lines:[
+['t','Hi! Where are you from?','Labas! Iš kur jūs?'],['y',[["I'm from Lithuania.",'Aš iš Lietuvos.'],['It is cold.','Šalta.']]],
+['t','Oh, nice! Do you speak English?','O, puiku! Ar kalbate angliškai?'],['y',[['I speak a little English.','Truputį kalbu angliškai.'],['Room twelve.','Dvyliktas kambarys.']]],
+['t','Your English is very good!','Jūsų anglų kalba labai gera!'],['y',[['Thank you! Have a nice day!','Ačiū! Geros dienos!'],['Watch out!','Atsargiai!']]]]},
+{id:'s-repeat',u:'polite',t:'Nesupratau',place:'Dublinas',lines:[
+['t','The bus leaves at seven fifteen from platform three.','Autobusas išvyksta septintą penkiolika nuo trečios platformos.'],['y',[["Sorry, I don't understand. Please speak slowly.",'Atsiprašau, nesuprantu. Prašau kalbėti lėčiau.'],['I love you.','Aš tave myliu.']]],
+['t','At seven. Platform three.','Septintą. Trečia platforma.'],['y',[['Thank you very much!','Labai ačiū!'],['Too expensive.','Per brangu.']]],
+['t',"You're welcome. Have a nice day!",'Prašom. Geros dienos!'],['y',[['You too!','Jums taip pat!'],['Check out.','Išsiregistruoti.']]]]},
+{id:'s-pharm',u:'help',t:'Vaistinėje',place:'Malta',lines:[
+['t','Hello! Can I help you?','Sveiki! Kuo galiu padėti?'],['y',[['I need something for a headache.','Man reikia vaistų nuo galvos skausmo.'],['A table for two, please.','Staliuką dviem, prašau.']]],
+['t','Take one tablet three times a day.','Gerkite po vieną tabletę tris kartus per dieną.'],['y',[['Three times a day. Thank you!','Tris kartus per dieną. Ačiū!'],['I like to walk.','Man patinka vaikščioti.']]],
+['t','That is five euros.','Tai kainuoja penkis eurus.'],['y',[['Can I pay by card?','Ar galiu mokėti kortele?'],['Good evening.','Labas vakaras.']]]]},
+{id:'s-train',u:'time',t:'Traukinių stotyje',place:'Čikaga',lines:[
+['t','Good morning! How can I help?','Labas rytas! Kuo galiu padėti?'],['y',[['What time is the train to the airport?','Kada traukinys į oro uostą?'],["I'm happy.",'Esu laimingas (-a).']]],
+['t','At ten thirty.','Dešimt trisdešimt.'],['y',[['One ticket, please.','Vieną bilietą, prašau.'],['Nice to meet you.','Malonu susipažinti.']]],
+['t','Here you are. Ten euros.','Prašom. Dešimt eurų.'],['y',[['Thank you. Have a nice day!','Ačiū. Geros dienos!'],['Never mind.','Nesvarbu.']]]]},
+{id:'s-weather',u:'weather',t:'Lietus gatvėje',place:'Korkas',lines:[
+['t',"What's the weather like today?",'Koks šiandien oras?'],['y',[['It is raining.','Lyja.'],['I am lost.','Aš pasiklydau.']]],
+['t','Do you have an umbrella?','Ar turite skėtį?'],['y',[["No, I don't.",'Ne, neturiu.'],['Red wine, please.','Raudono vyno, prašau.']]],
+['t',"Take mine. It's cold today!",'Imkite mano. Šiandien šalta!'],['y',[['Thank you very much!','Labai ačiū!'],['Turn left.','Sukite kairėn.']]]]},
+{id:'s-clothes',u:'shop',t:'Drabužių parduotuvėje',place:'Barselona',lines:[
+['t','Hello! Do you need help?','Sveiki! Ar reikia pagalbos?'],['y',[['Do you have a smaller size?','Ar turite mažesnį dydį?'],["I'm hungry.",'Esu alkanas (-a).']]],
+['t','Yes, here you are. What color?','Taip, prašom. Kokios spalvos?'],['y',[['Blue, please.','Mėlynos, prašau.'],['Tomorrow.','Rytoj.']]],
+['t','It is thirty euros.','Kainuoja trisdešimt eurų.'],['y',[["I'll take it.",'Paimsiu.'],['Help!','Padėkite!']]]]},
+{id:'s-guests',u:'home',t:'Svečių priėmimas',place:'Oksfordas',lines:[
+['t','Hello! Thank you for the invitation.','Sveiki! Ačiū už kvietimą.'],['y',[['Welcome to my home!','Sveiki atvykę į mano namus!'],['Boarding pass.','Įlaipinimo talonas.']]],
+['t','What a beautiful garden!','Koks gražus sodas!'],['y',[['Thank you! Coffee or tea?','Ačiū! Kavos ar arbatos?'],['My flight is delayed.','Mano skrydis vėluoja.']]],
+['t','Tea, please. Without sugar.','Arbatos, prašau. Be cukraus.'],['y',[['Of course!','Žinoma!'],['Where is the gate?','Kur yra išėjimas?']]]]}
+];
+const IT={};U.forEach(u=>u.items.forEach((x,i)=>{IT[u.id+'-'+i]={id:u.id+'-'+i,u:u.id,en:x[0],lt:x[1],ph:x[2],tip:x[3]}}));
+const UI={};U.forEach(u=>UI[u.id]=u);
+const ids=u=>u.items.map((x,i)=>u.id+'-'+i);
+const COL=['#c8243a','#1b54b8','#17703f','#7a3db8','#b45a00','#0f7c8a'];
+const ucol=u=>COL[U.indexOf(u)%COL.length];
+const PCOL=['#c8243a','#1b54b8','#17703f','#7a3db8','#b45a00','#0f7c8a'];
+const WHY=[['trip','Kelionėms'],['film','Filmams ir serialams'],['family','Bendrauti su šeima, anūkais'],['mind','Atminties mankštai'],['work','Darbui']];
+const WHEN=['Rytą prie kavos','Per pietus','Vakare','Prieš miegą'];
+
+/* ---------- Ikonos ---------- */
+const IC={star:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z',hand:'M7 11V6.5a1.5 1.5 0 013 0V11M10 10V4.5a1.5 1.5 0 013 0V10M13 10V5.5a1.5 1.5 0 013 0V11M16 9.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7h-.5a6 6 0 01-5-2.7L3.6 14.3a1.6 1.6 0 012.6-1.9L7 13.5',heart:'M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.3a4.2 4.2 0 017.5 2.5C19.5 15.4 12 20 12 20z',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',plane:'M10.5 21l2-7.5-6 .5-2 2.5H3l1-4-1-4h1.5l2 2.5 6 .5-2-7.5h2l4.5 7.5H20a1.5 1.5 0 010 3h-3.5L12.5 21z',bed:'M3 19V6M3 14h18v5M21 14v-2.5a2.5 2.5 0 00-2.5-2.5H11v5M7 12.5a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z',cup:'M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5zM16 10.5h1.5a2.3 2.3 0 010 4.5H16M8 3.5v2.5M12 3.5v2.5',bag:'M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 016 0V8',sign:'M12 3v18M5.5 5.5h11l2.5 2.5-2.5 2.5h-11zM18.5 13h-11L5 15.5 7.5 18h11z',plus:'M12 7.5v9M7.5 12h9M12 3a9 9 0 110 18 9 9 0 010-18z',film:'M4 10h16v10H4zM4 10l1.4-5.2 15-.1L19 10M9.4 4.8L8 10M14.4 4.7L13 10',clock:'M12 3a9 9 0 110 18 9 9 0 010-18zM12 7v5l3.5 2',spk:'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11',check:'M5 12.5l4.5 4.5L19 7.5',lock:'M7 11V8a5 5 0 0110 0v3M5.5 11h13v9.5h-13z',chat:'M4 5h16v11H9l-5 4z',book:'M4 5.5A2 2 0 016 4h13v14H6a2 2 0 00-2 2zM4 20V5.5M8 8h7',gear:'M12 9a3 3 0 110 6 3 3 0 010-6zM12 2.5v3M12 18.5v3M4.2 6l2.6 1.5M17.2 16.5l2.6 1.5M4.2 18l2.6-1.5M17.2 7.5L19.8 6',mic:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7',house:'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6',sun:'M12 8a4 4 0 110 8 4 4 0 010-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',smile:'M12 3a9 9 0 110 18 9 9 0 010-18zM8.5 14a4.5 4.5 0 007 0M9 9.5h.01M15 9.5h.01',palette:'M12 3a9 9 0 100 18c1.2 0 1.8-.9 1.4-1.9-.5-1.2.3-2.6 1.6-2.6H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01',walk:'M13 3.5a1.6 1.6 0 110 3.2 1.6 1.6 0 010-3.2zM10 21l2-6 3 2.5V21M7 13l2-4.5 4 .5 2.5 3.5 2.5 1',users:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 6.5M18 14a6 6 0 013.5 6'};
+const ic=(n,s=24,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const starSvg=(on,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC.star}" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity="${on?1:.45}"/></svg>`;
+const stars=(n,s)=>`<span class="stars" aria-label="${n} iš 3 žvaigždučių">${[0,1,2].map(i=>starSvg(i<n,s)).join('')}</span>`;
+let sid=0;
+function stampSvg(u,on,date,cls=''){
+  const c=on?ucol(u):'var(--line)',k='sp'+(++sid);
+  const rot=on?((U.indexOf(u)*37)%18-9):0;
+  return `<svg class="stamp ${cls}" viewBox="0 0 120 120" style="transform:rotate(${rot}deg)" role="img" aria-label="${esc(u.t)}${on?' – antspaudas gautas':' – dar negautas'}">
+  <defs><path id="${k}" d="M60 60m-40 0a40 40 0 1180 0"/><path id="${k}b" d="M22 64a38 38 0 0076 0"/></defs>
+  <circle cx="60" cy="60" r="55" fill="none" stroke="${c}" stroke-width="${on?4:3}" ${on?'':'stroke-dasharray="6 6"'}/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="${c}" stroke-width="1.5"/>
+  ${on?`<text font-size="11.5" font-weight="800" fill="${c}" letter-spacing="1.5"><textPath href="#${k}" startOffset="50%" text-anchor="middle">${esc(u.city)}</textPath></text>
+  <text font-size="9" font-weight="700" fill="${c}"><textPath href="#${k}b" startOffset="50%" text-anchor="middle">${esc(date||'')}</textPath></text>`:''}
+  <g transform="translate(42 40) scale(1.5)" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[u.ic]}"/></g>
+  </svg>`;
+}
+
+/* ---------- Pagalbinės ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const addD=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+const diffD=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+const pl=(n,a,b,c)=>{const t=n%10,h=n%100;return n+' '+(t===1&&h!==11?a:(t>=2&&t<=9&&(h<10||h>=20))?b:c)};
+const dn=n=>pl(n,'diena','dienos','dienų');
+const nm=(s,p)=>String(s).replace(/\{n\}/g,p?p.name:'');
+const INT=[0,1,2,4,8,16];
+const PRAISE=['Puiku!','Šaunu!','Teisingai!','Labai gerai!','Nuostabu!','Taip ir yra!'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function ask(t){return new Promise(r=>{$('#dlgT').textContent=t;$('#dlg').classList.add('on');$('#dlgY').focus();const f=v=>{$('#dlg').classList.remove('on');$('#dlgY').onclick=$('#dlgN').onclick=null;r(v)};$('#dlgY').onclick=()=>f(true);$('#dlgN').onclick=()=>f(false)})}
+
+/* ---------- Duomenys ---------- */
+const KEY='kalbam-angliskai-v1';
+let S={profiles:{},cur:null};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.profiles)S=r}catch(e){}
+const P=()=>{const p=S.cur&&S.profiles[S.cur];return p&&!p.deleted?p:null};
+const live=()=>Object.values(S.profiles).filter(p=>!p.deleted).sort((a,b)=>a.created-b.created);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(p){p.updated=Date.now();persist();push(p.id)}
+function newProfile(o){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);return Object.assign({id,created:Date.now(),updated:Date.now(),items:{},units:{},scenes:{},days:{},goal:4,set:{z:1,slow:false},why:[],trip:{place:'',date:''},when:'',pin:''},o,{id})}
+
+/* sinchronizacija su Claude paskyra (jei prisijungta) */
+let db=null,uid=null,sync='local';const pend={},chain={};
+function push(id){if(!db||!uid)return;clearTimeout(pend[id]);pend[id]=setTimeout(()=>{const doc=JSON.parse(JSON.stringify(S.profiles[id]));chain[id]=(chain[id]||Promise.resolve()).then(()=>db.doc('data/users/'+uid+'/'+id).set(doc)).catch(()=>{})},700)}
+(async()=>{
+  if(!window.claude||!claude.use)return;
+  try{
+    const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;const me=await u.id();if(!me)return;
+    db=d;uid=me;sync='loading';
+    const tm=setTimeout(()=>{if(sync==='loading')sync='local'},10000);
+    const snap=await db.collection('data/users/'+uid).get();clearTimeout(tm);
+    const remote={};snap.docs.forEach(s=>{const r=JSON.parse(JSON.stringify(s.data()));if(r&&r.id)remote[r.id]=r});
+    for(const id in remote){const l=S.profiles[id];if(!l||(remote[id].updated||0)>(l.updated||0))S.profiles[id]=remote[id]}
+    persist();sync='cloud';
+    if(!(snap.metadata&&snap.metadata.fromCache))for(const id in S.profiles){const r=remote[id];if(!r||(S.profiles[id].updated||0)>(r.updated||0))push(id)}
+    if(V.n==='profiles'||V.n==='settings')render();
+  }catch(e){sync='local'}
+})();
+
+/* ---------- Garsas ---------- */
+let tts=null,ttsOk=true,sayN=0;
+if(window.claude&&claude.use)claude.use('tts').then(t=>{tts=t}).catch(()=>{});
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+function bsay(text,rate){return new Promise(res=>{let ss;try{ss=window.speechSynthesis}catch(e){}if(!ss){res(false);return}ss.cancel();const u=new SpeechSynthesisUtterance(text);const vs=ss.getVoices();const v=vs.find(v=>/en[-_](US|GB)/i.test(v.lang)&&/natural|google|samantha|daniel/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=rate;let done=false;const fin=()=>{if(!done){done=true;res(true)}};u.onend=fin;u.onerror=fin;setTimeout(fin,9000);ss.speak(u)})}
+async function say(text,o={}){
+  text=nm(text,P()).replace(/\.\.\.|…/g,' ').trim();if(!text)return;
+  const n=++sayN,p=P(),rate=o.slow?0.7:(p&&p.set.slow?0.85:1),b=o.btn;
+  document.querySelectorAll('.spk.on').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');
+  try{
+    if(tts&&ttsOk){try{await tts.speak(text,{language:'en',rate})}catch(e){const c=e&&e.code;if(c==='not_granted'||c==='unavailable')ttsOk=false;if(n===sayN&&(!c||['not_granted','unavailable','rate_limited','busy'].includes(c)))await bsay(text,rate*.9)}}
+    else await bsay(text,rate*.9);
+  }finally{if(n===sayN&&b)b.classList.remove('on')}
+}
+/* ---------- Kalbėjimas: mikrofonas ir vertinimas ---------- */
+let dict=null,dictNo=false,smp=null,M=null,SRC='voice';
+const HL=()=>SRC==='text'?'Jūsų atsakymas':'Išgirdau';
+function wireDict(d){dict=d;
+  d.onPartial(e=>{if(!M||M.done)return;M.part=(e&&e.text)||'';updMic();arm(M.part?3000:1800)});
+  d.onFinal(e=>{if(!M||M.done)return;M.fin+=(e&&e.text)||'';M.part='';updMic();arm(1800)});
+  d.onState(e=>{if(!M||M.done)return;M.st=e.state;if(e.state==='listening')arm(9000);if(e.state==='idle'){M.reason=e.reason;micDone()}else updMic()});
+  document.querySelectorAll('.needmic').forEach(x=>x.hidden=false)}
+/* Telefono / naršyklės kalbos atpažinimas – kai programa veikia ne Claude viduje (pvz., iPhone ekrane) */
+function browserDict(SR){let rec=null,st='idle';const cb={p(){},f(){},s(){}};const set=(state,reason)=>{st=state;cb.s(reason?{state,reason}:{state})};
+  return{onPartial:f=>{cb.p=f;return()=>{}},onFinal:f=>{cb.f=f;return()=>{}},onState:f=>{cb.s=f;return()=>{}},active:()=>st!=='idle',
+  start(o){return new Promise((res,rej)=>{try{rec=new SR();const l=o&&o.language;rec.lang=!l||l==='en'?'en-US':l;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;let started=false,err=null;
+    rec.onstart=()=>{started=true;set('listening');res()};
+    rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}if(fin)cb.f({text:' '+fin});cb.p({text:part})};
+    rec.onerror=e=>{err={'not-allowed':'not_granted','service-not-allowed':'not_granted','no-speech':'stopped','aborted':'stopped','audio-capture':'upstream_error','network':'upstream_error','language-not-supported':'unavailable'}[e.error]||'upstream_error'};
+    rec.onend=()=>{if(!started){set('idle',err||'upstream_error');rej({code:err||'upstream_error',message:''});return}set('idle',err&&err!=='stopped'?err:'stopped')};
+    set('starting');rec.start()}catch(e){set('idle','unavailable');rej({code:'unavailable',message:String(e)})}})},
+  stop(){return new Promise(r=>{if(!rec||st==='idle'){r();return}const t=setTimeout(r,2500);const prev=rec.onend;rec.onend=()=>{clearTimeout(t);if(prev)prev();r()};set('finishing');try{rec.stop()}catch(e){r()}})}}}
+if(window.claude&&claude.use){
+  claude.use('dictation').then(d=>{if(d)wireDict(d)}).catch(()=>{});
+  claude.use('sample').then(x=>{smp=x}).catch(()=>{});
+}else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)wireDict(browserDict(SR))}
+const talkOn=()=>{const p=P();return !(p&&p.set.voice===false)};
+const micOK=()=>!!dict&&!dictNo;
+const micBox=(k,l)=>`<div class="micbox"><button class="mic needmic" ${micOK()?'':'hidden'} data-a="mic" data-v="${k}" data-l="${esc(l)}">${ic('mic',24,2.2)}<span>${esc(l)}</span></button><div class="heard" aria-live="polite"></div>
+<form class="typed" data-k="${k}"><input class="in" name="t" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Parašykite angliškai" aria-label="Atsakymas angliškai"><button class="btn b" type="submit">Tikrinti</button></form>${micOK()?'':'<div class="sm mut" style="margin-top:4px">Telefone atsakymą galite ir padiktuoti – paspauskite klaviatūros mikrofoną.</div>'}<div class="mres"></div></div>`;
+function arm(ms){if(!M)return;clearTimeout(M.t);M.t=setTimeout(micStop,ms)}
+function micStart(kind){
+  if(!dict)return;
+  if(M&&!M.done){micStop();return}
+  M={kind,fin:'',part:'',st:'starting',done:false,t:0};
+  let pr;try{pr=dict.start({language:'en'})}catch(e){pr=Promise.reject(e)}
+  Promise.resolve(pr).catch(e=>{const c=e&&e.code;if(!M||M.done||c==='stopped')return;M.done=true;clearTimeout(M.t);updMic();micErr(c)});
+  arm(20000);updMic();mres('');
+}
+async function micStop(){if(!M||M.done)return;clearTimeout(M.t);M.st='finishing';updMic();
+  try{await Promise.race([dict.stop(),new Promise(r=>setTimeout(r,4000))])}catch(e){}micDone()}
+function micDone(){if(!M||M.done)return;M.done=true;clearTimeout(M.t);const said=(M.fin+' '+M.part).replace(/\s+/g,' ').trim();updMic();
+  if(!said){micErr(M.reason);return}
+  SRC='voice';const f=EV[M.kind];if(f)f(said)}
+function micErr(c){
+  const m={not_granted:'Mikrofonas neleidžiamas. Leiskite jį naršyklės nustatymuose arba parašykite atsakymą.',
+    unavailable:'Kalbėjimas šiame įrenginyje ar paskyroje nepasiekiamas. Parašykite atsakymą – telefone galite paspausti klaviatūros mikrofoną.',
+    rate_limited:'Mikrofonas šiuo metu užimtas. Palaukite kelias sekundes ir bandykite dar.',
+    dismissed:'Leidimo klausimas buvo uždarytas. Paspauskite mikrofoną dar kartą ir leiskite jį naudoti.',
+    no_gesture:'Paspauskite mikrofono mygtuką dar kartą.',
+    upstream_error:'Mikrofonas ar kalbos atpažinimas sutriko. Bandykite dar kartą arba parašykite atsakymą.'}[c]||'Nieko neišgirdau. Paspauskite mikrofoną ir kalbėkite angliškai, šiek tiek garsiau.';
+  if(c==='not_granted'||c==='unavailable'){dictNo=true;document.querySelectorAll('.needmic').forEach(x=>x.hidden=true)}
+  mres(`<p class="mut" style="margin:8px 0 0">${m}</p>`)}
+function updMic(){const b=$('.mic');if(!b)return;const on=!!(M&&!M.done),t=M?(M.fin+' '+M.part).trim():'';b.classList.toggle('on',on);
+  b.querySelector('span').textContent=!on?(b.dataset.l||'Kalbėti'):M.st==='starting'?'Jungiamas mikrofonas…':M.st==='finishing'?'Apdorojama…':'Klausausi… paspauskite, kai baigsite';
+  const h=$('.heard');if(h)h.textContent=!on?'':M.st==='starting'?'Jei naršyklė klausia leidimo naudoti mikrofoną – leiskite.':t?'Girdžiu: '+t:'Kalbėkite angliškai…'}
+function mres(h){const e=$('.mres');if(e)e.innerHTML=h}
+const CONTR={"i'm":"i am","you're":"you are","it's":"it is","what's":"what is","let's":"let us","don't":"do not","doesn't":"does not","can't":"cannot","i'll":"i will","that's":"that is","there's":"there is","isn't":"is not","we're":"we are","they're":"they are","i've":"i have","won't":"will not","i'd":"i would","okay":"ok","wi-fi":"wifi","im":"i am","dont":"do not","whats":"what is","lets":"let us","youre":"you are","cant":"cannot","thats":"that is"};
+const NUMW={0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve',15:'fifteen',20:'twenty',30:'thirty',100:'one hundred'};
+function words(t){return String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/\.\.\.|…/g,' ').replace(/can not/g,'cannot').split(/[\s,.!?;:"„“()]+/).filter(Boolean).flatMap(w=>{w=w.replace(/^'+|'+$/g,'');if(CONTR[w])return CONTR[w].split(' ');if(/^\d+$/.test(w)&&NUMW[+w])return NUMW[+w].split(' ');w=w.replace(/'/g,'');return w?[w]:[]})}
+function lev(a,b){let d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let pr=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return d[b.length]}
+const weq=(a,b)=>{if(a===b)return true;const L=Math.max(a.length,b.length),d=lev(a,b);return (L>=4&&d<=1)||(L>=7&&d<=2)};
+function cmp(exp,said){const e=words(exp),w=words(said),m=e.length,n=w.length;const L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=weq(e[i],w[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=new Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(weq(e[i],w[j])){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  const k=hit.filter(Boolean).length;return{score:m?k/Math.max(m,Math.round(n*.85)):0,hit,e}}
+const marks=r=>r.e.map((w,i)=>`<span class="${r.hit[i]?'w-ok':'w-no'}">${esc(w)}</span>`).join(' ');
+function evalBox(r,said,extra=''){const ok=r.score>=.6,t=r.score>=.85?'Puikiai pasakyta!':ok?'Gerai! Beveik tobula.':'Dar ne visai – pabandykite dar kartą.';
+  return `<div class="fb ${ok?'ok':'no'}" style="margin-top:12px"><div><b>${t}</b><div>${HL()}: „${esc(said)}“</div><div class="sm" style="margin-top:6px">Frazė: ${marks(r)}</div>${r.score<.85?'<div class="sm mut">Pabraukti žodžiai – tie, kurių aiškiai neišgirdau.</div>':''}${extra}</div></div>`}
+function spoke(){const p=P();p.spoken=(p.spoken||0)+1;save(p)}
+const EV={
+  learn(said){if(V.n!=='learn')return;const x=IT[V.a.list[V.a.i]],r=cmp(nm(x.en,P()),said);if(r.score>=.6)spoke();mres(evalBox(r,said))},
+  quiz(said){if(V.n!=='quiz'||!Q)return;const q=Q.qs[Q.i],x=IT[q.id],r=cmp(nm(x.en,P()),said);q.tries=(q.tries||0)+1;
+    if(r.score>=.6){spoke();Q.heard=evalBox(r,said);answer(true)}
+    else mres(evalBox(r,said,`<div class="row" style="margin-top:10px"><button class="btn o" data-a="say" data-t="${esc(x.en)}">${ic('spk',18)} Paklausyti pavyzdžio</button>${q.tries>=2?'<button class="btn o" data-a="qskip">Praleisti</button>':''}</div>`))},
+  async scene(said){if(V.n!=='scene'||!Scn)return;const p=P(),s=Scn.s,at=Scn.step,op=s.lines[at][1];
+    const rs=op.map(o=>cmp(nm(o[0],p),said));let b=0;rs.forEach((r,j)=>{if(r.score>rs[b].score)b=j});
+    if(b===0&&rs[0].score>=.6){spoke();sceneAccept(op[0][0],op[0][1],said,rs[0].score>=.85?'Puikiai pasakyta!':'Gerai, supratau!');return}
+    if(b!==0&&rs[b].score>=.7){Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>Tai reiškia „${esc(nm(op[b][1],p))}“ – čia netinka. Pabandykite dar kartą.</div></div>`;render();return}
+    const fail=()=>{Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>Nepavyko suprasti atsakymo. Pabandykite dar kartą, paspauskite „Užuomina“ arba rinkitės iš variantų.</div></div>`;render()};
+    if(!smp){fail();return}
+    Scn.fb='<div class="fb" style="margin-top:12px;background:var(--soft)"><div>Mokytojas tikrina jūsų atsakymą…</div></div>';render();
+    const them=Scn.log.filter(x=>x[0]==='t').pop();
+    const prompt=`You are a warm, patient English teacher for Lithuanian beginners aged 50-60.
+Role-play scene: "${s.t}" in ${s.place}. The other person said: "${them?them[1]:''}"
+A good example reply: "${nm(op[0][0],p)}"
+${SRC==='text'?`The learner typed: "${said}" (spelling mistakes are fine).`:`Speech recognition heard the learner say: "${said}" (it may mishear some words).`}
+Decide whether the learner's reply is understandable and fits the situation. Small grammar mistakes are fine. A reply in Lithuanian, an empty reply or an unrelated reply is not ok.
+Reply ONLY with JSON: {"ok": true or false, "fixed": "the learner's reply rewritten as correct simple English (if not ok, the example reply)", "tr": "Lithuanian translation of fixed", "lt": "1-2 short, warm sentences in Lithuanian: what was good and what to improve"}`;
+    try{const j=await smp.json(prompt,{modelTier:'quick'});
+      if(!Scn||Scn.s!==s||Scn.step!==at)return;
+      if(j&&j.ok){spoke();sceneAccept(String(j.fixed||said),String(j.tr||''),said,'Supratau! '+String(j.lt||''));return}
+      Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>${esc(j&&j.lt||'Šis atsakymas čia netinka.')}<div class="sm" style="margin-top:6px">Pavyzdys: ${esc(nm(op[0][0],p))} ${spk(op[0][0],'s')}</div></div></div>`;render();
+    }catch(e){if(Scn&&Scn.s===s&&Scn.step===at)fail()}
+  }
+};
+const spk=(t,cls='',lbl='Klausyti')=>`<button class="spk ${cls}" data-a="say" data-t="${esc(t)}" aria-label="${lbl}">${ic('spk',cls?20:26,2.2)}</button>`;
+
+/* ---------- Mokymosi logika ---------- */
+function mark(p,id,ok){const it=p.items[id]||(p.items[id]={b:0,d:today(),w:0});if(ok)it.b=Math.min(5,it.b+1);else{it.b=1;it.w++}it.d=addD(today(),ok?INT[it.b]:0)}
+function seen(p,id){if(!p.items[id])p.items[id]={b:1,d:addD(today(),1),w:0}}
+const dueIds=p=>Object.keys(p.items).filter(id=>IT[id]&&p.items[id].d<=today());
+const nSeen=(p,u)=>ids(u).filter(id=>p.items[id]).length;
+const stamped=(p,u)=>(p.units[u.id]&&p.units[u.id].stars||0)>=2;
+const nStamps=p=>U.filter(u=>stamped(p,u)).length;
+const learned=p=>Object.keys(p.items).filter(id=>IT[id]).length;
+function plan(p){const due=dueIds(p).sort((a,b)=>p.items[a].b-p.items[b].b).slice(0,4);const u=order(p).find(u=>ids(u).some(id=>!p.items[id]));const nw=u?ids(u).filter(id=>!p.items[id]).slice(0,5):[];return{due,nw,u}}
+function weekDays(){const d=new Date(),w=(d.getDay()+6)%7;return[0,1,2,3,4,5,6].map(i=>fmt(new Date(d.getFullYear(),d.getMonth(),d.getDate()-w+i)))}
+const weekN=p=>weekDays().filter(d=>p.days[d]).length;
+function streak(p){let n=0,d=today();if(!p.days[d])d=addD(d,-1);while(p.days[d]){n++;d=addD(d,-1)}return n}
+function tripLine(p){if(!p.trip||!p.trip.date)return'';const n=diffD(today(),p.trip.date);const pl2=p.trip.place?` į ${esc(p.trip.place)}`:'';if(n>0)return`Iki kelionės${pl2} liko ${dn(n)}`;if(n===0)return`Kelionė${pl2} – šiandien! Sėkmės!`;return''}
+function motiv(p){const m=[];const w=p.why||[];if(w.includes('trip'))m.push(p.trip&&p.trip.place?`Kiekviena frazė – žingsnis arčiau kelionės į ${esc(p.trip.place)}.`:'Kiekviena frazė – žingsnis arčiau kelionės.');if(w.includes('film'))m.push('Filmuose atpažinsite vis daugiau žodžių – net ir be subtitrų.');if(w.includes('family'))m.push('Kitą kartą galėsite nustebinti artimuosius angliška fraze!');if(w.includes('mind'))m.push('Nauja kalba – puiki mankšta atminčiai.');if(w.includes('work'))m.push('Šios frazės pravers ir darbe.');if(!m.length)m.push('Mažais žingsneliais – toli nueisite.');return pick(m)}
+function dayDone(p){p.days[today()]=1}
+const WD=['Pr','An','Tr','Kt','Pn','Št','Sk'];
+const dots=p=>`<div class="dots" aria-label="Šios savaitės mokymosi dienos">${weekDays().map((d,i)=>`<span class="dot${p.days[d]?' on':''}${d===today()?' td':''}"><i>${p.days[d]?ic('check',18,3):''}</i>${WD[i]}</span>`).join('')}</div>`;
+
+/* ---------- Navigacija ---------- */
+let V={n:'profiles',a:{}},stack=[];
+function go(n,a={},root=false){if(root)stack=[];else stack.push(V);V={n,a};render()}
+function back(){V=stack.pop()||{n:P()?'home':'profiles',a:{}};render()}
+let after=null;
+function render(){
+  if(M&&!M.done){M.done=true;clearTimeout(M.t);try{dict.stop()}catch(e){}}
+  const p=P();
+  if(!p&&!['profiles','new','pin','restore'].includes(V.n)){V={n:'profiles',a:{}};stack=[]}
+  document.documentElement.style.setProperty('--z',p?p.set.z:1);
+  $('#bk').hidden=!stack.length;
+  const me=$('#me');
+  if(p&&V.n!=='profiles'){me.hidden=false;me.innerHTML=`<span class="av" style="background:${p.color}">${esc(p.name.charAt(0).toUpperCase())}</span><span>${esc(p.name)}</span>`}else me.hidden=true;
+  after=null;
+  $('#app').innerHTML=(VIEWS[V.n]||VIEWS.profiles)(V.a);
+  window.scrollTo(0,0);
+  if(after){const f=after;after=null;setTimeout(f,250)}
+}
+
+/* ---------- Vaizdai ---------- */
+const HERO=`<div class="hero"><svg viewBox="0 0 640 250" role="img" aria-label="Lėktuvas skrenda nuo „Labas!“ iki „Hello!“ virš miesto">
+<circle cx="560" cy="58" r="30" fill="#ffc94d"/>
+<path d="M70 150 C 200 30, 420 30, 540 120" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+<g transform="translate(320 52) rotate(8)"><path d="M-34 0 L30 -4 C40 -4 44 0 44 3 C44 6 40 8 30 8 L-34 4 Z" fill="var(--blue)"/><path d="M-4 1 L-20 -24 L-10 -24 L14 1 Z M-4 5 L-18 26 L-8 26 L14 5 Z M-34 1 L-42 -14 L-34 -14 L-24 1Z" fill="var(--blue)"/><g fill="#fff"><circle cx="20" cy="2" r="2"/><circle cx="12" cy="2" r="2"/><circle cx="4" cy="2" r="2"/></g></g>
+<g><rect x="22" y="96" width="136" height="54" rx="18" fill="#fff" stroke="var(--line)" stroke-width="2"/><path d="M60 150 L52 170 L78 150Z" fill="#fff"/><text x="90" y="132" font-size="26" font-weight="800" text-anchor="middle" fill="#151a22">Labas!</text></g>
+<g><rect x="478" y="96" width="140" height="54" rx="18" fill="var(--red)"/><path d="M580 150 L590 170 L562 150Z" fill="var(--red)"/><text x="548" y="132" font-size="26" font-weight="800" text-anchor="middle" fill="#fff">Hello!</text></g>
+<g fill="var(--blue)" opacity=".9"><rect x="0" y="212" width="640" height="38"/><rect x="40" y="186" width="46" height="30"/><rect x="96" y="172" width="30" height="44"/><rect x="250" y="150" width="22" height="66"/><path d="M246 150 L261 122 L276 150Z"/><rect x="282" y="190" width="70" height="26"/><rect x="380" y="176" width="40" height="40"/><path d="M430 216 L452 160 L474 216Z"/><rect x="500" y="184" width="54" height="32"/><rect x="566" y="168" width="34" height="48"/><rect x="140" y="194" width="90" height="22" rx="8"/></g>
+<circle cx="261" cy="164" r="7" fill="#fff"/><g fill="#fff"><circle cx="160" cy="218" r="6"/><circle cx="210" cy="218" r="6"/></g>
+</svg></div>`;
+
+const VIEWS={
+profiles(){
+  const L=live();
+  return HERO+`<h1>Kas šiandien mokosi?</h1><p class="mut">Kiekvienas turi savo profilį, pažangą ir kelionių pasą su antspaudais.</p>
+  <div class="pgrid">${L.map(p=>`<button class="pc" data-a="pick" data-v="${esc(p.id)}"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><span><b>${esc(p.name)} ${p.pin?ic('lock',16):''}</b><span class="sm mut">Šią savaitę: ${dn(weekN(p))} · ${pl(nStamps(p),'antspaudas','antspaudai','antspaudų')}</span></span></button>`).join('')}
+  <button class="pc add" data-a="new">+ Naujas mokinys</button></div>
+  ${L.length>1?`<div class="card" style="margin-top:20px"><h3>Šeimos savaitė</h3>${L.map(p=>`<div class="row" style="margin:8px 0"><span class="av" style="background:${esc(p.color)}">${esc(p.name.charAt(0).toUpperCase())}</span><b style="flex:1">${esc(p.name)}</b><span class="prog" style="flex:2"><i style="width:${Math.min(100,weekN(p)/Math.max(1,p.goal)*100)}%"></i></span><span class="sm">${weekN(p)}/${p.goal}</span></div>`).join('')}</div>`:''}
+  <p style="margin-top:22px" class="row"><button class="btn o" data-a="restore">Turiu atsarginį kodą</button><span class="sm mut">${sync==='cloud'?'Pažanga išsaugoma jūsų Claude paskyroje ir šiame įrenginyje.':'Pažanga išsaugoma šiame įrenginyje.'}</span></p>`;
+},
+new(){
+  return `<h1>Susipažinkime</h1><p class="mut">Keli klausimai – kad pamokos būtų pritaikytos būtent jums.</p>
+  <form id="np" autocomplete="off">
+  <div class="fld"><label for="nN">Jūsų vardas</label><input class="in" id="nN" maxlength="24" required placeholder="Pvz., Ona"></div>
+  <div class="fld"><span class="lb">Ką norite mokytis?</span><p class="hint">Pagal tai sudėliosime jūsų pamokų eilę. Vėliau galėsite pakeisti nustatymuose.</p><div class="trks" id="nK">${trackCards('general')}</div></div>
+  <div class="fld"><span class="lb">Jūsų spalva</span><div class="chips" id="nC">${PCOL.map((c,i)=>`<button type="button" class="cdot" data-a="color" data-v="${c}" aria-pressed="${i===0}" style="background:${c}" aria-label="Spalva ${i+1}"></button>`).join('')}</div></div>
+  <div class="fld"><span class="lb">Kodėl norite išmokti anglų kalbą?</span><p class="hint">Galite pasirinkti kelis.</p><div class="chips" id="nW">${WHY.map(w=>`<button type="button" class="chip" data-a="chip" data-v="${w[0]}" aria-pressed="false">${w[1]}</button>`).join('')}</div></div>
+  <div class="fld"><span class="lb">Ar planuojate kelionę?</span><p class="hint">Neprivaloma. Rodysime, kiek dienų liko – tai padeda nepamiršti tikslo.</p><div class="row"><input class="in" id="nT" maxlength="30" placeholder="Kur? Pvz., Londoną" style="flex:2 1 200px"><input class="in" id="nD" type="date" style="flex:1 1 160px" aria-label="Kelionės data"></div></div>
+  <div class="fld"><span class="lb">Kada jums patogiausia mokytis?</span><p class="hint">Žmonės, kurie iš anksto pasirenka laiką, mokosi daug dažniau.</p><div class="chips" id="nWh">${WHEN.map(w=>`<button type="button" class="chip" data-a="radio" data-v="${w}" aria-pressed="false">${w}</button>`).join('')}</div></div>
+  <div class="fld"><span class="lb">Kiek dienų per savaitę mokysitės?</span><div class="chips" id="nG">${[2,3,4,5,7].map(g=>`<button type="button" class="chip" data-a="radio" data-v="${g}" aria-pressed="${g===4}">${dn(g)}</button>`).join('')}</div></div>
+  <div class="fld"><label for="nP">PIN kodas (neprivaloma)</label><p class="hint">4 skaitmenys, kad kiti šeimos nariai netyčia neatidarytų jūsų profilio.</p><input class="in" id="nP" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" style="max-width:160px"></div>
+  <button class="btn p w" type="submit">Pradėti mokytis</button></form>`;
+},
+welcome(){const p=P();
+  return `<div class="top"><h1>Sveiki, ${esc(p.name)}!</h1><p style="font-size:1.15rem">Pirmoji staigmena: jūs jau mokate angliškai daugiau, nei manote.</p><p>Jūsų kursas: <b>${esc(TRACKS[trackOf(p)].t)}</b>. Bet pirmiausia – pažiūrėkime į 10 žodžių, kuriuos tikrai atpažinsite. Paspauskite garsiakalbį – išgirsite, kaip juos taria anglai.</p></div>
+  <button class="btn p w" data-a="learnU" data-v="known">Pažiūrėkime</button>`;
+},
+pin(a){const p=S.profiles[a.id];
+  return `<div style="text-align:center"><span class="av" style="background:${esc(p.color)};width:4rem;height:4rem;font-size:1.6rem;margin:0 auto 10px">${esc(p.name.charAt(0).toUpperCase())}</span><h2>${esc(p.name)}, įveskite PIN</h2><div class="pins">${[0,1,2,3].map(i=>`<i class="${i<(a.v||'').length?'f':''}"></i>`).join('')}</div>
+  ${a.bad?'<p style="color:var(--warm);font-weight:700">Netinka. Pabandykite dar kartą.</p>':''}
+  <div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="key" data-v="${k}">${k}</button>`).join('')}</div></div>`;
+},
+home(){const p=P(),pp=plan(p),done=!!p.days[today()],tl=tripLine(p),st=streak(p);
+  const OR=order(p),ready=OR.filter(u=>nSeen(p,u)===u.items.length&&!stamped(p,u));
+  const all=Object.values(IT).filter(x=>x.u!=='known'),pod=all[(diffD('2026-01-01',today())%all.length+all.length)%all.length];
+  const sub=pp.nw.length||pp.due.length?[pp.nw.length?`${pl(pp.nw.length,'nauja frazė','naujos frazės','naujų frazių')} (${esc(pp.u.t)})`:'',pp.due.length?`${pl(pp.due.length,'kartojimas','kartojimai','kartojimų')}`:''].filter(Boolean).join(' + ')+' · apie 5 min':'Viskas išmokta! Kartokite scenas ir testus.';
+  return `<div class="top"><h1>Labas, ${esc(p.name)}!</h1>${tl?`<div class="trip">${tl}</div>`:''}
+  <p style="margin-bottom:10px">Šios savaitės tikslas: <b>${weekN(p)} iš ${dn(p.goal)}</b>${st>1?` · ${dn(st)} iš eilės`:''}${weekN(p)>=p.goal?' – tikslas pasiektas!':''}</p>${dots(p)}${p.spoken?`<p style="margin:12px 0 0;font-weight:700">Angliškai garsiai pasakėte jau ${pl(p.spoken,'frazę','frazes','frazių')}!</p>`:''}</div>
+  <div class="cta"><div><h2>${done?'Šiandien jau mokėtės – šaunu!':'Šiandienos pamoka'}</h2><p class="mut" style="margin:0">${done?'Norite dar? Kita pamoka laukia. ':''}${sub}</p>${p.when?`<p class="sm mut" style="margin:6px 0 0">Jūsų laikas: ${esc(p.when.toLowerCase())}</p>`:''}</div><button class="btn p" data-a="day" ${pp.nw.length||pp.due.length?'':'disabled'}>${done?'Dar viena':'Pradėti'}</button></div>
+  ${ready.map(u=>`<div class="ready">${stampSvg(u,false).replace('class="stamp ','style="width:64px" class="stamp ')}<div style="flex:1"><b>Galite gauti antspaudą „${esc(u.t)}“!</b><div class="sm">Visos frazės išmoktos – liko trumpas testas.</div></div><button class="btn b" data-a="testU" data-v="${u.id}">Į testą</button></div>`).join('')}
+  <div class="card"><div class="sm mut" style="font-weight:700;margin-bottom:6px">Dienos frazė</div><div class="pod">${spk(pod.en)}<div><div class="en">${esc(pod.en)}</div><div class="mut">Tariama: ${esc(pod.ph)} · ${esc(pod.lt)}</div></div></div></div>
+  <div class="sec"><h2>Ką jau galite</h2><button class="btn o" data-a="passport">${ic('book',20)} Mano pasas</button></div>
+  <ul class="can">${OR.filter((u,i)=>stamped(p,u)||OR.filter(x=>!stamped(p,x)).indexOf(u)<3).map(u=>`<li class="${stamped(p,u)?'y':'n'}"><i>${stamped(p,u)?ic('check',16,3):''}</i>${esc(u.can)}</li>`).join('')}</ul>
+  <div class="sec"><h2>Jūsų kursas: ${esc(TRACKS[trackOf(p)].t)}</h2><button class="btn o" data-a="settings">Keisti</button></div><p class="mut" style="margin-top:-6px">${pl(learned(p),'frazė','frazės','frazių')} išmokta. Temos sudėliotos jūsų kurso eile – bet galite rinktis bet kurią.</p>
+  <div class="units">${OR.map(u=>{const n=nSeen(p,u),s=(p.units[u.id]&&p.units[u.id].stars)||0;return`<button class="unit" data-a="unit" data-v="${u.id}"><span class="ico" style="background:${ucol(u)}">${ic(u.ic,26)}</span><span><b>${esc(u.t)}</b><span class="sm mut">${esc(u.e)} · ${n}/${u.items.length}</span><div class="prog"><i style="width:${n/u.items.length*100}%"></i></div></span>${stars(s,20)}</button>`}).join('')}</div>
+  <div class="sec"><h2>Scenos – kaip filme</h2></div><p class="mut" style="margin-top:-6px">Tikri pokalbiai iš kelionių. Jūs pasirenkate, ką atsakyti.</p>
+  <div class="scn">${SC.slice().sort((a,b)=>OR.indexOf(UI[a.u])-OR.indexOf(UI[b.u])).map(s=>`<button data-a="scene" data-v="${s.id}"><span class="ico" style="color:${ucol(UI[s.u])}">${ic(p.scenes[s.id]?'check':'chat',28)}</span><span><b>${esc(s.t)}</b><span class="sm mut">${esc(s.place)}</span></span></button>`).join('')}</div>
+  <div class="row" style="margin-top:30px"><button class="btn o" data-a="settings">${ic('gear',20)} Nustatymai</button><button class="btn o" data-a="switch">${ic('users',20)} Keisti mokinį</button></div>`;
+},
+unit(a){const p=P(),u=UI[a.u],s=(p.units[u.id]&&p.units[u.id].stars)||0,sc=SC.find(x=>x.u===u.id);
+  return `<div class="row" style="gap:18px;margin-bottom:16px;flex-wrap:nowrap"><div style="width:96px;flex:none">${stampSvg(u,stamped(p,u),p.units[u.id]&&p.units[u.id].date)}</div><div><h1 style="margin-bottom:4px">${esc(u.t)}</h1><p class="mut" style="margin:0">${esc(u.e)} · ${stars(s,18)}</p></div></div>
+  <p style="font-size:1.08rem">Išmokę šią temą: <b>${esc(u.can.charAt(0).toLowerCase()+u.can.slice(1))}</b>.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn b" data-a="learnU" data-v="${u.id}" style="flex:1 1 220px">${ic('book',20)} Mokytis (${u.items.length})</button><button class="btn p" data-a="testU" data-v="${u.id}" style="flex:1 1 220px">${ic('star',20)} ${stamped(p,u)?'Testas dar kartą':'Testas – gauti antspaudą'}</button></div>
+  ${sc?`<button class="btn o w" data-a="scene" data-v="${sc.id}">${ic('chat',20)} Scena: ${esc(sc.t)}</button>`:''}
+  <div class="sec"><h2>Visos frazės</h2></div><div class="plist">${ids(u).map(id=>{const x=IT[id];return`<div class="pr">${spk(x.en,'s')}<div><b>${esc(x.en)}</b><span class="sm mut">${esc(x.ph)} · ${esc(x.lt)}</span></div>${p.items[id]?`<span class="ok" aria-label="išmokta">${ic('check',20,3)}</span>`:''}</div>`}).join('')}</div>`;
+},
+learn(a){const p=P(),id=a.list[a.i],x=IT[id];seen(p,id);save(p);
+  return `<div class="qtop"><div class="prog"><i style="width:${(a.i+1)/a.list.length*100}%"></i></div><b>${a.i+1} / ${a.list.length}</b></div>
+  <div class="flash"><div class="sm mut" style="font-weight:700">${esc(UI[x.u].t)}</div><div class="en">${esc(nm(x.en,p))}</div><div class="ph">Tariama: ${esc(x.ph)}</div>${x.tip?`<div class="tip">${esc(x.tip)}</div>`:''}<div class="lt">${esc(x.lt)}</div>
+  <div class="say"><button class="spk" id="bigspk" data-a="say" data-t="${esc(x.en)}" aria-label="Klausyti">${ic('spk',32,2.2)}</button><button class="btn o" data-a="slow" data-t="${esc(x.en)}">Lėtai</button></div>
+  <p class="sm mut" style="margin:14px 0 0">Pakartokite garsiai 2–3 kartus – taip greičiau įsiminsite.</p><div style="margin-top:14px">${micBox('learn','Pasakykite patys')}</div></div>
+  <div class="row"><button class="btn o" data-a="lprev" ${a.i?'':'disabled'} style="flex:1">Atgal</button><button class="btn p" data-a="lnext" style="flex:2">${a.i<a.list.length-1?'Toliau':'Baigta'}</button></div>`;
+},
+ldone(a){return `<div class="res"><h1>Puiku!</h1><p style="font-size:1.15rem">Peržiūrėjote ${pl(a.list.length,'frazę','frazes','frazių')}.</p><p class="mut">Dabar trumpas pasitikrinimas. Klaidų nebijokite – jos padeda įsiminti.</p><button class="btn p w" data-a="qstart">Pasitikrinti</button></div>`},
+quiz(){const p=P(),q=Q.qs[Q.i],x=IT[q.id];let body='';
+  if(q.t==='order'){
+    body=`<div class="q">Sudėliokite frazę angliškai</div><div class="qbig">${esc(nm(x.lt,p))}</div>
+    <div class="line" aria-label="Jūsų atsakymas">${q.pk.map((k,j)=>`<button class="tile" data-a="unpick" data-v="${j}" ${Q.ans?'disabled':''}>${esc(q.w[k])}</button>`).join('')}</div>
+    <div class="tiles">${q.w.map((w,k)=>`<button class="tile${q.pk.includes(k)?' u':''}" data-a="tpick" data-v="${k}" ${Q.ans?'disabled':''}>${esc(w)}</button>`).join('')}</div>
+    ${Q.ans?'':`<div class="row"><button class="btn o" data-a="treset">Iš naujo</button><button class="btn p" data-a="tcheck" ${q.pk.length===q.w.length?'':'disabled'} style="flex:1">Tikrinti</button></div>`}`;
+  }else if(q.t==='say'){
+    body=`<div class="q">Pasakykite angliškai</div><div class="qbig">${esc(nm(x.lt,p))}</div>${q.showEn?`<p class="tip">${esc(nm(x.en,p))} ${spk(x.en,'s')}</p>`:''}
+    ${Q.ans?'':micBox('quiz','Kalbėti')+`<div class="row" style="margin-top:12px">${q.showEn?'':'<button class="btn o" data-a="qshow">Užuomina</button>'}<button class="btn o" data-a="sayskip">Negaliu dabar kalbėti</button></div>`}`;
+  }else{
+    const f=q.t==='en2lt'?'lt':'en';
+    const pr=q.t==='en2lt'?`<div class="q">Ką tai reiškia?</div><div class="qbig">${spk(x.en)}<span>${esc(nm(x.en,p))}</span></div>`:q.t==='lt2en'?`<div class="q">Kaip pasakyti angliškai?</div><div class="qbig">${esc(nm(x.lt,p))}</div>`:`<div class="q">Paspauskite garsiakalbį, paklausykite ir pasirinkite, ką išgirdote</div><div class="qbig">${spk(x.en,'','Klausyti dar kartą')}<button class="btn o" data-a="slow" data-t="${esc(x.en)}">Lėtai</button></div>`;
+    body=pr+`<div class="opts">${q.o.map((oid,j)=>{let c='';if(Q.ans){if(oid===q.id)c='ok';else if(j===Q.ch)c='no'}else if(q.hid&&q.hid.includes(j))c='hid';return`<button class="opt ${c}" data-a="ans" data-v="${j}" ${Q.ans||c==='hid'?'disabled':''}>${esc(nm(IT[oid][f],p))}</button>`}).join('')}</div>
+    ${Q.ans||q.hid?'':'<button class="btn o" data-a="hint">Užuomina</button>'}`;
+  }
+  const fb=Q.ans?(q.t==='say'&&Q.ok&&Q.heard?Q.heard:Q.ok?`<div class="fb ok">${spk(x.en,'s')}<div><b>${Q.pr}</b>${esc(nm(x.en,p))} – ${esc(nm(x.lt,p))}</div></div>`:`<div class="fb no">${spk(x.en,'s')}<div><b>Beveik! Teisingai būtų:</b>${esc(nm(x.en,p))} – ${esc(nm(x.lt,p))}<div class="sm">Šią frazę pakartosime netrukus.</div></div></div>`)+`<button class="btn p w" data-a="qnext">${Q.i<Q.qs.length-1?'Toliau':'Rezultatas'}</button>`:'';
+  return `<div class="qtop"><div class="prog"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><b>${Q.i+1} / ${Q.qs.length}</b></div>${body}${fb}`;
+},
+result(a){const p=P(),u=a.u&&UI[a.u];
+  return `<div class="res">${a.newStamp?`<div style="width:170px;margin:0 auto 8px">${stampSvg(u,true,p.units[u.id].date,'new')}</div><h1>Naujas antspaudas!</h1><p style="font-size:1.15rem">Dabar jūs <b>${esc(u.can.charAt(0).toLowerCase()+u.can.slice(1))}</b>.</p>`:`<h1>${a.pct>=.7?pick(['Puikus rezultatas!','Šaunuolis!','Labai gerai!']):a.pct>=.4?'Gerai, judame pirmyn!':'Svarbiausia – pradėjote!'}</h1>`}
+  <div class="score">${a.sc} / ${a.n}</div><p class="mut">teisingų atsakymų</p>${u?stars(a.stars,34):''}
+  ${u&&!a.newStamp&&a.stars<2?'<p>Antspaudui reikia 2 žvaigždučių. Peržiūrėkite frazes ir bandykite dar kartą – antrą kartą visada lengviau.</p>':''}
+  <div class="card" style="text-align:left;margin-top:18px"><p style="margin-bottom:10px"><b>${weekN(p)>=p.goal?'Savaitės tikslas pasiektas!':`Šią savaitę: ${weekN(p)} iš ${dn(p.goal)}`}</b></p><div class="light">${dots(p)}</div><p style="margin:12px 0 0">${motiv(p)}</p></div>
+  <div class="row" style="margin-top:8px">${u?`<button class="btn o" data-a="testU" data-v="${u.id}" style="flex:1">Bandyti dar kartą</button>`:''}<button class="btn p" data-a="home" style="flex:1">Į pradžią</button></div></div>`;
+},
+scene(){const p=P(),s=Scn.s,u=UI[s.u];
+  const log=Scn.log.map(l=>`<div class="bub ${l[0]}">${spk(l[1],'s')}<div><b>${esc(nm(l[1],p))}</b><small>${esc(nm(l[2],p))}</small></div></div>`).join('');
+  const fin=Scn.step>=s.lines.length;
+  let act='';
+  if(fin)act=`<div class="res card"><h2>Scena įveikta!</h2><p>${Scn.miss?'Kelis kartus suklydote – tai visai normalu. ':'Be nė vienos klaidos! '}Tikroje kelionėje tai pavyks ne prastesniu.</p><div class="row"><button class="btn o" data-a="scene" data-v="${s.id}" style="flex:1">Dar kartą</button><button class="btn p" data-a="home" style="flex:1">Į pradžią</button></div></div>`;
+  else if(talkOn()&&!Scn.tap){const o0=s.lines[Scn.step][1][0],h=Scn.hint||0;
+    act=`<div class="card"><div class="who" style="margin-bottom:10px">Jūsų eilė – atsakykite angliškai: balsu arba raštu</div>${micBox('scene','Atsakyti balsu')}${Scn.fb||''}
+    ${h?`<p class="tip">Pabandykite pasakyti: „${esc(nm(o0[1],p))}“${h>1?` – angliškai: <b>${esc(nm(o0[0],p))}</b>`:''}</p>`:''}${h>1?' '+spk(o0[0],'s'):''}
+    <div class="row" style="margin-top:12px">${h<2?'<button class="btn o" data-a="shint">Užuomina</button>':''}<button class="btn o" data-a="stap">Rinktis iš variantų</button></div></div>`}
+  else act=`<div class="who">Jūsų atsakymas:</div><div class="opts" style="margin-top:6px">${Scn.opts.map(j=>{const o=s.lines[Scn.step][1][j];const bad=Scn.bad.includes(j);return`<button class="opt ${bad?'no':''}" data-a="sans" data-v="${j}" ${bad?'disabled':''}>${esc(nm(o[0],p))}${bad?`<div class="sm" style="font-weight:400">Tai reiškia: „${esc(nm(o[1],p))}“ – netinka. Pabandykite kitą.</div>`:''}</button>`}).join('')}</div>`;
+  return `<div class="row" style="margin-bottom:14px;flex-wrap:nowrap"><span class="ico" style="color:${ucol(u)}">${ic('film',34)}</span><div><h2 style="margin:0">${esc(s.t)}</h2><span class="mut">${esc(s.place)} · tema „${esc(u.t)}“</span></div></div>
+  <div class="chat">${log}</div>${Scn.last||''}${act}`;
+},
+passport(){const p=P();
+  return `<h1>Mano kelionių pasas</h1><p class="mut">Kiekviena įveikta tema – naujas antspaudas. Surinkta: ${nStamps(p)} iš ${U.length}.</p>
+  <div class="stamps">${U.map(u=>`<button data-a="unit" data-v="${u.id}" style="background:none;border:0;cursor:pointer;color:inherit;font:inherit;width:100%;display:grid;justify-items:center;gap:6px">${stampSvg(u,stamped(p,u),p.units[u.id]&&p.units[u.id].date)}<span class="sm ${stamped(p,u)?'':'mut'}" style="font-weight:700">${esc(u.t)}</span></button>`).join('')}</div>`;
+},
+settings(){const p=P();
+  return `<h1>Nustatymai</h1><div class="set">
+  <div class="fld"><span class="lb">Kursas</span><p class="hint">Pakeitus kursą, visa pažanga ir antspaudai išlieka – pasikeičia tik temų eilė.</p><div class="trks">${trackCards(trackOf(p),'track')}</div></div>
+  <div class="fld"><span class="lb">Teksto dydis</span><div class="opt-row">${[[1,'Įprastas'],[1.12,'Didesnis'],[1.25,'Didžiausias']].map(z=>`<button class="chip" data-a="z" data-v="${z[0]}" aria-pressed="${p.set.z==z[0]}">${z[1]}</button>`).join('')}</div></div>
+  <div class="fld"><span class="lb">Tarimo greitis</span><div class="opt-row"><button class="chip" data-a="slowset" data-v="0" aria-pressed="${!p.set.slow}">Įprastas</button><button class="chip" data-a="slowset" data-v="1" aria-pressed="${!!p.set.slow}">Lėtesnis</button><button class="btn o" data-a="say" data-t="Hello! Nice to meet you.">${ic('spk',20)} Išbandyti</button></div></div>
+  <div class="fld"><span class="lb">Atsakymai balsu arba raštu</span><p class="hint">${micOK()?'Testuose ir scenose atsakote kalbėdami į mikrofoną arba parašydami – programa parodo, ką išgirdo, ir įvertina.':'Mikrofono mygtukas čia nepasiekiamas, bet atsakymą galite parašyti arba padiktuoti klaviatūros mikrofonu (telefone).'}</p><div class="opt-row"><button class="chip" data-a="voiceset" data-v="1" aria-pressed="${p.set.voice!==false}">Įjungta</button><button class="chip" data-a="voiceset" data-v="0" aria-pressed="${p.set.voice===false}">Išjungta</button></div></div>
+  <div class="fld"><span class="lb">Savaitės tikslas</span><div class="opt-row">${[2,3,4,5,7].map(g=>`<button class="chip" data-a="goal" data-v="${g}" aria-pressed="${p.goal===g}">${dn(g)}</button>`).join('')}</div></div>
+  <div class="fld"><span class="lb">Kelionė</span><div class="row"><input class="in" id="sT" maxlength="30" value="${esc(p.trip.place)}" placeholder="Kur?" style="flex:2 1 180px"><input class="in" id="sD" type="date" value="${esc(p.trip.date)}" style="flex:1 1 150px" aria-label="Kelionės data"><button class="btn b" data-a="trip">Išsaugoti</button></div></div>
+  <div class="fld"><label for="sP">PIN kodas</label><div class="row"><input class="in" id="sP" inputmode="numeric" maxlength="4" placeholder="${p.pin?'••••':'Nėra'}" style="max-width:150px"><button class="btn b" data-a="pinset">Išsaugoti</button>${p.pin?'<button class="btn o" data-a="pinoff">Pašalinti PIN</button>':''}</div></div>
+  <div class="fld"><span class="lb">Atsarginis kodas</span><p class="hint">Nukopijuokite šį kodą ir išsaugokite (pvz., atsiųskite sau el. paštu). Su juo pažangą atkursite kitame įrenginyje.</p><textarea class="in" id="bk2" readonly>${esc(code(p))}</textarea><button class="btn b" data-a="copy" style="margin-top:8px">Kopijuoti kodą</button></div>
+  <p class="sm mut">${sync==='cloud'?'Pažanga sinchronizuojama su jūsų Claude paskyra – matysite ją ir kitame įrenginyje.':'Pažanga saugoma šiame įrenginyje. Norėdami perkelti į kitą įrenginį, naudokite atsarginį kodą.'}</p>
+  <div class="row" style="margin-top:20px"><button class="btn o" data-a="del" style="color:var(--warm)">Ištrinti profilį</button></div></div>`;
+},
+restore(){return `<h1>Atkurti pažangą</h1><p class="mut">Įklijuokite atsarginį kodą iš kito įrenginio.</p><textarea class="in" id="rc" placeholder="Įklijuokite kodą čia"></textarea><button class="btn p w" data-a="dorestore" style="margin-top:12px">Atkurti</button>`}
+};
+function trackCards(sel,act='radio'){return Object.entries(TRACKS).map(([k,t])=>`<button type="button" class="chip trk" data-a="${act}" data-v="${k}" aria-pressed="${k===sel}"><b>${esc(t.t)}</b><span>${esc(t.d)}</span></button>`).join('')}
+function code(p){return btoa(unescape(encodeURIComponent(JSON.stringify(p))))}
+
+/* ---------- Testai ---------- */
+let Q=null,Scn=null;
+function mkQ(id,t){
+  const x=IT[id];
+  if(t==='say')return{id,t};
+  if(t==='order'){const w=x.en.split(' ');let o;let n=0;do{o=shuf(w.map((_,k)=>k))}while(o.every((k,j)=>k===j)&&++n<8);return{id,t,w:o.map(k=>w[k]),pk:[]}}
+  const f=t==='en2lt'?'lt':'en';
+  const same=shuf(ids(UI[x.u]).filter(o=>o!==id)),rest=shuf(Object.keys(IT).filter(o=>IT[o].u!==x.u));
+  const d=[],seenV=new Set([x[f]]);
+  for(const o of same.concat(rest)){if(d.length>=3)break;if(!seenV.has(IT[o][f])){seenV.add(IT[o][f]);d.push(o)}}
+  return{id,t,o:shuf([id,...d])};
+}
+function mkQuiz(pool,n){
+  let list=shuf(pool);while(list.length<n)list=list.concat(shuf(pool));list=list.slice(0,n);
+  let ord=0;const T=['en2lt','listen','lt2en'];
+  return list.map((id,k)=>{const w=IT[id].en.split(' ').length;let t=T[k%3];if(talkOn()&&k%4===3)t='say';else if(w>=3&&w<=6&&!/\.\.\./.test(IT[id].en)&&ord<2&&Math.random()<.4){t='order';ord++}return mkQ(id,t)});
+}
+function startQuiz(pool,mode,u,n){Q={qs:mkQuiz(pool,n||Math.min(8,Math.max(5,pool.length))),i:0,sc:0,mode,u,ans:false};go('quiz',{},false)}
+function answer(ok){const p=P(),q=Q.qs[Q.i];Q.ans=true;Q.ok=ok;Q.pr=pick(PRAISE);if(ok)Q.sc++;mark(p,q.id,ok);save(p);render()}
+function finish(){
+  const p=P(),n=Q.qs.length,pct=Q.sc/n;dayDone(p);let newStamp=false,st=0;
+  if(Q.mode==='unit'){st=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;const was=stamped(p,UI[Q.u]);const cur=p.units[Q.u]||{};if(st>=(cur.stars||0))p.units[Q.u]={stars:st,best:Q.sc,date:cur.date||''};if(st>=2&&!was){newStamp=true;p.units[Q.u].date=today()}}
+  save(p);stack=[];V={n:'home',a:{}};go('result',{sc:Q.sc,n,pct,u:Q.mode==='unit'?Q.u:null,stars:st,newStamp});
+}
+
+/* ---------- Scenos ---------- */
+function startScene(id){const s=SC.find(x=>x.id===id);Scn={s,step:0,log:[],bad:[],miss:0,opts:[],busy:false};nextThem();if(V.n==='scene')render();else go('scene')}
+function nextThem(){const s=Scn.s;if(Scn.step<s.lines.length&&s.lines[Scn.step][0]==='t'){const l=s.lines[Scn.step];Scn.log.push(['t',l[1],l[2]]);Scn.step++}if(Scn.step<s.lines.length){Scn.opts=shuf(s.lines[Scn.step][1].map((_,j)=>j));Scn.bad=[];Scn.hint=0;Scn.tap=false;Scn.fb=''}}
+function sceneAccept(text,tr,said,msg){const s=Scn.s;Scn.log.push(['y',text,tr]);Scn.last=`<div class="fb ok"><div><b>${esc(msg)}</b>${HL()}: „${esc(said)}“</div></div>`;Scn.step++;
+  if(Scn.step>=s.lines.length){const p=P();p.scenes[s.id]=1;dayDone(p);save(p);render();return}
+  nextThem();render()}
+async function sceneAns(j){const s=Scn.s,l=s.lines[Scn.step];if(j!==0){Scn.bad.push(j);Scn.miss++;render();return}
+  const o=l[1][0];Scn.log.push(['y',o[0],o[1]]);Scn.last='';Scn.step++;
+  if(Scn.step>=s.lines.length){const p=P();p.scenes[s.id]=1;dayDone(p);save(p);render();return}
+  nextThem();render();
+}
+
+/* ---------- Veiksmai ---------- */
+function curForm(){return{track:($('#nK [aria-pressed=true]')||{dataset:{v:'general'}}).dataset.v,name:$('#nN').value.trim(),color:($('#nC [aria-pressed=true]')||{}).dataset.v||PCOL[0],why:[...document.querySelectorAll('#nW [aria-pressed=true]')].map(b=>b.dataset.v),trip:{place:$('#nT').value.trim(),date:$('#nD').value},when:($('#nWh [aria-pressed=true]')||{dataset:{}}).dataset.v||'',goal:+(($('#nG [aria-pressed=true]')||{dataset:{v:4}}).dataset.v),pin:/^\d{4}$/.test($('#nP').value)?$('#nP').value:''}}
+function enter(id){S.cur=id;persist();go('home',{},true)}
+const A={
+  back,
+  home:()=>go('home',{},true),
+  switch:()=>{S.cur=null;persist();go('profiles',{},true)},
+  new:()=>go('new'),
+  pick:id=>{const p=S.profiles[id];if(p.pin)go('pin',{id,v:''});else enter(id)},
+  key:k=>{const a=V.a;if(k==='⌫')a.v=(a.v||'').slice(0,-1);else if((a.v||'').length<4)a.v=(a.v||'')+k;a.bad=false;
+    if(a.v.length===4){if(a.v===S.profiles[a.id].pin){enter(a.id);return}a.bad=true;a.v=''}render()},
+  color:(v,b)=>{b.parentNode.querySelectorAll('.cdot').forEach(x=>x.setAttribute('aria-pressed',x===b));},
+  chip:(v,b)=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'),
+  radio:(v,b)=>b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b)),
+  say:(v,b)=>say(b.dataset.t,{btn:b}),
+  slow:(v,b)=>say(b.dataset.t,{slow:true}),
+  day:()=>{const p=P(),pp=plan(p);if(pp.nw.length){go('learn',{list:pp.nw,i:0,then:{pool:pp.nw.concat(pp.due),mode:'day'}})}else if(pp.due.length)startQuiz(pp.due,'day')},
+  unit:u=>go('unit',{u}),
+  learnU:u=>go('learn',{list:ids(UI[u]),i:0,then:{pool:ids(UI[u]),mode:'unit',u,n:Math.min(10,UI[u].items.length)}}),
+  testU:u=>startQuiz(ids(UI[u]),'unit',u,Math.min(10,UI[u].items.length)),
+  lprev:()=>{V.a.i--;render()},
+  lnext:()=>{if(V.a.i<V.a.list.length-1){V.a.i++;render()}else{V={n:'ldone',a:V.a};render()}},
+  qstart:()=>{const t=V.a.then;V=stack.pop()||{n:'home',a:{}};startQuiz(t.pool,t.mode,t.u,t.n)},
+  ans:j=>{const q=Q.qs[Q.i];Q.ch=+j;answer(q.o[+j]===q.id)},
+  hint:()=>{const q=Q.qs[Q.i];q.hid=shuf(q.o.map((o,j)=>j).filter(j=>q.o[j]!==q.id)).slice(0,2);render()},
+  tpick:k=>{const q=Q.qs[Q.i];q.pk.push(+k);render()},
+  unpick:j=>{const q=Q.qs[Q.i];q.pk.splice(+j,1);render()},
+  treset:()=>{Q.qs[Q.i].pk=[];render()},
+  tcheck:()=>{const q=Q.qs[Q.i];answer(q.pk.map(k=>q.w[k]).join(' ')===IT[q.id].en)},
+  qnext:()=>{Q.heard=null;if(Q.i<Q.qs.length-1){Q.i++;Q.ans=false;render()}else finish()},
+  mic:v=>micStart(v),
+  qshow:()=>{Q.qs[Q.i].showEn=true;render()},
+  sayskip:()=>{const q=Q.qs[Q.i];Q.qs[Q.i]=mkQ(q.id,'lt2en');render()},
+  qskip:()=>answer(false),
+  shint:()=>{Scn.hint=(Scn.hint||0)+1;render()},
+  stap:()=>{Scn.tap=true;render()},
+  voiceset:v=>{const p=P();p.set.voice=v==='1';save(p);render()},
+  scene:id=>startScene(id),
+  sans:j=>sceneAns(+j),
+  passport:()=>go('passport'),
+  settings:()=>go('settings'),
+  z:v=>{const p=P();p.set.z=+v;save(p);render()},
+  slowset:v=>{const p=P();p.set.slow=v==='1';save(p);render()},
+  track:v=>{const p=P();p.track=v;save(p);toast('Kursas: '+TRACKS[v].t);render()},
+  goal:v=>{const p=P();p.goal=+v;save(p);render()},
+  trip:()=>{const p=P();p.trip={place:$('#sT').value.trim(),date:$('#sD').value};save(p);toast('Kelionė išsaugota')},
+  pinset:()=>{const v=$('#sP').value;if(!/^\d{4}$/.test(v)){toast('PIN – 4 skaitmenys');return}const p=P();p.pin=v;save(p);toast('PIN išsaugotas');render()},
+  pinoff:()=>{const p=P();p.pin='';save(p);toast('PIN pašalintas');render()},
+  copy:async()=>{const t=$('#bk2');try{await navigator.clipboard.writeText(t.value);toast('Nukopijuota!')}catch(e){t.select();toast('Pažymėta – nukopijuokite ranka')}},
+  del:async()=>{const p=P();if(!await ask(`Ar tikrai ištrinti ${p.name} profilį ir visą pažangą? To atšaukti nebus galima.`))return;S.profiles[p.id]={id:p.id,deleted:true,updated:Date.now(),created:p.created};S.cur=null;persist();push(p.id);go('profiles',{},true)},
+  restore:()=>go('restore'),
+  dorestore:async()=>{let p;try{p=JSON.parse(decodeURIComponent(escape(atob($('#rc').value.trim()))))}catch(e){}
+    if(!p||!p.id||!p.name||!p.items){toast('Kodas netinka. Patikrinkite, ar nukopijavote visą.');return}
+    const ex=S.profiles[p.id];if(ex&&!ex.deleted&&!await ask(`${ex.name} profilis jau yra. Pakeisti jį pažanga iš kodo?`))return;
+    p.set=Object.assign({z:1,slow:false},p.set);S.profiles[p.id]=p;save(p);toast('Pažanga atkurta!');enter(p.id)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b,e)}});
+document.addEventListener('submit',e=>{if(e.target.classList.contains('typed')){e.preventDefault();const v=e.target.t.value.trim();if(!v){e.target.t.focus();return}SRC='text';const f=EV[e.target.dataset.k];if(f)f(v);return}
+  if(e.target.id!=='np')return;e.preventDefault();const f=curForm();if(!f.name){toast('Įrašykite vardą');$('#nN').focus();return}const p=newProfile(f);S.profiles[p.id]=p;S.cur=p.id;save(p);go('welcome',{},true)});
+document.addEventListener('keydown',e=>{if(V.n==='pin'&&/^[0-9]$|^Backspace$/.test(e.key))A.key(e.key==='Backspace'?'⌫':e.key)});
+
+/* pradžia */
+if(P()&&!P().pin)V={n:'home',a:{}};else S.cur=null;
+render();
+}
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
