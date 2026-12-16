@@ -3596,7 +3596,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 46;
+const APP_V = 47;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -4713,6 +4713,7 @@ const D_CSS = `
 .sqp{display:flex;flex-direction:column;gap:0;border-color:var(--ink)}.sqp .sec{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line)}.sqp .sec:first-of-type{border-top:0}
 .sqp .sec h4{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.sqp .big{font-size:30px;font-weight:800;line-height:1}.sqp input[type=range]{width:100%;accent-color:var(--ink)}
 .sqp .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;align-self:flex-start}.sqp .seg button{all:unset;cursor:pointer;padding:6px 13px;border-radius:99px;font-size:13.5px;font-weight:600}.sqp .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.csseg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:2px;gap:2px}.csseg button{all:unset;cursor:pointer;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600}.csseg button[aria-pressed=true]{background:var(--ink);color:var(--card,#fff)}
 .sqp .days{display:flex;gap:4px;flex-wrap:wrap}.sqp .days button{all:unset;cursor:pointer;width:38px;text-align:center;padding:6px 0;border-radius:10px;border:1px solid var(--line);font-size:13px;font-weight:600}.sqp .days button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .sqp .nums{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}.sqp .nums input{width:64px}.sqp .sum{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
 .cvseg{display:inline-flex;align-self:flex-start;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}.cvseg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600}.cvseg button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -4914,6 +4915,7 @@ Object.assign(DICT.en, {
   sp_p_slow: 'Gentle', sp_p_norm: 'Normal', sp_p_fast: 'Faster', sp_when: 'When', sp_hours: 'Sending hours', sp_from_h: 'from', sp_to_h: 'to', sp_vil: '(Vilnius time)', sp_now: 'Start now', sp_later: 'Start later', sp_at: 'Start at',
   sp_sum: '{n} emails from {b}', sp_sum2: 'About {d} a day · done in about {k} working days', sp_sum1: 'All go out today if the hours allow', sp_sum_at: 'Starts {t}', sp_go: 'Start sending {n}', sp_go_conf: 'Sure? Start sending {n} emails', sp_test: 'Send me a test first',
   sp_days: 'Days', sp_dn: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], sq_plan: 'every {a}–{b} min · {f}:00–{t}:00 · up to {c} a day', sq_starts: 'starts {t}', c_send_now: 'Send now from {b}',
+  cs_title: 'Company email results', cs_d: '{n} days', cs_sent: 'Sent', cs_today: 'today {n}', cs_open: 'Opened', cs_open_sub: '{o} of {t} tracked', cs_opens: '{n} opens', cs_untracked: '{n} sent before tracking', cs_reply: 'Replied', cs_of: 'of {n} companies', cs_no: 'Said no', cs_bounce: 'Bounced', cs_signup: 'Trial / sign-up', cs_signup_sub: '{r} asked · {t} started · {p} paid', cs_fail: 'Send errors', cs_queue: 'In the queue', cs_funnel: 'From email to customer', cs_f_sent: 'Sent', cs_f_open: 'Opened', cs_f_reply: 'Replied', cs_f_signup: 'Trial or sign-up', cs_f_paid: 'Paying', cs_chart: 'Per day', cs_var: 'Simple vs tailored', cs_th_var: 'Version', cs_th_sent: 'Sent', cs_th_open: 'Opened', cs_th_rate: 'Open rate', cs_v_simple: 'Simple', cs_v_tailored: 'Tailored', cs_recent: 'Latest emails', cs_th_co: 'Company', cs_th_when: 'Sent', cs_th_opened: 'Opened', cs_th_result: 'Result', cs_r_reply: 'Replied', cs_r_no: 'Said no', cs_r_bounce: 'Bounced', cs_r_trial_request: 'Asked for trial', cs_r_trial: 'Trial started', cs_r_paid: 'Paying', cs_r_wait: 'No answer yet', cs_not_opened: 'not yet', cs_no_track: 'not tracked', cs_x_times: '{n}×', cs_none: 'No company emails sent yet. Results show up here as soon as the first one goes out.', cs_note: 'Opens are approximate: some mail apps load images by themselves (Apple Mail counts as opened), others block them. Replies and sign-ups are the reliable signals. Sign-ups are matched every 15 minutes.', cs_refresh: 'Refresh', cs_by_button: 'sent by hand', cs_by_queue: 'from the queue', cs_more: 'Show all {n}', cs_less: 'Show fewer',
   hub_title: 'Company emails', hub_counts: 'Drafts ready: {d} · in the queue: {q} · sent: {s} · trial or sign-up: {u}', hub_all: 'Send all drafts…', hub_pick: 'Choose companies…', hub_all_title: 'Send all company drafts', hub_warm: 'Mailbox warm-up', hub_warm_note: 'The warm-up keeps running on its own mailbox. Company emails go from the mailbox you choose below, with their own daily limit.', hub_open_seq: 'Open Auto emails', hub_agent: 'Agent suggestions', hub_boxes_note: 'Add the mailbox you want to send company emails from (a worxmax.com mailbox on Hostinger). Then choose it under “Send from”.', hub_w_hello: 'auto-replies to trials, not recommended', hub_w_warm: 'used by the warm-up',
   sq_btn: 'Send their drafts…', sq_title: 'Send the drafts of the chosen companies', sq_ready: '{n} emails will be sent', sq_none: 'None of the chosen companies has a draft that can be sent.', sq_checking: 'Checking the drafts…',
   sq_skip: 'Not sent:', sq_k_no_draft: 'no draft', sq_k_already: 'already in the queue', sq_k_blocked: 'not interested / do not contact / customer', sq_k_consent: 'needs consent (DE/PL)', sq_k_bad_email: 'no valid email', sq_k_empty: 'empty subject or text', sq_k_sent_before: 'this email was already sent',
@@ -4936,6 +4938,7 @@ Object.assign(DICT.lt, {
   sp_p_slow: 'Ramiai', sp_p_norm: 'Įprastai', sp_p_fast: 'Greičiau', sp_when: 'Kada', sp_hours: 'Siuntimo valandos', sp_from_h: 'nuo', sp_to_h: 'iki', sp_vil: '(Vilniaus laiku)', sp_now: 'Pradėti dabar', sp_later: 'Pradėti vėliau', sp_at: 'Pradžia',
   sp_sum: '{n} laiškai iš {b}', sp_sum2: 'Apie {d} per dieną · baigsis maždaug per {k} darbo d.', sp_sum1: 'Visi išeis šiandien, jei leis valandos', sp_sum_at: 'Pradžia {t}', sp_go: 'Pradėti siųsti {n}', sp_go_conf: 'Tikrai? Pradėti siųsti {n} laiškų', sp_test: 'Pirma atsiųsti man bandomąjį',
   sp_days: 'Dienos', sp_dn: ['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Št', 'Sk'], sq_plan: 'kas {a}–{b} min. · {f}:00–{t}:00 · iki {c} per dieną', sq_starts: 'pradžia {t}', c_send_now: 'Siųsti dabar iš {b}',
+  cs_title: 'Laiškų įmonėms rezultatai', cs_d: '{n} d.', cs_sent: 'Išsiųsta', cs_today: 'šiandien {n}', cs_open: 'Atidarė', cs_open_sub: '{o} iš {t} sekamų', cs_opens: 'atidarymų: {n}', cs_untracked: '{n} išsiųsta prieš sekimą', cs_reply: 'Atsakė', cs_of: 'iš {n} įmonių', cs_no: 'Atsisakė', cs_bounce: 'Nepristatyta', cs_signup: 'Bandymas / registracija', cs_signup_sub: 'paprašė {r} · pradėjo {t} · moka {p}', cs_fail: 'Siuntimo klaidos', cs_queue: 'Eilėje', cs_funnel: 'Nuo laiško iki kliento', cs_f_sent: 'Išsiųsta', cs_f_open: 'Atidarė', cs_f_reply: 'Atsakė', cs_f_signup: 'Bandymas ar registracija', cs_f_paid: 'Moka', cs_chart: 'Pagal dienas', cs_var: 'Paprastas ar pritaikytas', cs_th_var: 'Versija', cs_th_sent: 'Išsiųsta', cs_th_open: 'Atidarė', cs_th_rate: 'Atidarymo %', cs_v_simple: 'Paprastas', cs_v_tailored: 'Pritaikytas', cs_recent: 'Paskutiniai laiškai', cs_th_co: 'Įmonė', cs_th_when: 'Išsiųsta', cs_th_opened: 'Atidarė', cs_th_result: 'Rezultatas', cs_r_reply: 'Atsakė', cs_r_no: 'Atsisakė', cs_r_bounce: 'Nepristatyta', cs_r_trial_request: 'Paprašė bandymo', cs_r_trial: 'Pradėjo bandymą', cs_r_paid: 'Moka', cs_r_wait: 'Dar neatsakė', cs_not_opened: 'dar ne', cs_no_track: 'nesekta', cs_x_times: '{n}×', cs_none: 'Laiškų įmonėms dar neišsiųsta. Rezultatai atsiras čia, kai išeis pirmasis.', cs_note: 'Atidarymai apytiksliai: kai kurios pašto programos paveikslėlius užkrauna pačios (Apple Mail rodo kaip atidarytą), kitos blokuoja. Patikimiausi rodikliai — atsakymai ir registracijos. Registracijos tikrinamos kas 15 min.', cs_refresh: 'Atnaujinti', cs_by_button: 'išsiųsta rankiniu būdu', cs_by_queue: 'iš eilės', cs_more: 'Rodyti visus {n}', cs_less: 'Rodyti mažiau',
   hub_title: 'Laiškai įmonėms', hub_counts: 'Paruošta juodraščių: {d} · eilėje: {q} · išsiųsta: {s} · bandymas ar registracija: {u}', hub_all: 'Siųsti visus juodraščius…', hub_pick: 'Pasirinkti įmones…', hub_all_title: 'Siųsti visų įmonių juodraščius', hub_warm: 'Pašto įšildymas', hub_warm_note: 'Įšildymas toliau vyksta savo dėžutėje. Laiškai įmonėms siunčiami iš žemiau pasirinktos dėžutės, su savo dienos limitu.', hub_open_seq: 'Atidaryti Auto-laiškus', hub_agent: 'Agento pasiūlymai', hub_boxes_note: 'Pridėk dėžutę, iš kurios siųsi laiškus įmonėms (worxmax.com dėžutė Hostinger’yje). Tada pasirink ją ties „Siųsti iš“.', hub_w_hello: 'automatiškai atsako į bandymus, nerekomenduojama', hub_w_warm: 'naudoja įšildymas',
   sq_btn: 'Siųsti jų juodraščius…', sq_title: 'Siųsti pasirinktų įmonių juodraščius', sq_ready: 'Bus išsiųsta laiškų: {n}', sq_none: 'Nė viena pasirinkta įmonė neturi juodraščio, kurį galima siųsti.', sq_checking: 'Tikrinami juodraščiai…',
   sq_skip: 'Nebus siunčiama:', sq_k_no_draft: 'nėra juodraščio', sq_k_already: 'jau eilėje', sq_k_blocked: 'nesidomi / nekontaktuoti / klientas', sq_k_consent: 'reikia sutikimo (DE/PL)', sq_k_bad_email: 'nėra tinkamo el. pašto', sq_k_empty: 'tuščia tema ar tekstas', sq_k_sent_before: 'šis laiškas jau išsiųstas',
@@ -5041,11 +5044,80 @@ function sqHubHTML() {
   return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">${icon('email', 16)} ${esc(t('hub_title'))}</h3>
     <p style="margin:0;font-size:13.5px">${SQ.fac ? esc(t('hub_counts', { d: n(m.draft), q: n(m.queued), s: n(m.sent), u: n(m.signup) })) : '<span class="spin"></span>'}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-sq="openall"${m.draft ? '' : ' disabled'}>${icon('send', 15)}${esc(t('hub_all'))}</button><button type="button" class="btn sm" data-sq="pick">${esc(t('hub_pick'))}</button></div></div>
-  ${sqPanelHTML('all')}${sqStatusHTML()}
+  ${sqPanelHTML('all')}${sqStatusHTML()}${csStatsHTML()}
   ${Q.loaded ? qBoxesHTML().replace('</h3>', `</h3><p class="muted" style="font-size:12.5px;margin:0">${esc(t('hub_boxes_note'))}</p>`) : ''}
   <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${icon('spark', 16)} ${esc(t('hub_warm'))}</h3><button type="button" class="link" data-lact="tab" data-tab="seq">${esc(t('hub_open_seq'))}</button></div>
     ${Q.loaded ? camps || `<p class="muted">${esc(t('q_none'))}</p>` : '<span class="spin"></span>'}<p class="muted" style="font-size:12.5px;margin:0">${esc(t('hub_warm_note'))}</p></div>`;
 }
+/* company email results (Outreach): sent, opened, replied, said no, bounced, trial / sign-up, per day, latest emails */
+const CS = { st: null, days: +LS.get('csdays', 14) || 14, at: 0, busy: false, all: false };
+async function csLoad(force) {
+  if (CS.busy || (!force && CS.st && Date.now() - CS.at < 60000)) return; CS.busy = true;
+  try { CS.st = await cRpc('lc_crm_stats', { p_days: CS.days, p_mailbox: null }); CS.at = Date.now(); } catch { CS.st = CS.st || false; }
+  finally { CS.busy = false; if (S.view === 'launch' && L.tab === 'leads') renderMain(); }
+}
+function csStatsHTML() {
+  if (!CS.busy && (CS.st == null || Date.now() - CS.at > 60000)) setTimeout(() => csLoad(), 0);
+  const st = CS.st, N = v => Number(v || 0).toLocaleString(loc()), pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
+  const head = `<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">${icon('list', 16)} ${esc(t('cs_title'))}</h3>
+    <span class="row" style="gap:6px;align-items:center"><span class="csseg">${[7, 14, 30, 90].map(d => `<button type="button" data-cs="days" data-v="${d}" aria-pressed="${CS.days === d}">${esc(t('cs_d', { n: d }))}</button>`).join('')}</span>
+    <button type="button" class="btn sm" data-cs="refresh" title="${esc(t('cs_refresh'))}"${CS.busy ? ' disabled' : ''}>↻</button></span></div>`;
+  if (!st) return `<div class="card" style="display:flex;flex-direction:column;gap:12px">${head}${st === false ? `<p class="muted" style="margin:0">${esc(t('l_err'))}</p>` : '<span class="spin"></span>'}</div>`;
+  if (!st.sent && !st.failed) return `<div class="card" style="display:flex;flex-direction:column;gap:12px">${head}<p class="muted" style="margin:0">${esc(t('cs_none'))}</p></div>`;
+  const signup = (st.trial_request || 0) + (st.trial || 0) + (st.paid || 0), cos = st.companies || 0;
+  const tile = (k, big, sub, color) => `<div class="ckpi" style="cursor:default"><span>${esc(t(k))}</span><b${color ? ` style="color:${color}"` : ''}>${big}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const tiles = [
+    tile('cs_sent', N(st.sent), t('cs_today', { n: N(st.sent_today) })),
+    tile('cs_open', pct(st.opened, st.tracked), [t('cs_open_sub', { o: N(st.opened), t: N(st.tracked) }), t('cs_opens', { n: N(st.opens) }), st.sent > st.tracked ? t('cs_untracked', { n: N(st.sent - st.tracked) }) : ''].filter(Boolean).join(' · '), st.opened ? 'var(--accent, #7c5cff)' : ''),
+    tile('cs_reply', pct(st.replied, cos), `${N(st.replied)} ${t('cs_of', { n: N(cos) })}`, st.replied ? 'var(--ok, #1a7f37)' : ''),
+    tile('cs_signup', N(signup), t('cs_signup_sub', { r: N(st.trial_request), t: N(st.trial), p: N(st.paid) }), signup ? 'var(--ok, #1a7f37)' : ''),
+    tile('cs_no', pct(st.said_no, cos), N(st.said_no)),
+    tile('cs_bounce', pct(st.bounced, cos), N(st.bounced), st.bounced / Math.max(1, cos) > 0.03 ? 'var(--bad)' : ''),
+    tile('cs_fail', N(st.failed), '', st.failed ? 'var(--bad)' : ''),
+    tile('cs_queue', N(st.queued), ''),
+  ].join('');
+  // funnel: each step as a bar, width relative to sent
+  const steps = [['cs_f_sent', st.sent, 'var(--ink)'], ['cs_f_open', st.opened, 'var(--accent, #7c5cff)'], ['cs_f_reply', st.replied, 'var(--ok, #1a7f37)'], ['cs_f_signup', signup, '#d4a017'], ['cs_f_paid', st.paid, '#c2410c']];
+  const funnel = `<div style="display:flex;flex-direction:column;gap:6px">${steps.map(([k, v, c]) => `<div style="display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:13px">
+      <span>${esc(t(k))}</span><span style="background:var(--line);border-radius:6px;height:14px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(v ? 1.5 : 0, (v || 0) / Math.max(1, st.sent) * 100)}%;background:${c};border-radius:6px"></i></span>
+      <b style="text-align:right">${N(v)} <span class="muted" style="font-weight:400;font-size:12px">${k === 'cs_f_sent' ? '' : k === 'cs_f_open' ? pct(v, st.tracked) : pct(v, st.sent)}</span></b></div>`).join('')}</div>`;
+  const days = st.days || [], max = Math.max(1, ...days.map(d => Math.max(d.sent, d.opened)));
+  const bar = (v, col, lbl) => `<span title="${esc(lbl + ': ' + v)}" style="width:9px;border-radius:3px 3px 0 0;background:${col};height:${Math.max(v ? 3 : 0, Math.round(v / max * 96))}px"></span>`;
+  const chart = `<div style="display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px;border-bottom:1px solid var(--line);overflow-x:auto">${days.map(d => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:${days.length > 31 ? 14 : 26}px" title="${esc(d.d + ' · ' + t('cs_f_sent') + ' ' + d.sent + ' · ' + t('cs_f_open') + ' ' + d.opened + ' · ' + t('cs_f_reply') + ' ' + d.replied)}">
+      <div style="display:flex;align-items:flex-end;gap:2px;height:100px">${bar(d.sent, 'var(--ink)', t('cs_f_sent'))}${bar(d.opened, 'var(--accent, #7c5cff)', t('cs_f_open'))}${bar(d.replied, 'var(--ok, #1a7f37)', t('cs_f_reply'))}</div>
+      <span class="muted" style="font-size:10.5px">${days.length > 31 && +String(d.d).slice(8, 10) % 5 ? '&nbsp;' : esc(String(d.d).slice(8, 10))}</span></div>`).join('')}</div>
+    <div class="row muted" style="gap:14px;font-size:12px;flex-wrap:wrap">${[['var(--ink)', 'cs_f_sent'], ['var(--accent, #7c5cff)', 'cs_f_open'], ['var(--ok, #1a7f37)', 'cs_f_reply']].map(([c, k]) => `<span style="display:inline-flex;gap:5px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:${c};display:inline-block"></i>${esc(t(k))}</span>`).join('')}</div>`;
+  const vs = Object.entries(st.variants || {});
+  const vtbl = vs.length > 1 ? `<b style="font-size:13px">${esc(t('cs_var'))}</b><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr class="muted" style="text-align:left"><th style="padding:4px 0">${esc(t('cs_th_var'))}</th><th>${esc(t('cs_th_sent'))}</th><th>${esc(t('cs_th_open'))}</th><th>${esc(t('cs_th_rate'))}</th></tr></thead>
+      <tbody>${vs.map(([k, x]) => `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${esc(t('cs_v_' + k) || k)}</td><td>${N(x.sent)}</td><td>${N(x.opened)}</td><td>${pct(x.opened, x.tracked)}</td></tr>`).join('')}</tbody></table>` : '';
+  const res = r => { const ib = String(r.inbox || '').split(',').filter(Boolean); const out = [];
+    if (r.funnel) out.push(`<span class="lpill st-done">🎯 ${esc(t('cs_r_' + r.funnel))}</span>`);
+    if (ib.includes('reply')) out.push(`<span class="lpill st-done">${esc(t('cs_r_reply'))}</span>`);
+    if (ib.includes('no')) out.push(`<span class="lpill late">${esc(t('cs_r_no'))}</span>`);
+    if (ib.includes('bounce')) out.push(`<span class="lpill late">${esc(t('cs_r_bounce'))}</span>`);
+    return out.join(' ') || `<span class="muted">${esc(t('cs_r_wait'))}</span>`; };
+  const rows = arr(st.recent), shown = CS.all ? rows : rows.slice(0, 12);
+  const recent = rows.length ? `<b style="font-size:13px">${esc(t('cs_recent'))}</b><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr class="muted" style="text-align:left"><th style="padding:4px 0">${esc(t('cs_th_co'))}</th><th>${esc(t('cs_th_when'))}</th><th>${esc(t('cs_th_opened'))}</th><th>${esc(t('cs_th_result'))}</th></tr></thead>
+      <tbody>${shown.map(r => `<tr style="border-top:1px solid var(--line);cursor:pointer" data-cs="co" data-id="${esc(r.company_id)}" title="${esc(r.subject || '')}">
+        <td style="padding:6px 8px 6px 0"><b>${esc(r.name || '—')}</b><div class="muted" style="font-size:11.5px">${esc(r.to_email || '')} · ${esc(t('cs_v_' + r.variant) || r.variant)}${r.how === 'button' ? ' · ' + esc(t('cs_by_button')) : ''}</div></td>
+        <td style="white-space:nowrap;padding-right:8px">${esc(qWhen(r.sent_at))}</td>
+        <td style="white-space:nowrap;padding-right:8px">${r.opened_at ? `<span style="color:var(--accent, #7c5cff);font-weight:600">✓ ${esc(qWhen(r.opened_at))}</span>${r.opens > 1 ? ` <span class="muted">${esc(t('cs_x_times', { n: r.opens }))}</span>` : ''}` : `<span class="muted">${esc(t(r.tracked ? 'cs_not_opened' : 'cs_no_track'))}</span>`}</td>
+        <td>${res(r)}</td></tr>`).join('')}</tbody></table></div>${rows.length > 12 ? `<button type="button" class="link" data-cs="more">${esc(CS.all ? t('cs_less') : t('cs_more', { n: rows.length }))}</button>` : ''}` : '';
+  return `<div class="card" style="display:flex;flex-direction:column;gap:12px">${head}<div class="ckpis">${tiles}</div>
+    <b style="font-size:13px">${esc(t('cs_funnel'))}</b>${funnel}<b style="font-size:13px">${esc(t('cs_chart'))}</b>${chart}${vtbl}${recent}
+    <p class="muted" style="font-size:12px;margin:0">${esc(t('cs_note'))}</p></div>`;
+}
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-cs]'); if (!el) return;
+  const a = el.dataset.cs;
+  if (a === 'days') { CS.days = +el.dataset.v; LS.set('csdays', CS.days); CS.st = null; renderMain(); csLoad(true); }
+  else if (a === 'refresh') { renderMain(); csLoad(true); }
+  else if (a === 'more') { CS.all = !CS.all; renderMain(); }
+  else if (a === 'co') {
+    const id = el.dataset.id; if (!id) return;
+    try { const [co] = await cApi('GET', 'launch_companies?id=eq.' + encodeURIComponent(id)); if (!co) return; C.cur = co; C.sel = id; C.found = null; L.tab = 'crm'; LS.set('ltab', L.tab); renderMain(); if (!C.msgs[id]) cLoadMsgs(id); scrollTo(0, 0); } catch { toast(t('l_err')); }
+  }
+});
 function sqMsgFilterHTML() {
   const m = (C.facets || {}).msgs || {}, cur = C.f.msg || '';
   const chip = (v, label, n) => `<button type="button" class="chip" data-sq="fmsg" data-v="${v}" aria-pressed="${cur === v}">${esc(t(label))}${n != null ? ` <span class="lpill" style="padding:0 6px">${Number(n).toLocaleString(loc())}</span>` : ''}</button>`;
