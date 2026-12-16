@@ -3597,7 +3597,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 48;
+const APP_V = 49;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3717,6 +3717,13 @@ ${base}`;
 }
 /* ---------- ChatGPT queue: one click per image, the image comes back by itself ---------- */
 /* ===== ChatGPT text hand-off (user copies & pastes; nothing automated inside ChatGPT) ===== */
+// Opens ChatGPT in a NEW tab (never a named window: some embedded browsers load a named target in the app's own tab and LAUNCH disappears).
+function openGpt(win, fresh, text) {
+  if (!fresh && win && !win.closed) { try { win.focus(); } catch {} return win; }
+  const url = text.length <= 1900 ? 'https://chatgpt.com/?q=' + encodeURIComponent(text) : 'https://chatgpt.com/';
+  let w = null; try { w = window.open(url, '_blank'); if (w) w.focus(); } catch {}
+  return w;
+}
 const TH = { cur: null, win: null, sent: false };
 function thLooksDone(txt, json) { const x = String(txt || '').trim(); if (x.length < 20) return false; if (!json) return true; try { JSON.parse(x.replace(/^```(?:json)?\s*|\s*```$/g, '')); return true; } catch {} return !!salvageJSON(x); }
 function textHandoff(prompt, { json, signal, images } = {}) {
@@ -3741,7 +3748,7 @@ async function thSend() {
   toast(t(ok ? 'th_copied' : 'th_nocopy'));
   if (!ok) { const box = document.getElementById('th-task'); if (box) { box.open = true; const ta = box.querySelector('textarea'); if (ta) { ta.focus(); ta.select(); } } }
   const fresh = !TH.win || TH.win.closed;
-  try { TH.win = window.open(fresh ? (c.full.length <= 1900 ? 'https://chatgpt.com/?q=' + encodeURIComponent(c.full) : 'https://chatgpt.com/') : '', 'rs_chatgpt_text'); if (TH.win) TH.win.focus(); } catch {}
+  TH.win = openGpt(TH.win, fresh, c.full);
   TH.sent = true; thRender();
 }
 function thUse(txt) {
@@ -3777,7 +3784,7 @@ async function gqSend() {
   try { await navigator.clipboard.writeText(pr); } catch {}
   e.it.gptWait = true; persist(e.c);
   const fresh = !GQ.win || GQ.win.closed;
-  try { GQ.win = window.open(fresh ? (pr.length <= 1900 ? 'https://chatgpt.com/?q=' + encodeURIComponent(pr) : 'https://chatgpt.com/') : '', 'rs_chatgpt'); if (GQ.win) GQ.win.focus(); } catch {}
+  GQ.win = openGpt(GQ.win, fresh, pr);
   GQ.sent = true; GQ.n0++; gqRender();
 }
 async function gqGot(file) {
