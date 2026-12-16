@@ -446,6 +446,9 @@ en:{
   gkey:'Gemini API key', ckey:'Claude API key', get_key:'Get a key', key_note:'Keys are stored only in this browser on this computer.',
   tmodel:'Text model', imodel:'Image model', cmodel:'Claude model', auto:'Automatic', engine:'Images', eng_art:'Illustrations (drawn by the AI)', eng_photo:'AI photos (image model)',
   eng_photo_hint:'AI photos use the image model chosen above. If it asks for billing, the illustrations still work for free.',
+  iprov_chatgpt:'ChatGPT (your plan, no extra cost)', iprov_chatgpt_note:'The app writes the full image prompt and opens ChatGPT with it. When ChatGPT has drawn the image, copy it (right-click → Copy image) and paste it back here with Ctrl+V, or drag it in. Nothing is billed on top of your ChatGPT plan.',
+  gpt_make:'Create in ChatGPT', gpt_wait:'Waiting for the ChatGPT image', gpt_hint:'When ChatGPT has drawn it, copy the image and press Ctrl+V here (or drag it onto the preview).', gpt_copied:'Prompt copied. If ChatGPT didn’t start, paste it there with Ctrl+V.', gpt_added:'Image from ChatGPT added.',
+  free_only:'Use only free Gemini text models', free_only_note:'Leaves out paid-only models such as Pro. To be sure nothing is ever billed, use a Gemini key from a Google project without billing.',
   img_h:'Image model', iprov:'Draws the images', iprov_gemini:'Google Gemini (Nano Banana)', iprov_openai:'OpenAI (GPT Image)', iprov_gemini_note:'Uses the Gemini key above.', okey:'OpenAI API key', oiq_pro:'Best – high quality (slower, costs more)', oiq_fast:'Fast – medium quality', oa_note:'This needs an OpenAI API key with billing set up at platform.openai.com. A ChatGPT Plus subscription does not include API use. OpenAI bills each image separately, and may ask you to verify your organization before its image models work.', test_oa_ok:'Connected. Image model: {m}', err_oa_verify:'OpenAI asks you to verify your organization before using its image models. Verify it in your OpenAI platform settings, then try again.', err_oa_billing:'OpenAI says this account has no credit. Add billing at platform.openai.com.', err_oa_noimg:'This OpenAI key has no image models available.',
   test:'Test connection', testing:'Testing…', test_ok:'Connected. Text model: {m}', data:'Your data', data_note:'Everything is saved in this browser and synced to your account, so it shows up wherever you sign in. A backup file is still handy now and then.', sync_err:'Could not sync with the server — your work is saved in this browser and will sync when the connection is back.',
   export:'Export backup', import:'Import backup', imported:'Backup imported', ai_photo:'AI photo',
@@ -550,6 +553,9 @@ lt:{
   gkey:'Gemini API raktas', ckey:'Claude API raktas', get_key:'Gauti raktą', key_note:'Raktai saugomi tik šioje naršyklėje, šiame kompiuteryje.',
   tmodel:'Teksto modelis', imodel:'Vaizdų modelis', cmodel:'Claude modelis', auto:'Automatiškai', engine:'Vaizdai', eng_art:'Iliustracijos (piešia AI)', eng_photo:'AI nuotraukos (vaizdų modelis)',
   eng_photo_hint:'AI nuotraukoms naudojamas aukščiau pasirinktas vaizdų modelis. Jei jis paprašys mokėjimo, iliustracijos vis tiek veiks nemokamai.',
+  iprov_chatgpt:'ChatGPT (jūsų planas, be papildomų išlaidų)', iprov_chatgpt_note:'Programa parašo visą vaizdo užklausą ir atidaro ChatGPT su ja. Kai ChatGPT nupiešia vaizdą, nukopijuokite jį (dešinys pelės klavišas → Kopijuoti vaizdą) ir įklijuokite čia su Ctrl+V arba nutempkite. Papildomai nemokama – naudojamas jūsų ChatGPT planas.',
+  gpt_make:'Sukurti su ChatGPT', gpt_wait:'Laukiama ChatGPT vaizdo', gpt_hint:'Kai ChatGPT nupieš, nukopijuokite vaizdą ir paspauskite Ctrl+V čia (arba nutempkite ant peržiūros).', gpt_copied:'Užklausa nukopijuota. Jei ChatGPT nepradėjo, įklijuokite ją ten su Ctrl+V.', gpt_added:'ChatGPT vaizdas pridėtas.',
+  free_only:'Naudoti tik nemokamus Gemini teksto modelius', free_only_note:'Praleidžiami tik mokami modeliai, pvz. Pro. Kad niekada nieko nebūtų apmokestinta, naudokite Gemini raktą iš Google projekto be atsiskaitymo (billing).',
   img_h:'Vaizdų modelis', iprov:'Vaizdus piešia', iprov_gemini:'Google Gemini (Nano Banana)', iprov_openai:'OpenAI (GPT Image)', iprov_gemini_note:'Naudojamas aukščiau esantis Gemini raktas.', okey:'OpenAI API raktas', oiq_pro:'Geriausia – aukšta kokybė (lėčiau, brangiau)', oiq_fast:'Greita – vidutinė kokybė', oa_note:'Reikia OpenAI API rakto su įjungtu mokėjimu platform.openai.com. ChatGPT Plus prenumerata API naudojimo neapima. OpenAI apmokestina kiekvieną vaizdą atskirai ir prieš naudojant vaizdų modelius gali paprašyti patvirtinti organizaciją.', test_oa_ok:'Prisijungta. Vaizdų modelis: {m}', err_oa_verify:'OpenAI prašo patvirtinti organizaciją prieš naudojant vaizdų modelius. Patvirtinkite ją OpenAI platformos nustatymuose ir bandykite dar kartą.', err_oa_billing:'OpenAI paskyroje nėra kredito. Įjunkite mokėjimą platform.openai.com.', err_oa_noimg:'Šiam OpenAI raktui vaizdų modeliai nepasiekiami.',
   test:'Tikrinti ryšį', testing:'Tikrinama…', test_ok:'Prisijungta. Teksto modelis: {m}', data:'Jūsų duomenys', data_note:'Viskas saugoma šioje naršyklėje ir sinchronizuojama su jūsų paskyra, todėl matosi visur, kur prisijungiate. Atsarginę kopiją vis tiek verta kartais pasidaryti.', sync_err:'Nepavyko sinchronizuoti su serveriu — darbas išsaugotas šioje naršyklėje ir susisinchronizuos, kai atsiras ryšys.',
   export:'Eksportuoti kopiją', import:'Importuoti kopiją', imported:'Kopija importuota', ai_photo:'AI nuotrauka',
@@ -882,8 +888,8 @@ const CLAUDE_MODELS = [['claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['claude-haik
 const AI = {
   get cfg() {
     const gkey = LS.get('gkey', '') || (SRV.ok && SRV.has.gemini ? 'server' : ''), okey = LS.get('okey', '') || (SRV.ok && SRV.has.openai ? 'server' : '');
-    const iprov = LS.get('iprov', 'gemini') === 'openai' ? 'openai' : 'gemini', img = iprov === 'openai' ? !!okey : !!gkey; // img: can complete designs / AI photos be drawn
-    return { prov: LS.get('prov', 'gemini'), gkey, ckey: LS.get('ckey', '') || (SRV.ok && SRV.has.claude ? 'server' : ''), okey, iprov, img, omodel: LS.get('omodel', ''), tmodel: LS.get('tmodel', ''), imodel: LS.get('imodel', ''), cmodel: LS.get('cmodel', 'claude-sonnet-5-5'), engine: LS.get('engine', img ? 'photo' : 'art'), iq: LS.get('iq', 'pro') };
+    const ip0 = LS.get('iprov', 'chatgpt'), iprov = ['openai', 'gemini'].includes(ip0) ? ip0 : 'chatgpt', img = iprov === 'openai' ? !!okey : iprov === 'gemini' ? !!gkey : false; // img: complete designs / AI photos are drawn automatically (paid APIs); chatgpt = hand-off to the user's ChatGPT plan
+    return { handoff: iprov === 'chatgpt', freeOnly: LS.get('freeonly', true) !== false, prov: LS.get('prov', 'gemini'), gkey, ckey: LS.get('ckey', '') || (SRV.ok && SRV.has.claude ? 'server' : ''), okey, iprov, img, omodel: LS.get('omodel', ''), tmodel: LS.get('tmodel', ''), imodel: LS.get('imodel', ''), cmodel: LS.get('cmodel', 'claude-sonnet-5-5'), engine: LS.get('engine', img ? 'photo' : 'art'), iq: LS.get('iq', 'pro') };
   },
   ready() { const c = this.cfg; return c.prov === 'claude' ? !!c.ckey : !!c.gkey; }
 };
@@ -993,7 +999,9 @@ async function listGeminiModels(key) {
   if (!r.ok) throw httpErr(r.status, d.error && d.error.message);
   return arr(d.models).filter(m => arr(m.supportedGenerationMethods).includes('generateContent')).map(m => String(m.name).replace(/^models\//, ''));
 }
+const PAID_TEXT = /(^|-)pro\b|-pro-|argon|carbon|neon|ultra|deep-?think/i;
 function bestModel(list, kind) {
+  if (kind === 'text' && LS.get('freeonly', true) !== false) { list = list.filter(x => !PAID_TEXT.test(x)); const h = list.filter(x => /hydrogen/.test(x) && !/image|tts|audio|live|embed/.test(x)).sort().reverse()[0]; if (h) return h; }
   if (kind === 'imagepro') { const m = list.filter(x => /^gemini-3[.\d]*-pro-image/.test(x)).sort().reverse()[0]; return m || (list.length ? bestModel(list, 'image') : 'gemini-3-pro-image-preview'); }
   const pref = kind === 'image'
     ? [/^gemini-3[.\d]*-flash-image/, /^gemini-3.*image/, /^gemini-2\.5-flash-image$/, /flash-image/, /image/]
@@ -1968,7 +1976,7 @@ const capText = (type, it) => type === 'social' ? (it.caption || '') + (arr(it.h
 const postFmt = it => it.format === 'reel' ? 'st' : 'pt';
 function paintCanvas(cv) { const e = S.idx.get(cv.dataset.item); if (!e) return; paintAd(cv, visAd(e.c.type, e.it), brandOf(e.c), cv.dataset.fk || 'pt', Math.min(1, (+cv.dataset.sc || 1) * Math.min(2, window.devicePixelRatio || 1))); }
 function paintVisible(root = document) { $$('canvas[data-item]', root).forEach(paintCanvas); }
-const ovHTML = it => it && it._drawing ? `<span><i class="dot"></i>${esc(t('drawing'))}</span>` : '';
+const ovHTML = it => it && it._drawing ? `<span><i class="dot"></i>${esc(t('drawing'))}</span>` : it && it.gptWait && !it.gen ? `<span>${esc(t('gpt_wait'))}</span>` : '';
 function visCanvas(id, fk, sc, label) {
   const e = S.idx.get(id), F = FORMATS[fk];
   return `<canvas data-item="${esc(id)}" data-fk="${fk}" data-sc="${sc}" width="${Math.round(F.w * sc)}" height="${Math.round(F.h * sc)}" aria-label="${esc(label || '')}"></canvas><span class="ov" data-ov="${esc(id)}">${ovHTML(e && e.it)}</span>`;
@@ -1978,7 +1986,7 @@ function repaintItem(id) {
   $$(`canvas[data-item="${id}"]`).forEach(paintCanvas);
   $$(`[data-ov="${id}"]`).forEach(o => o.innerHTML = ovHTML(e.it));
   const pk = $('#pick-' + id); if (pk) pk.innerHTML = picksHTML(e.it, brandOf(e.c));
-  const hn = $('#hint-' + id); if (hn) hn.textContent = e.it.artErr && !e.it._drawing ? t('art_fail') : t(e.it.full ? 'raw_hint' : 'pic_hint');
+  const hn = $('#hint-' + id); if (hn) hn.textContent = AI.cfg.handoff && (e.it.full || e.it.gptWait) ? t('gpt_hint') : e.it.artErr && !e.it._drawing ? t('art_fail') : t(e.it.full ? 'raw_hint' : 'pic_hint');
 }
 
 /* ================= illustrations ================= */
@@ -2129,6 +2137,7 @@ async function drawArt(id) {
   const e = S.idx.get(id); if (!e) return;
   const b = brandOf(e.c), c = AI.cfg, it = e.it, aspect = it.aspect || '4:5';
   try {
+    if (it.full && c.handoff && !it.gen) { it.gptWait = true; it.pic = 'none'; if (it.layout === 'raw') it.layout = isProductBrand(b) ? 'ui' : 'card'; return; }
     if (it.full) {
       if (!c.img) throw { code: 'no_key' };
       const shots = arr(b.photos), useShot = isProductBrand(b) && shots.length;
@@ -2155,7 +2164,7 @@ async function drawArt(id) {
 /* ================= generation ================= */
 function defBrief(type) {
   const s = LS.get('brief_' + type, {});
-  return { type, offer: '', notes: '', lang: '', goal: s.goal || 'sales', channel: CHANNELS[type].includes(s.channel) ? s.channel : CHANNELS[type][0], count: COUNTS[type].includes(+s.count) ? +s.count : DEF_COUNT[type], plan: s.plan !== false, planStart: ymd(addDays(new Date(), 1)), every: s.every || '2', time: s.time || '12:30', platforms: arr(s.platforms).length ? s.platforms.slice() : ['ig', 'fb'], mode: isProductBrand(curBrand()) ? (s.pmode || 'product') : ((s.mode || (AI.cfg.img ? 'full' : 'layout')) === 'full' ? 'full' : 'layout'), style: LS.get('artstyle', 'auto'), refs: [] };
+  return { type, offer: '', notes: '', lang: '', goal: s.goal || 'sales', channel: CHANNELS[type].includes(s.channel) ? s.channel : CHANNELS[type][0], count: COUNTS[type].includes(+s.count) ? +s.count : DEF_COUNT[type], plan: s.plan !== false, planStart: ymd(addDays(new Date(), 1)), every: s.every || '2', time: s.time || '12:30', platforms: arr(s.platforms).length ? s.platforms.slice() : ['ig', 'fb'], mode: isProductBrand(curBrand()) ? (s.pmode || 'product') : ((s.mode || (AI.cfg.img || AI.cfg.handoff ? 'full' : 'layout')) === 'full' ? 'full' : 'layout'), style: LS.get('artstyle', 'auto'), refs: [] };
 }
 function planPosts(list, br) {
   list.forEach(p => { p.time = br.time || '12:30'; p.channels = arr(br.platforms).slice(); });
@@ -2795,8 +2804,8 @@ function itemModal(id) {
       ${igPreview(it, c, b, id, fk)}
       <span class="fmt">${F.w} × ${F.h} · ${F.ratio} ${esc(F.name)}</span></div>`;
   const imageSec = `<div class="edsec"><span class="lbl">${esc(t('image'))}</span><div class="picks" id="pick-${esc(id)}">${picksHTML(it, b)}</div>
-      <div class="row"><button type="button" class="btn sm" data-act="redraw" data-id="${esc(id)}">${icon('refresh', 15)}${esc(t('redraw'))}</button></div>
-      <span class="muted" style="font-size:13px" id="hint-${esc(id)}">${esc(it.artErr && !it._drawing ? t('art_fail') : t(it.full ? 'raw_hint' : 'pic_hint'))}</span></div>`;
+      <div class="row">${AI.cfg.handoff ? `<button type="button" class="cta sm" data-act="gptmake" data-id="${esc(id)}">${icon('spark', 15)}${esc(t('gpt_make'))}</button>` : ''}<button type="button" class="btn sm" data-act="redraw" data-id="${esc(id)}">${icon('refresh', 15)}${esc(t('redraw'))}</button></div>
+      <span class="muted" style="font-size:13px" id="hint-${esc(id)}">${esc(AI.cfg.handoff && (it.full || it.gptWait) ? t('gpt_hint') : it.artErr && !it._drawing ? t('art_fail') : t(it.full ? 'raw_hint' : 'pic_hint'))}</span></div>`;
   let side;
   if (type === 'ads') {
     side = `<div class="edsec">${it.angle ? `<span class="tag">${esc(it.angle)}</span>` : ''}
@@ -2852,14 +2861,15 @@ function settingsBody() {
       ${c.prov === 'claude' ? `<div class="field"><label class="lbl" for="set-ckey">${esc(t('ckey'))} · <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">${esc(t('get_key'))}</a></label><input type="password" id="set-ckey" data-set="ckey" value="${esc(LS.get('ckey', ''))}" placeholder="${SRV.ok && SRV.has.claude ? esc(t('key_on_srv')) : ''}" autocomplete="off" spellcheck="false"></div>
         <div class="field"><label class="lbl" for="set-cmodel">${esc(t('cmodel'))}</label><select id="set-cmodel" data-set="cmodel">${CLAUDE_MODELS.map(([v, l]) => opt(v, l, c.cmodel)).join('')}</select></div>` : ''}
       <div class="row"><button type="button" class="btn sm" data-act="testai">${esc(t('test'))}</button><span class="muted" id="testOut" style="font-size:13px"></span></div>
+      <label class="check"><input type="checkbox" data-act="freeonly" ${c.freeOnly ? 'checked' : ''}>${esc(t('free_only'))}</label><p class="muted" style="font-size:12.5px">${esc(t('free_only_note'))}</p>
       <p class="muted" style="font-size:12.5px">${esc(t('key_note'))}</p></div>
     <div class="plan"><h3>${esc(t('img_h'))}</h3>
-      <div class="field"><span class="lbl">${esc(t('iprov'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="iprov" data-p="gemini" aria-pressed="${c.iprov === 'gemini'}">${esc(t('iprov_gemini'))}</button><button type="button" class="chip" data-act="iprov" data-p="openai" aria-pressed="${c.iprov === 'openai'}">${esc(t('iprov_openai'))}</button></div></div>
+      <div class="field"><span class="lbl">${esc(t('iprov'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="iprov" data-p="chatgpt" aria-pressed="${c.iprov === 'chatgpt'}">${esc(t('iprov_chatgpt'))}</button><button type="button" class="chip" data-act="iprov" data-p="gemini" aria-pressed="${c.iprov === 'gemini'}">${esc(t('iprov_gemini'))}</button><button type="button" class="chip" data-act="iprov" data-p="openai" aria-pressed="${c.iprov === 'openai'}">${esc(t('iprov_openai'))}</button></div></div>
       ${c.iprov === 'openai' ? `<div class="field"><label class="lbl" for="set-okey">${esc(t('okey'))} · <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">${esc(t('get_key'))}</a></label><input type="password" id="set-okey" data-set="okey" value="${esc(LS.get('okey', ''))}" placeholder="${SRV.ok && SRV.has.openai ? esc(t('key_on_srv')) : ''}" autocomplete="off" spellcheck="false"></div>
       <div class="grid2"><div class="field"><label class="lbl" for="set-omodel">${esc(t('imodel'))}</label><select id="set-omodel" data-set="omodel">${opt('', t('auto') + ' (' + bestOpenAIModel(om, c.iq === 'fast') + ')', c.omodel)}${om.map(m => opt(m, m, c.omodel)).join('')}</select></div>
         <div class="field"><label class="lbl" for="set-oiq">${esc(t('iq'))}</label><select id="set-oiq" data-set="iq">${opt('pro', t('oiq_pro'), c.iq)}${opt('fast', t('oiq_fast'), c.iq)}</select></div></div>
       <div class="row"><button type="button" class="btn sm" data-act="testoa">${esc(t('test'))}</button><span class="muted" id="testOa" style="font-size:13px"></span></div>
-      <p class="muted" style="font-size:12.5px">${esc(t('oa_note'))}</p>` : `<p class="muted" style="font-size:12.5px">${esc(t('iprov_gemini_note'))}</p>`}</div>
+      <p class="muted" style="font-size:12.5px">${esc(t('oa_note'))}</p>` : c.iprov === 'chatgpt' ? `<p class="muted" style="font-size:12.5px">${esc(t('iprov_chatgpt_note'))}</p>` : `<p class="muted" style="font-size:12.5px">${esc(t('iprov_gemini_note'))}</p>`}</div>
     <div class="field"><span class="lbl">${esc(t('engine'))}</span><div class="chips" role="group"><button type="button" class="chip" data-act="engine" data-e="art" aria-pressed="${c.engine !== 'photo'}">${esc(t('eng_art'))}</button><button type="button" class="chip" data-act="engine" data-e="photo" aria-pressed="${c.engine === 'photo'}">${esc(t('eng_photo'))}</button></div><p class="muted" style="font-size:12.5px">${esc(t('eng_photo_hint'))}</p></div>
     ${metaSettingsHTML()}
     <div class="field"><span class="lbl">${esc(t('data'))}</span><p class="muted" style="font-size:13.5px">${esc(t('data_note'))}</p>
@@ -3545,7 +3555,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 40;
+const APP_V = 41;
 async function checkVersion() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
@@ -3653,9 +3663,36 @@ Reply with only JSON: {"hook":"short title for the post, max 8 words","caption":
     persist(e.c, true); renderModal(); toast(t('ai_cap_done'));
   } catch (err) { const o = $('#owncap-' + id); if (o) o.textContent = errText(err); }
 }
+function gptPrompt(it, c, b) {
+  const type = c.type, aspect = it.aspect || (type === 'social' && postFmt(it) === 'st' ? '9:16' : '4:5');
+  const logoOver = !!((b.logo && b.logo.url) || (b.logoDark && b.logoDark.url));
+  const base = it.full ? fullPrompt(it, b, type, aspect, 0, logoOver, false) : photoPrompt(it, b, 0, aspect);
+  return `Generate this image with your image tool. Reply with the image only.
+Format: ${aspect === '9:16' ? 'tall portrait (9:16)' : 'portrait (4:5)'}. Keep all text and important details well inside the frame with a little empty margin on every side, because the image will be cropped to exactly ${aspect}.
+
+${base}`;
+}
+async function gptMake(id) {
+  const e = S.idx.get(id); if (!e) return;
+  const pr = gptPrompt(e.it, e.c, brandOf(e.c));
+  e.it.gptWait = true; S.gptTarget = id; persist(e.c); repaintItem(id);
+  try { await navigator.clipboard.writeText(pr); } catch {}
+  const url = pr.length <= 1900 ? 'https://chatgpt.com/?q=' + encodeURIComponent(pr) : 'https://chatgpt.com/';
+  window.open(url, '_blank', 'noopener');
+  toast(t('gpt_copied'));
+}
 async function attachPhoto(id, file) {
   const e = S.idx.get(id); if (!e || !file || !/^image\//.test(file.type)) return;
   const b = brandOf(e.c);
+  if (e.it.gptWait || (e.it.full && AI.cfg.handoff)) {
+    try {
+      const img = await storeImage(await keepSharp(file));
+      Object.assign(e.it, { gen: img.url, pic: img.url, layout: 'raw', full: true, gptWait: false, logoOver: !!((b.logo && b.logo.url) || (b.logoDark && b.logoDark.url)) });
+      if (S.gptTarget === id) S.gptTarget = null;
+      toast(t('gpt_added')); repaintItem(id); persist(e.c, true); if (S.modal && S.modal.id === id) renderModal();
+    } catch { toast(t('err_generic')); }
+    return;
+  }
   try {
     const blob = await keepSharp(file);
     const img = await storeImage(blob);
@@ -4289,7 +4326,7 @@ document.addEventListener('click', ev => {
       if (d.pic === 'art') { const photoEng = (AI.cfg.engine === 'photo' && AI.cfg.img) || e.it.full; if (photoEng && e.it.gen) { e.it.pic = e.it.gen; if (e.it.full) e.it.layout = 'raw'; } else if (!photoEng && e.it.art) { e.it.pic = 'art'; } else { queueArt(d.id); break; } }
       else { e.it.pic = d.pic; if (e.it.layout === 'ui' && d.pic !== 'none') { refocus(d.id, d.pic); break; } }
       persist(e.c); repaintItem(d.id); break; }
-    case 'redraw': { const e = S.idx.get(d.id); if (e) { if (e.c.type === 'ads') e.it.aspect = ASPECT[S.fmt] || '4:5'; e.it.pic = 'art'; delete e.it.shotRef; queueArt(d.id); } break; }
+    case 'redraw': { const e = S.idx.get(d.id); if (e && AI.cfg.handoff && (e.it.full || e.it.gptWait)) { gptMake(d.id); break; } if (e) { if (e.c.type === 'ads') e.it.aspect = ASPECT[S.fmt] || '4:5'; e.it.pic = 'art'; delete e.it.shotRef; queueArt(d.id); } break; }
     case 'cmode': readCreateForm(); S.create.brief.mode = d.m; if (isProductBrand(curBrand())) { const k = 'brief_' + S.create.brief.type, sv = LS.get(k, {}) || {}; sv.pmode = d.m; LS.set(k, sv); } renderModal(); break;
     case 'tofull': { const e = S.idx.get(d.id); if (e) makeFull(e.c, [e.it]); break; }
     case 'allfull': { const c = S.creations.find(x => x.id === d.id); if (c) makeFull(c, c.items.filter(x => !x.full)); break; }
@@ -4342,6 +4379,8 @@ document.addEventListener('click', ev => {
     case 'prov': LS.set('prov', d.p); renderModal(); break;
     case 'engine': LS.set('engine', d.e); renderModal(); break;
     case 'iprov': LS.set('iprov', d.p); renderModal(); break;
+    case 'gptmake': gptMake(d.id); break;
+    case 'freeonly': LS.set('freeonly', !(LS.get('freeonly', true) !== false)); renderModal(); break;
     case 'testoa': testOA(); break;
     case 'testai': testAI(); break;
     case 'export': exportData(); break;
@@ -4441,9 +4480,10 @@ document.addEventListener('keydown', ev => {
 });
 $('#modal').addEventListener('mousedown', ev => { if (ev.target.id === 'modal') closeModal(); });
 document.addEventListener('paste', ev => {
-  if (!S.modal || S.modal.type !== 'item') return;
+  const tgt = S.modal && S.modal.type === 'item' ? S.modal.id : (!S.modal && S.gptTarget && S.idx.get(S.gptTarget) ? S.gptTarget : null);
+  if (!tgt) return;
   const item = Array.from(ev.clipboardData ? ev.clipboardData.items : []).find(x => x.type && x.type.startsWith('image/'));
-  if (!item) return; ev.preventDefault(); attachPhoto(S.modal.id, item.getAsFile());
+  if (!item) return; ev.preventDefault(); attachPhoto(tgt, item.getAsFile());
 });
 const dropZone = el => el && el.closest ? (el.closest('[data-drop]') || el.closest('[data-day]')) : null;
 document.addEventListener('dragstart', ev => { const g = ev.target.closest && ev.target.closest('[data-drag]'); if (g) { ev.dataTransfer.setData('text/x-post', g.dataset.drag); ev.dataTransfer.effectAllowed = 'move'; } });
