@@ -3598,7 +3598,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 51;
+const APP_V = 52;
 // Grab one frame of a screen, window or tab the user picks (e.g. an app open in another tab) and put it on the post.
 async function captureScreen(id) {
   let stream;
@@ -4695,7 +4695,7 @@ Object.assign(DICT.en, {
   d_source: 'Source', d_src_sodra: 'Sodra register (LT)', d_src_osm: 'OpenStreetMap', d_src_agent: 'Found by the agent', d_src_user: 'Added by hand', d_src_seed: 'First list',
   d_tags: 'Tags', d_priority: 'Priority', d_consent: 'Email rules', d_c_any: 'All', d_c_free: 'May write (LT, LV, EE, FI)', d_c_needed: 'Needs consent (DE, PL)', d_c_given: 'Consent recorded',
   d_due: 'Only “contact today”', d_clear: 'Clear filters', d_views: 'Saved views', d_view_save: 'Save this view', d_view_name: 'Name of this view:', d_more_regions: '+{n} more',
-  d_col_name: 'Company', d_col_place: 'Place', d_col_people: 'People', d_col_contact: 'Contact', d_col_status: 'Status', d_col_pri: 'Priority', d_col_last: 'Last contact',
+  d_col_name: 'Company', d_col_place: 'Place', d_col_people: 'People', d_col_rev: 'Sales', d_rev: 'Yearly sales', d_col_contact: 'Contact', d_col_status: 'Status', d_col_pri: 'Priority', d_col_last: 'Last contact',
   d_rows: '{a}–{b} of {n}', d_per: 'per page', d_none: 'No companies match these filters.', d_loading: 'Loading…',
   d_sel: '{n} selected', d_sel_all: 'Select all {n} matching', d_sel_all_on: 'All {n} matching are selected', d_sel_clear: 'Clear', d_b_status: 'Set status…', d_b_pri: 'Set priority…', d_b_tag: 'tag',
   d_b_add_tag: 'Add tag', d_b_rm_tag: 'Remove tag', d_b_next: 'Next contact', d_b_seq: 'Add to Auto-laiškai…', d_b_csv: 'Export CSV', d_b_done: 'Changed {n} companies', d_b_seq_done: 'Added {a} of {c} to the campaign (companies without email, DE/PL without consent and “do not contact” are skipped)',
@@ -4709,7 +4709,7 @@ Object.assign(DICT.lt, {
   d_source: 'Šaltinis', d_src_sodra: 'Sodros registras (LT)', d_src_osm: 'OpenStreetMap', d_src_agent: 'Rado agentas', d_src_user: 'Įvesta ranka', d_src_seed: 'Pirmas sąrašas',
   d_tags: 'Žymos', d_priority: 'Prioritetas', d_consent: 'Rašymo taisyklės', d_c_any: 'Visos', d_c_free: 'Galima rašyti (LT, LV, EE, FI)', d_c_needed: 'Reikia sutikimo (DE, PL)', d_c_given: 'Sutikimas gautas',
   d_due: 'Tik „susisiekti šiandien“', d_clear: 'Išvalyti filtrus', d_views: 'Išsaugoti vaizdai', d_view_save: 'Išsaugoti šį vaizdą', d_view_name: 'Vaizdo pavadinimas:', d_more_regions: 'dar {n}',
-  d_col_name: 'Įmonė', d_col_place: 'Vieta', d_col_people: 'Žm.', d_col_contact: 'Kontaktai', d_col_status: 'Būsena', d_col_pri: 'Prioritetas', d_col_last: 'Paskutinis kontaktas',
+  d_col_name: 'Įmonė', d_col_place: 'Vieta', d_col_people: 'Žm.', d_col_rev: 'Pardavimai', d_rev: 'Metiniai pardavimai', d_col_contact: 'Kontaktai', d_col_status: 'Būsena', d_col_pri: 'Prioritetas', d_col_last: 'Paskutinis kontaktas',
   d_rows: '{a}–{b} iš {n}', d_per: 'puslapyje', d_none: 'Pagal šiuos filtrus įmonių nėra.', d_loading: 'Kraunama…',
   d_sel: 'Pažymėta: {n}', d_sel_all: 'Pažymėti visas {n} atitinkančias', d_sel_all_on: 'Pažymėtos visos {n} atitinkančios', d_sel_clear: 'Atžymėti', d_b_status: 'Keisti būseną…', d_b_pri: 'Keisti prioritetą…', d_b_tag: 'žyma',
   d_b_add_tag: 'Pridėti žymą', d_b_rm_tag: 'Nuimti žymą', d_b_next: 'Kitas kontaktas', d_b_seq: 'Į Auto-laiškai…', d_b_csv: 'Eksportuoti CSV', d_b_done: 'Pakeista įmonių: {n}', d_b_seq_done: 'Į kampaniją pridėta {a} iš {c} (be el. pašto, DE/PL be sutikimo ir „nekontaktuoti“ praleidžiamos)',
@@ -4722,7 +4722,7 @@ Object.assign(C, { f: LS.get('cf2', {}), sort: LS.get('csort', 'name'), dir: LS.
 const cCur = () => C.list.find(c => c.id === C.sel) || (C.cur && C.cur.id === C.sel ? C.cur : null);
 const cRpc = (fn, body) => cApi('POST', 'rpc/' + fn, body);
 const cFArr = k => arr(C.f[k]);
-function cFCount() { const f = C.f; return ['countries', 'regions', 'statuses', 'sources', 'tags'].reduce((n, k) => n + (arr(f[k]).length ? 1 : 0), 0) + ['q', 'city', 'size', 'seg', 'consent', 'due', 'msg'].filter(k => f[k]).length + (f.empMin != null || f.empMax != null ? 1 : 0) + ['hasEmail', 'hasWebsite', 'hasPhone'].filter(k => f[k] != null).length + (f.minPriority ? 1 : 0); }
+function cFCount() { const f = C.f; return ['countries', 'regions', 'statuses', 'sources', 'tags'].reduce((n, k) => n + (arr(f[k]).length ? 1 : 0), 0) + ['q', 'city', 'size', 'seg', 'consent', 'due', 'msg'].filter(k => f[k]).length + (f.empMin != null || f.empMax != null ? 1 : 0) + (f.revMin != null || f.revMax != null ? 1 : 0) + ['hasEmail', 'hasWebsite', 'hasPhone'].filter(k => f[k] != null).length + (f.minPriority ? 1 : 0); }
 function cSetF(patch, keep) { C.f = Object.assign({}, C.f, patch); Object.keys(C.f).forEach(k => { const v = C.f[k]; if (v === '' || v == null || (Array.isArray(v) && !v.length)) delete C.f[k]; }); LS.set('cf2', C.f); C.page = 0; if (!keep) { C.checked.clear(); C.allMatch = false; } cQuery(); }
 async function cQuery() {
   if (!ONLINE) return; const seq = ++C.qSeq; C.qBusy = true; if (S.view === 'launch' && L.tab === 'crm' && !C.sel) { const m = $('.cmain'); if (m) m.style.opacity = '.55'; }
@@ -4786,20 +4786,42 @@ const pplIdx = (v, d) => { if (v == null || v === '') return d; const i = PPL.fi
 function pplLabel(a, b) { const top = b >= PPL.length - 1; return a <= 0 && top ? t('ppl_any') : a <= 0 ? t('ppl_upto', { b: PPL[b] }) : top ? t('ppl_from', { a: PPL[a] }) : t('ppl_range', { a: PPL[a], b: PPL[b] }); }
 function pplHTML() {
   const f = C.f, a = pplIdx(f.empMin, 0), b = pplIdx(f.empMax, PPL.length - 1), n = PPL.length - 1;
-  return `<div class="rng2" data-n="${n}"><span class="tr"></span><span class="on" style="left:${a / n * 100}%;right:${100 - b / n * 100}%"></span>
+  return `<div class="rng2 ppl" data-n="${n}"><span class="tr"></span><span class="on" style="left:${a / n * 100}%;right:${100 - b / n * 100}%"></span>
     <input type="range" min="0" max="${n}" step="1" value="${a}" data-ppl="a" aria-label="${esc(t('ppl_drag'))}"><input type="range" min="0" max="${n}" step="1" value="${b}" data-ppl="b" aria-label="${esc(t('ppl_drag'))}"></div>
     <div class="row" style="justify-content:space-between;align-items:center"><span class="rngv" id="ppl-v">${esc(pplLabel(a, b))}</span>${f.empMin != null || f.empMax != null ? `<button type="button" class="link" data-cact="ppl-clear">×</button>` : ''}</div>`;
 }
 function pplRead(fix) {
   const ia = $('[data-ppl="a"]'), ib = $('[data-ppl="b"]'); if (!ia || !ib) return null; let a = +ia.value, b = +ib.value;
   if (a > b) { if (fix === 'a') a = b; else b = a; ia.value = a; ib.value = b; }
-  const w = $('.rng2'), n = PPL.length - 1, on = w && w.querySelector('.on'); if (on) { on.style.left = a / n * 100 + '%'; on.style.right = 100 - b / n * 100 + '%'; }
+  const w = $('.rng2.ppl'), n = PPL.length - 1, on = w && w.querySelector('.on'); if (on) { on.style.left = a / n * 100 + '%'; on.style.right = 100 - b / n * 100 + '%'; }
   const v = $('#ppl-v'); if (v) v.textContent = pplLabel(a, b);
   return [a, b];
 }
 document.addEventListener('input', ev => { const x = ev.target.dataset && ev.target.dataset.ppl; if (x) pplRead(x); });
 document.addEventListener('change', ev => { const x = ev.target.dataset && ev.target.dataset.ppl; if (!x) return; const r = pplRead(x); if (!r) return; const [a, b] = r;
   cSetF({ size: '', empMin: a > 0 ? PPL[a] : null, empMax: b < PPL.length - 1 ? PPL[b] : null }); });
+// yearly sales slider (data.rk.rev from rekvizitai.lt; only LT companies have it). Any bound set => only companies with known sales.
+const REV = [0, 25000, 50000, 100000, 150000, 200000, 300000, 500000, 750000, 1000000, 2000000, 5000000, 10000000, 50000000];
+const revIdx = (v, d) => { if (v == null || v === '') return d; const i = REV.findIndex(x => x >= +v); return i < 0 ? REV.length - 1 : i; };
+const revFmt = v => v >= 1e6 ? '€' + (v / 1e6).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' M' : '€' + Math.round(v / 1000) + 'k';
+function revLabel(a, b) { const top = b >= REV.length - 1; return a <= 0 && top ? t('rev_any') : a <= 0 ? t('rev_upto', { b: revFmt(REV[b]) }) : top ? t('rev_from', { a: revFmt(REV[a]) }) : t('rev_range', { a: revFmt(REV[a]), b: revFmt(REV[b]) }); }
+function revHTML() {
+  const f = C.f, a = revIdx(f.revMin, 0), b = revIdx(f.revMax, REV.length - 1), n = REV.length - 1, set = f.revMin != null || f.revMax != null;
+  return `<div class="rng2 rev" data-n="${n}"><span class="tr"></span><span class="on" style="left:${a / n * 100}%;right:${100 - b / n * 100}%"></span>
+    <input type="range" min="0" max="${n}" step="1" value="${a}" data-rev="a" aria-label="${esc(t('rev_drag'))}"><input type="range" min="0" max="${n}" step="1" value="${b}" data-rev="b" aria-label="${esc(t('rev_drag'))}"></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="rngv" id="rev-v">${esc(revLabel(a, b))}</span>${set ? `<button type="button" class="link" data-cact="rev-clear">×</button>` : ''}</div>
+    <div class="row" style="justify-content:space-between;align-items:center;font-size:12.5px"><span class="muted">${esc(t('rev_note'))}</span><button type="button" class="link" data-cact="sort-rev">${esc(t('rev_sort'))}${C.sort === 'rev' ? (C.dir === 'asc' ? ' ↑' : ' ↓') : ''}</button></div>`;
+}
+function revRead(fix) {
+  const ia = $('[data-rev="a"]'), ib = $('[data-rev="b"]'); if (!ia || !ib) return null; let a = +ia.value, b = +ib.value;
+  if (a > b) { if (fix === 'a') a = b; else b = a; ia.value = a; ib.value = b; }
+  const w = $('.rng2.rev'), n = REV.length - 1, on = w && w.querySelector('.on'); if (on) { on.style.left = a / n * 100 + '%'; on.style.right = 100 - b / n * 100 + '%'; }
+  const v = $('#rev-v'); if (v) v.textContent = revLabel(a, b);
+  return [a, b];
+}
+document.addEventListener('input', ev => { const x = ev.target.dataset && ev.target.dataset.rev; if (x) revRead(x); });
+document.addEventListener('change', ev => { const x = ev.target.dataset && ev.target.dataset.rev; if (!x) return; const r = revRead(x); if (!r) return; const [a, b] = r;
+  cSetF({ revMin: a > 0 ? REV[a] : null, revMax: b < REV.length - 1 ? REV[b] : null }); });
 function cFilterPanel() {
   const fa = C.facets || {}, f = C.f, ck = (act, v, on, label, n) => `<label class="chk"><input type="checkbox" data-fchk="${act}" value="${esc(v)}"${on ? ' checked' : ''}> ${label}${n != null ? `<em>${Number(n).toLocaleString(loc())}</em>` : ''}</label>`;
   const chip = (act, v, on, label, n) => `<button type="button" class="chip" data-cact="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${label}${n != null ? ` <span class="lpill" style="padding:0 6px">${Number(n).toLocaleString(loc())}</span>` : ''}</button>`;
@@ -4811,6 +4833,7 @@ function cFilterPanel() {
     ${regions.length ? `<div><h4>${esc(t('d_region'))}</h4><div class="rlist">${regions.map(([r, n]) => ck('regions', r, cFArr('regions').includes(r), esc(r), n)).join('')}</div></div>` : ''}
     <div><h4>${esc(t('d_city'))}</h4><input type="text" id="cd-city" value="${esc(f.city || '')}"></div>
     <div><h4>${esc(t('d_size'))}</h4>${pplHTML()}<div class="chips" style="margin-top:8px">${chip('f-size', '', !f.size && f.empMin == null && f.empMax == null, esc(t('c_sz_all')))}${['le20', 's5', 's10', 's20', 'big', 'unk'].filter(k => sizes[k]).map(k => chip('f-size', k, f.size === k, esc(t('c_sz_' + k)), sizes[k])).join('')}</div></div>
+    <div><h4>${esc(t('d_rev'))}</h4>${revHTML()}</div>
     <div><h4>${esc(t('d_contacts'))}</h4>${tri('hasEmail', t('d_email'))}${tri('hasWebsite', t('d_web'))}${tri('hasPhone', t('d_phone'))}</div>
     ${sqMsgFilterHTML()}
     <div><h4>${esc(t('d_status'))}</h4>${C_ST.filter(s => sts[s] || cFArr('statuses').includes(s)).map(s => ck('statuses', s, cFArr('statuses').includes(s), esc(t('c_st_' + s)), sts[s] || 0)).join('')}</div>
@@ -4842,12 +4865,13 @@ function cTable() {
   if (!C.rows.length) return `<div class="empty"><p class="muted">${esc(C.qBusy ? t('d_loading') : t('d_none'))}</p></div>`;
   const th = (k, label) => k ? `<th><button type="button" data-cact="sort" data-v="${k}">${esc(t(label))}${C.sort === k ? (C.dir === 'asc' ? ' ↑' : ' ↓') : ''}</button></th>` : `<th>${esc(t(label))}</th>`;
   const pageAll = C.rows.every(r => C.checked.has(r.id)) || C.allMatch, today = new Date().toISOString().slice(0, 10);
-  return `<table class="ctbl"><thead><tr><th style="width:28px"><input type="checkbox" data-cact="chkpage"${pageAll ? ' checked' : ''} aria-label="all"></th>${th('name', 'd_col_name')}${th('city', 'd_col_place')}${th('employees', 'd_col_people')}${th('', 'd_col_contact')}${th('status', 'd_col_status')}${th('priority', 'd_col_pri')}${th('last', 'd_col_last')}</tr></thead><tbody>
+  return `<table class="ctbl"><thead><tr><th style="width:28px"><input type="checkbox" data-cact="chkpage"${pageAll ? ' checked' : ''} aria-label="all"></th>${th('name', 'd_col_name')}${th('city', 'd_col_place')}${th('employees', 'd_col_people')}${th('rev', 'd_col_rev')}${th('', 'd_col_contact')}${th('status', 'd_col_status')}${th('priority', 'd_col_pri')}${th('last', 'd_col_last')}</tr></thead><tbody>
   ${C.rows.map(co => { const on = C.allMatch || C.checked.has(co.id), due = co.next_at && co.next_at <= today && !['not_interested', 'do_not_contact', 'customer'].includes(co.status);
     return `<tr data-row="${esc(co.id)}" class="${on ? 'on' : ''}"><td class="cb"><input type="checkbox" data-cact="chk" data-id="${esc(co.id)}"${on ? ' checked' : ''} aria-label="${esc(co.name)}"></td>
     <td class="nm"><b>${esc(co.name)}</b>${co.segment === 'kitchen' ? `<span class="tg">${esc(t('d_kitchen'))}</span>` : ''}${arr(co.tags).map(g => `<span class="tg">${esc(g)}</span>`).join('')}${cNeedsConsent(co) && !(co.data || {}).consent ? `<span class="tg" title="${esc(t('c_consent_need'))}">🔒</span>` : ''}</td>
     <td>${C_FLAG[co.country] || ''} ${esc(co.city || '—')}${co.region ? `<div class="sub">${esc(co.region)}</div>` : ''}</td>
     <td>${co.employees != null ? co.employees : '<span class="muted">?</span>'}</td>
+    <td>${co.data && co.data.rk && co.data.rk.rev != null ? `<span title="${esc(t('rev_t', { y: co.data.rk.year || '' }))}">${esc(revFmt(+co.data.rk.rev))}</span>` : '<span class="muted">—</span>'}</td>
     <td><span class="em">${co.email ? esc(co.email) : '<span class="muted">—</span>'}</span><span class="ic sub">${co.website ? `<a href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener" title="${esc(co.website)}">🌐 ${esc(cDom(co.website).slice(0, 28))}</a>` : ''}${co.phone ? `<span title="${esc(co.phone)}">☎</span>` : ''}</span></td>
     <td>${cStPill(co.status)}${sqTag(co)}</td><td>${cStars(co.priority)}</td>
     <td class="sub">${co.last_contact_at ? esc(new Date(co.last_contact_at).toLocaleDateString(loc())) : '—'}${co.next_at ? `<div class="${due ? 'due' : ''}">→ ${esc(new Date(co.next_at).toLocaleDateString(loc()))}</div>` : ''}</td></tr>`; }).join('')}
@@ -4918,6 +4942,8 @@ document.addEventListener('click', async ev => {
       case 'f-country': { if (!v) { cSetF({ countries: [], regions: [] }); break; } const cur = new Set(cFArr('countries')); if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { if (cur.has(v)) cur.delete(v); else cur.add(v); cSetF({ countries: [...cur], regions: [] }); } else cSetF({ countries: cur.size === 1 && cur.has(v) ? [] : [v], regions: [] }); break; }
       case 'f-size': cSetF({ size: v, empMin: null, empMax: null }); break;
       case 'ppl-clear': cSetF({ empMin: null, empMax: null }); break;
+      case 'rev-clear': cSetF({ revMin: null, revMax: null }); break;
+      case 'sort-rev': if (C.sort === 'rev') C.dir = C.dir === 'asc' ? 'desc' : 'asc'; else { C.sort = 'rev'; C.dir = 'desc'; } LS.set('csort', C.sort); LS.set('cdir', C.dir); C.page = 0; cQuery(); break;
       case 'f-seg': cSetF({ seg: v }); break;
       case 'f-consent': cSetF({ consent: v }); break;
       case 'f-pri': cSetF({ minPriority: +v || null }); break;
@@ -4929,7 +4955,7 @@ document.addEventListener('click', async ev => {
           contacted: { statuses: ['contacted', 'replied', 'meeting', 'trial', 'customer', 'not_interested'] }, replied: { statuses: ['replied', 'meeting', 'trial', 'customer'] }, customer: { statuses: ['customer'] }, due: { due: C.f.due ? '' : 'today' } }[v];
         if (m) cSetF(m); break;
       }
-      case 'sort': if (C.sort === v) C.dir = C.dir === 'asc' ? 'desc' : 'asc'; else { C.sort = v; C.dir = ['employees', 'priority', 'last', 'created'].includes(v) ? 'desc' : 'asc'; } LS.set('csort', C.sort); LS.set('cdir', C.dir); C.page = 0; cQuery(); break;
+      case 'sort': if (C.sort === v) C.dir = C.dir === 'asc' ? 'desc' : 'asc'; else { C.sort = v; C.dir = ['employees', 'rev', 'priority', 'last', 'created'].includes(v) ? 'desc' : 'asc'; } LS.set('csort', C.sort); LS.set('cdir', C.dir); C.page = 0; cQuery(); break;
       case 'page': C.page = Math.max(0, +v); cQuery(); scrollTo(0, 0); break;
       case 'chk': { const id = el.dataset.id; if (C.allMatch) { C.allMatch = false; C.rows.forEach(r => C.checked.add(r.id)); } if (el.checked) C.checked.add(id); else C.checked.delete(id); renderMain(); break; }
       case 'chkpage': { const all = C.rows.every(r => C.checked.has(r.id)); C.allMatch = false; C.rows.forEach(r => all ? C.checked.delete(r.id) : C.checked.add(r.id)); renderMain(); break; }
@@ -4948,7 +4974,7 @@ document.addEventListener('click', async ev => {
 /* ================= Gamintojai: send the drafts of the chosen companies (send queue; the seq-runner server function sends one email every few minutes) ================= */
 Object.assign(DICT.en, {
   cv_simple: 'Simple', cv_tailored: 'Tailored', cv_sig: 'Signature added when sent:',
-  ppl_range: '{a}–{b} people', ppl_from: '{a}+ people', ppl_any: 'Any number of people', ppl_upto: 'Up to {b} people', ppl_drag: 'Drag to choose the size',
+  ppl_range: '{a}–{b} people', ppl_from: '{a}+ people', ppl_any: 'Any number of people', ppl_upto: 'Up to {b} people', ppl_drag: 'Drag to choose the size', rev_range: '{a}–{b} a year', rev_from: '{a}+ a year', rev_any: 'Any sales', rev_upto: 'Up to {b} a year', rev_drag: 'Drag to choose yearly sales', rev_note: 'Lithuania only (rekvizitai.lt)', rev_sort: 'Sort by sales', rev_t: 'Sales revenue {y} (rekvizitai.lt)',
   sp_which: 'Which version', sp_v_tailored: 'Tailored', sp_v_simple: 'Simple', sp_v_note_s: 'Short and plain: what worxmax is and the 14-day trial. {n} of the drafts have it; the rest go as written.', sp_v_note_t: 'The email written for each company.',
   sp_howmany: 'How many to send', sp_of: 'of {n} ready', sp_largest: 'Largest companies go first.', sp_pace: 'Pace', sp_every: 'Every', sp_to: 'to', sp_min: 'min, at random', sp_perday: 'At most', sp_perday2: 'a day',
   sp_p_slow: 'Gentle', sp_p_norm: 'Normal', sp_p_fast: 'Faster', sp_when: 'When', sp_hours: 'Sending hours', sp_from_h: 'from', sp_to_h: 'to', sp_vil: '(Vilnius time)', sp_now: 'Start now', sp_later: 'Start later', sp_at: 'Start at',
@@ -4971,7 +4997,7 @@ Object.assign(DICT.en, {
 });
 Object.assign(DICT.lt, {
   cv_simple: 'Paprastas', cv_tailored: 'Pritaikytas', cv_sig: 'Siunčiant pridedamas parašas:',
-  ppl_range: '{a}–{b} žmonių', ppl_from: '{a}+ žmonių', ppl_any: 'Bet kiek žmonių', ppl_upto: 'Iki {b} žmonių', ppl_drag: 'Tempk ir pasirink dydį',
+  ppl_range: '{a}–{b} žmonių', ppl_from: '{a}+ žmonių', ppl_any: 'Bet kiek žmonių', ppl_upto: 'Iki {b} žmonių', ppl_drag: 'Tempk ir pasirink dydį', rev_range: '{a}–{b} per metus', rev_from: '{a}+ per metus', rev_any: 'Bet kokie pardavimai', rev_upto: 'Iki {b} per metus', rev_drag: 'Tempk ir pasirink metinius pardavimus', rev_note: 'Tik Lietuva (rekvizitai.lt)', rev_sort: 'Rikiuoti pagal pardavimus', rev_t: 'Pardavimo pajamos {y} m. (rekvizitai.lt)',
   sp_which: 'Kuri versija', sp_v_tailored: 'Pritaikyta', sp_v_simple: 'Paprasta', sp_v_note_s: 'Trumpai ir paprastai: kas yra worxmax ir 14 dienų bandymas. Paprastą versiją turi {n} juodraščiai, kiti išeis kaip parašyti.', sp_v_note_t: 'Kiekvienai įmonei parašytas laiškas.',
   sp_howmany: 'Kiek siųsti', sp_of: 'iš {n} paruoštų', sp_largest: 'Pirmiausia didžiausioms įmonėms.', sp_pace: 'Tempas', sp_every: 'Kas', sp_to: '–', sp_min: 'min., atsitiktinai', sp_perday: 'Daugiausia', sp_perday2: 'per dieną',
   sp_p_slow: 'Ramiai', sp_p_norm: 'Įprastai', sp_p_fast: 'Greičiau', sp_when: 'Kada', sp_hours: 'Siuntimo valandos', sp_from_h: 'nuo', sp_to_h: 'iki', sp_vil: '(Vilniaus laiku)', sp_now: 'Pradėti dabar', sp_later: 'Pradėti vėliau', sp_at: 'Pradžia',
