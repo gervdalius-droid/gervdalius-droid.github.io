@@ -3598,7 +3598,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 55;
+const APP_V = 56;
 // Grab one frame of a screen, window or tab the user picks (e.g. an app open in another tab) and put it on the post.
 async function captureScreen(id) {
   let stream;
@@ -4791,10 +4791,10 @@ function cCountryCards() {
   return `<div class="ccards"><button type="button" class="ccard" data-cact="f-country" data-v="" aria-pressed="${!sel.length}"><span>${esc(t('d_all_countries'))}</span><b>${tot.toLocaleString(loc())}</b></button>${keys.map(k => `<button type="button" class="ccard" data-cact="f-country" data-v="${esc(k)}" aria-pressed="${sel.includes(k)}"><span>${C_FLAG[k] || ''} ${esc(cCName(k))}</span><b>${fc[k].toLocaleString(loc())}</b></button>`).join('')}</div>`;
 }
 function cKpis() {
-  const k = (C.facets || {}).kpi || {}, pct = n => k.total ? Math.round(n / k.total * 100) + '%' : '';
+  const k = (C.facets || {}).kpi || {}, ms = (C.facets || {}).msgs || {}, pct = n => k.total ? Math.round(n / k.total * 100) + '%' : '';
   const tile = (key, n, act, v, on, sub) => `<button type="button" class="ckpi" ${act ? `data-cact="${act}" data-v="${v}"` : ''} aria-pressed="${!!on}"><span>${esc(t(key))}</span><b>${(n || 0).toLocaleString(loc())}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
   return `<div class="ckpis">${tile('d_kpi_total', k.total, 'kpi', 'all', false)}${tile('d_kpi_email', k.email, 'kpi', 'email', C.f.hasEmail === true, pct(k.email))}${tile('d_kpi_web', k.website, 'kpi', 'web', C.f.hasWebsite === true, pct(k.website))}${tile('d_kpi_phone', k.phone, 'kpi', 'phone', C.f.hasPhone === true, pct(k.phone))}
-    ${tile('d_kpi_contacted', k.contacted, 'kpi', 'contacted', false)}${tile('d_kpi_replied', k.replied, 'kpi', 'replied', false)}${tile('d_kpi_customers', k.customers, 'kpi', 'customer', false)}${tile('d_kpi_due', k.due, 'kpi', 'due', C.f.due === 'today')}</div>`;
+    ${tile('kpi_q', ms.queued, 'sq-kpi', 'queued', C.f.msg === 'queued')}${tile('kpi_sent', ms.sent, 'sq-kpi', 'sent', C.f.msg === 'sent')}${tile('d_kpi_contacted', k.contacted, 'kpi', 'contacted', false)}${tile('d_kpi_replied', k.replied, 'kpi', 'replied', false)}${tile('d_kpi_customers', k.customers, 'kpi', 'customer', false)}${tile('d_kpi_due', k.due, 'kpi', 'due', C.f.due === 'today')}</div>`;
 }
 // people slider: steps are finer at the small end, where most workshops are
 const PPL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
@@ -4965,6 +4965,7 @@ document.addEventListener('click', async ev => {
       case 'f-pri': cSetF({ minPriority: +v || null }); break;
       case 'f-tag': { const cur = new Set(cFArr('tags')); if (cur.has(v)) cur.delete(v); else cur.add(v); cSetF({ tags: [...cur] }); break; }
       case 'f-clear': C.f = {}; cSetF({}); break;
+      case 'sq-kpi': cSetF({ msg: C.f.msg === v ? '' : v }); break;
       case 'f-open': C.fOpen = !C.fOpen; renderMain(); break;
       case 'kpi': {
         const m = { all: { hasEmail: null, hasWebsite: null, hasPhone: null, statuses: [], due: '' }, email: { hasEmail: C.f.hasEmail === true ? null : true }, web: { hasWebsite: C.f.hasWebsite === true ? null : true }, phone: { hasPhone: C.f.hasPhone === true ? null : true },
@@ -5006,7 +5007,7 @@ Object.assign(DICT.en, {
   sq_test: 'Send me a test of the first one', sq_test_to: 'Send the test to which address?', sq_test_ok: 'Test sent to {to} — check the inbox.', sq_go: 'Send {n} emails', sq_go_conf: 'Really send {n} emails? Click again', sq_cancel: 'Cancel',
   sq_queued: '{n} emails are in the send queue', sq_q: 'Send queue', sq_q_line: '{b}: {w} waiting · {s} of {c} sent in the last 24 h', sq_q_next: 'Next: {n}', sq_paused: 'Paused', sq_pause: 'Pause', sq_resume: 'Resume', sq_clear: 'Take all out of the queue', sq_clear_conf: 'Take all {n} out? Click again', sq_cleared: '{n} emails taken out of the queue (they are drafts again)',
   sq_err: 'Sending stopped: {e}', sq_wait_pass: 'Waiting for the password of {b}', sq_off_hours: 'Outside sending hours — continues on the next working day at 9:00.',
-  sq_m: 'Email', sq_m_all: 'All', sq_m_draft: 'Has draft', sq_m_queued: 'In queue', sq_m_sent: 'Emailed', sq_m_never: 'Not emailed yet',
+  sq_m: 'Email', kpi_q: 'In queue', kpi_sent: 'Emails sent', sq_show_q: 'Show companies in the queue', sq_show_s: 'Show emailed companies', sq_show_r: 'See results (opens, replies, sign-ups) →', sq_m_all: 'All', sq_m_draft: 'Has draft', sq_m_queued: 'In queue', sq_m_sent: 'Emailed', sq_m_never: 'Not emailed yet',
   sq_tag_draft: 'draft', sq_tag_queued: 'in queue', sq_tag_sent: 'emailed', sq_tag_failed: 'failed',
   sq_m_signup: 'Trial / sign-up', fn_trial_request: 'asked for a trial', fn_trial: 'started a trial', fn_paid: 'paying customer', fn_via: 'found by: {v}', fn_v_email_link: 'the link in our email', fn_v_same_email: 'same email address', fn_v_same_domain: 'same company domain', fn_ends: 'trial ends {d}',
   sq_in_queue: 'In the send queue — goes out by itself', sq_unq: 'Take out of the queue', sq_unq_ok: 'Taken out of the queue — you can edit it again', sq_edit_note: 'Take it out of the queue to edit or send it now.'
@@ -5029,7 +5030,7 @@ Object.assign(DICT.lt, {
   sq_test: 'Atsiųsti man pirmojo bandomąjį', sq_test_to: 'Kuriuo adresu atsiųsti bandomąjį?', sq_test_ok: 'Bandomasis išsiųstas į {to} — patikrink paštą.', sq_go: 'Siųsti {n} laiškus', sq_go_conf: 'Tikrai siųsti {n}? Spausk dar kartą', sq_cancel: 'Atšaukti',
   sq_queued: 'Siuntimo eilėje: {n} laiškai', sq_q: 'Siuntimo eilė', sq_q_line: '{b}: laukia {w} · per 24 val. išsiųsta {s} iš {c}', sq_q_next: 'Kitas: {n}', sq_paused: 'Pristabdyta', sq_pause: 'Pristabdyti', sq_resume: 'Tęsti', sq_clear: 'Išimti visus iš eilės', sq_clear_conf: 'Išimti visus {n}? Spausk dar kartą', sq_cleared: 'Iš eilės išimta laiškų: {n} (vėl juodraščiai)',
   sq_err: 'Siuntimas sustojo: {e}', sq_wait_pass: 'Laukiama {b} slaptažodžio', sq_off_hours: 'Ne siuntimo valandos — tęsis kitą darbo dieną 9:00.',
-  sq_m: 'El. laiškas', sq_m_all: 'Visi', sq_m_draft: 'Yra juodraštis', sq_m_queued: 'Eilėje', sq_m_sent: 'Parašyta', sq_m_never: 'Dar nerašyta',
+  sq_m: 'El. laiškas', kpi_q: 'Eilėje', kpi_sent: 'Išsiųsta laiškų', sq_show_q: 'Rodyti įmones eilėje', sq_show_s: 'Rodyti įmones, kurioms parašyta', sq_show_r: 'Žiūrėti rezultatus (atidarė, atsakė, užsiregistravo) →', sq_m_all: 'Visi', sq_m_draft: 'Yra juodraštis', sq_m_queued: 'Eilėje', sq_m_sent: 'Parašyta', sq_m_never: 'Dar nerašyta',
   sq_tag_draft: 'juodraštis', sq_tag_queued: 'eilėje', sq_tag_sent: 'išsiųsta', sq_tag_failed: 'nepavyko',
   sq_m_signup: 'Bando / užsiregistravo', fn_trial_request: 'paprašė bandymo', fn_trial: 'pradėjo bandymą', fn_paid: 'mokantis klientas', fn_via: 'rasta pagal: {v}', fn_v_email_link: 'nuorodą mūsų laiške', fn_v_same_email: 'tą patį el. paštą', fn_v_same_domain: 'tą patį įmonės domeną', fn_ends: 'bandymas baigiasi {d}',
   sq_in_queue: 'Siuntimo eilėje — išeis automatiškai', sq_unq: 'Išimti iš eilės', sq_unq_ok: 'Išimta iš eilės — vėl galima redaguoti', sq_edit_note: 'Išimk iš eilės, jei nori redaguoti ar išsiųsti dabar.'
@@ -5113,7 +5114,8 @@ function sqStatusHTML() {
       ${b.queued ? (() => { const pl = sqPlan(b), st = pl.start_at && new Date(pl.start_at) > new Date() ? ' · ' + t('sq_starts', { t: new Date(pl.start_at).toLocaleString(loc(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : ''; return `<span class="muted" style="font-size:12.5px">${esc(t('sq_plan', { a: pl.gapMin, b: pl.gapMax, f: pl.from, t: pl.to, c: pl.cap }) + st)}</span>`; })() : ''}
       ${next && b.queued && !paused ? `<span class="muted" style="font-size:12.5px">${esc(t('sq_q_next', { n: next }))}${sqVilniusOpen() ? '' : ' · ' + esc(t('sq_off_hours'))}</span>` : ''}
       ${b.error ? `<div class="note err" style="font-size:12.5px">${esc(t('sq_err', { e: b.error }))}</div>` : ''}
-      ${b.queued && !b.has_pass ? sqPassHTML(b) : ''}</div>`; }).join('')}</div>`;
+      ${b.queued && !b.has_pass ? sqPassHTML(b) : ''}</div>`; }).join('')}
+    <div class="row" style="gap:12px;flex-wrap:wrap;font-size:13px">${live.some(b => b.queued) ? `<button type="button" class="link" data-sq="show" data-v="queued">${esc(t('sq_show_q'))}</button>` : ''}<button type="button" class="link" data-sq="show" data-v="sent">${esc(t('sq_show_s'))}</button>${L.tab !== 'leads' ? `<button type="button" class="link" data-sq="results">${esc(t('sq_show_r'))}</button>` : ''}</div></div>`;
 }
 // Outreach tab: one place for company emails (send queue) and the mailbox warm-up
 function sqHubHTML() {
@@ -5184,7 +5186,8 @@ function csStatsHTML() {
         <td style="white-space:nowrap;padding-right:8px">${esc(qWhen(r.sent_at))}</td>
         <td style="white-space:nowrap;padding-right:8px">${r.opened_at ? `<span style="color:var(--accent, #7c5cff);font-weight:600">✓ ${esc(qWhen(r.opened_at))}</span>${r.opens > 1 ? ` <span class="muted">${esc(t('cs_x_times', { n: r.opens }))}</span>` : ''}` : `<span class="muted">${esc(t(r.tracked ? 'cs_not_opened' : 'cs_no_track'))}</span>`}</td>
         <td>${res(r)}</td></tr>`).join('')}</tbody></table></div>${rows.length > 12 ? `<button type="button" class="link" data-cs="more">${esc(CS.all ? t('cs_less') : t('cs_more', { n: rows.length }))}</button>` : ''}` : '';
-  return `<div class="card" style="display:flex;flex-direction:column;gap:12px">${head}<div class="ckpis">${tiles}</div>
+  return `<div class="card" id="cs-card" style="display:flex;flex-direction:column;gap:12px">${head}<div class="ckpis">${tiles}</div>
+    <div class="row" style="gap:12px;flex-wrap:wrap;font-size:13px"><button type="button" class="link" data-sq="show" data-v="sent">${esc(t('sq_show_s'))}</button>${st.queued ? `<button type="button" class="link" data-sq="show" data-v="queued">${esc(t('sq_show_q'))}</button>` : ''}</div>
     <b style="font-size:13px">${esc(t('cs_funnel'))}</b>${funnel}<b style="font-size:13px">${esc(t('cs_chart'))}</b>${chart}${vtbl}${recent}
     <p class="muted" style="font-size:12px;margin:0">${esc(t('cs_note'))}</p></div>`;
 }
@@ -5249,6 +5252,8 @@ document.addEventListener('click', async ev => {
       case 'open': SQ.scope = ''; SQ.open = true; SQ.armed = ''; Object.assign(SQ.cfg, { n: 0, when: 'now', at: '', plan: null }); if (!SQ.st) await sqLoad(); sqPreview(); scrollTo(0, 0); break;
       case 'close': SQ.open = false; SQ.prev = null; SQ.armed = ''; renderMain(); break;
       case 'fmsg': cSetF({ msg: v }); break;
+      case 'show': C.sel = null; C.cur = null; L.tab = 'crm'; LS.set('ltab', L.tab); cSetF({ msg: v }); renderMain(); scrollTo(0, 0); break;
+      case 'results': L.tab = 'leads'; LS.set('ltab', L.tab); renderMain(); setTimeout(() => { const x = $('#cs-card'); if (x) x.scrollIntoView({ block: 'start' }); }, 60); break;
       case 'pass': { const inp = el.parentElement.querySelector('input'), pass = inp ? inp.value : ''; if (!pass) break; await sqSavePass(v, pass); toast(t('sq_pass_ok', { b: v })); await sqLoad(); renderMain(); break; }
       case 'test': {
         const p = SQ.prev, m = p && arr(p.sample)[0]; if (!m) break;
