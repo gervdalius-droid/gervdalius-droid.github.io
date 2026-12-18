@@ -3598,7 +3598,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 53;
+const APP_V = 54;
 // Grab one frame of a screen, window or tab the user picks (e.g. an app open in another tab) and put it on the post.
 async function captureScreen(id) {
   let stream;
@@ -4306,9 +4306,7 @@ O nubraižyti virtuvei nebereikia brangių ir kompiuterį smarkiai apkraunanči�
 
 Išbandyti galite 14 dienų nemokamai, o po bandymo, susidomėjusioms įmonėms laukia speciali startavimo akcija.
 
-Jei kyla klausimų, tiesiog atsakykite į šį laišką.
-
-Dalius`;
+Jei kyla klausimų, tiesiog atsakykite į šį laišką.`;
 function cTxtState(x) { if (!x) return ''; return x.v === LT_TEXT_V ? (x.ed ? 'edited' : 'cur') : x.v ? 'other' : 'old'; }
 function cTxtTag(st, big) { if (!st) return ''; const col = { cur: '#1f7a3a', edited: '#8a5a00', other: '#8a5a00', old: '#b42318' }[st];
   return `<span class="tg" style="color:${col};border-color:${col}${big ? ';font-size:12.5px' : ''}" title="${esc(t('txt_t_' + st))}">${st === 'cur' ? '✓ ' : st === 'old' ? '⚠ ' : ''}${esc(t('txt_' + st))}</span>`; }
@@ -4319,7 +4317,7 @@ function cTemplate(kind, co) {
   if (kind === 'intro_de') return { lang: 'de', subject: 'worxmax — Schrank einmal eingeben, bis zur CNC', body: 'Guten Tag,\n\nvielen Dank für Ihr Interesse. Ich bin Dalius Gervinskas; wir betreiben eine Möbelwerkstatt in Litauen und haben dafür eigene Software gebaut: Ein Schrank wird einmal eingegeben – Angebot, Stückliste mit Kanten, CNC-Programme, Plattenoptimierung, Etiketten und Fertigungsverfolgung arbeiten mit denselben Zahlen.\n\nJetzt steht sie auch anderen Werkstätten offen: worxmax.com. Sie läuft im Browser, einzelne Apps ab 19 € pro Monat zzgl. MwSt., 5 Tage kostenlos testen. Die Oberfläche ist derzeit auf Englisch und Litauisch.\n\nWie erstellen Sie heute Stücklisten und Angebote?\n\nMit freundlichen Grüßen\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
   if (kind === 'intro_pl') return { lang: 'pl', subject: 'worxmax — szafka wpisana raz: od wyceny do CNC', body: 'Dzień dobry,\n\ndziękuję za zainteresowanie. Nazywam się Dalius Gervinskas; prowadzimy stolarnię meblową na Litwie i zbudowaliśmy dla siebie oprogramowanie, w którym szafkę wpisuje się raz: wycena, lista formatek z obrzeżami, programy CNC, rozkrój płyt, etykiety i śledzenie produkcji korzystają z tych samych danych.\n\nTeraz udostępniamy je innym warsztatom: worxmax.com. Działa w przeglądarce, pojedyncze aplikacje od 19 € miesięcznie + VAT, 5 dni za darmo. Interfejs jest na razie po angielsku i litewsku.\n\nJak dziś przygotowują Państwo listy formatek i wyceny?\n\nZ poważaniem,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
   if (kind === 'intro_en') return { lang: 'en', subject: 'One cabinet, entered once — from quote to CNC', body: `Hello,\n\nI'm Dalius Gervinskas. We run a furniture workshop in Lithuania and built our own software so a cabinet is entered once: the quote, part list with edge banding, CNC programs, nested sheets, labels and shop-floor tracking all work from the same numbers.\n\nWe've now opened it to other workshops: worxmax.com. It runs in the browser; you can take one app (from €19 a month + VAT) or all of them, and try it free for 5 days.\n\nHow do you prepare part lists and quotes today?\n\nBest regards,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com` };
-  return { lang: 'lt', subject: 'Baldų gamybos sistema naršyklėje', body: LT_TEXT };
+  return { lang: 'lt', subject: 'Visur veikianti gamybos sistema', body: LT_TEXT };
 }
 function cDraft(co) { return (C.msgs[co.id] || []).filter(m => m.direction === 'out' && ['draft', 'failed', 'queued', 'sending'].includes(m.status)).pop() || null; }
 const cQueued = d => !!d && ['queued', 'sending'].includes(d.status);
