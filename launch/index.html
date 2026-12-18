@@ -3598,7 +3598,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 52;
+const APP_V = 53;
 // Grab one frame of a screen, window or tab the user picks (e.g. an app open in another tab) and put it on the post.
 async function captureScreen(id) {
   let stream;
@@ -4295,6 +4295,23 @@ function cFiltered() {
 }
 /* ---- email templates: only confirmed worxmax facts (F02, F03, F05, F09, F11, F12, F24) ---- */
 const C_SIG = '\n\nPagarbiai,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com';
+// current Lithuanian first-email text (user's wording, 2026-12-18). Drafts carry data.text_v + data.text_md5 so the list can show which text each one has.
+const LT_TEXT_V = 'lt-2026-12-18';
+const LT_TEXT = `Laba diena,
+
+esame nestandartinių baldų gamintojas, susidūręs su dideliais iššūkiais ieškant prieinamos programinės įrangos. Pagrindinių programų kainos mažiems gamintojams yra neadekvačiai didelės, tad ieškodami būdų, kaip optimizuoti kaštus, sukūrėme visą gamybos sistemą – "worxmax".
+
+Sistema apima visas būtinas funkcijas baldų gamybos verslui, tad manau puikiai pasitarnautų ir Jūsų veikloje.
+O nubraižyti virtuvei nebereikia brangių ir kompiuterį smarkiai apkraunančių programų, su 'Cabinet Studio' visą virtuvę nuo projekto iki gamybos – su detalių sąrašais ir CNC programomis – paruošite labai paprastai, per mažiau nei pusvalandį. Toje pačioje sistemoje rasite ir pasiūlymus, plokščių išdėstymą, gamybos sekimą bei sąskaitas.
+
+Išbandyti galite 14 dienų nemokamai, o po bandymo, susidomėjusioms įmonėms laukia speciali startavimo akcija.
+
+Jei kyla klausimų, tiesiog atsakykite į šį laišką.
+
+Dalius`;
+function cTxtState(x) { if (!x) return ''; return x.v === LT_TEXT_V ? (x.ed ? 'edited' : 'cur') : x.v ? 'other' : 'old'; }
+function cTxtTag(st, big) { if (!st) return ''; const col = { cur: '#1f7a3a', edited: '#8a5a00', other: '#8a5a00', old: '#b42318' }[st];
+  return `<span class="tg" style="color:${col};border-color:${col}${big ? ';font-size:12.5px' : ''}" title="${esc(t('txt_t_' + st))}">${st === 'cur' ? '✓ ' : st === 'old' ? '⚠ ' : ''}${esc(t('txt_' + st))}</span>`; }
 function cTemplate(kind, co) {
   const n = cShort(co.name) || 'jūsų dirbtuvės', last = (C.msgs[co.id] || []).filter(m => m.direction === 'out' && m.status === 'sent').pop();
   if (kind === 'follow_lt') return { lang: 'lt', subject: 'Re: ' + (last ? last.subject.replace(/^Re:\s*/i, '') : 'worxmax'), body: 'Laba diena,\n\nnorėjau trumpai paklausti, ar pavyko pažiūrėti worxmax.com? Svetainės pradžioje galima pačiam pakeisti spintelę ir pamatyti, kaip keičiasi pasiūlymas, detalių sąrašas ir lapų išdėstymas.' + C_SIG };
@@ -4302,7 +4319,7 @@ function cTemplate(kind, co) {
   if (kind === 'intro_de') return { lang: 'de', subject: 'worxmax — Schrank einmal eingeben, bis zur CNC', body: 'Guten Tag,\n\nvielen Dank für Ihr Interesse. Ich bin Dalius Gervinskas; wir betreiben eine Möbelwerkstatt in Litauen und haben dafür eigene Software gebaut: Ein Schrank wird einmal eingegeben – Angebot, Stückliste mit Kanten, CNC-Programme, Plattenoptimierung, Etiketten und Fertigungsverfolgung arbeiten mit denselben Zahlen.\n\nJetzt steht sie auch anderen Werkstätten offen: worxmax.com. Sie läuft im Browser, einzelne Apps ab 19 € pro Monat zzgl. MwSt., 5 Tage kostenlos testen. Die Oberfläche ist derzeit auf Englisch und Litauisch.\n\nWie erstellen Sie heute Stücklisten und Angebote?\n\nMit freundlichen Grüßen\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
   if (kind === 'intro_pl') return { lang: 'pl', subject: 'worxmax — szafka wpisana raz: od wyceny do CNC', body: 'Dzień dobry,\n\ndziękuję za zainteresowanie. Nazywam się Dalius Gervinskas; prowadzimy stolarnię meblową na Litwie i zbudowaliśmy dla siebie oprogramowanie, w którym szafkę wpisuje się raz: wycena, lista formatek z obrzeżami, programy CNC, rozkrój płyt, etykiety i śledzenie produkcji korzystają z tych samych danych.\n\nTeraz udostępniamy je innym warsztatom: worxmax.com. Działa w przeglądarce, pojedyncze aplikacje od 19 € miesięcznie + VAT, 5 dni za darmo. Interfejs jest na razie po angielsku i litewsku.\n\nJak dziś przygotowują Państwo listy formatek i wyceny?\n\nZ poważaniem,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
   if (kind === 'intro_en') return { lang: 'en', subject: 'One cabinet, entered once — from quote to CNC', body: `Hello,\n\nI'm Dalius Gervinskas. We run a furniture workshop in Lithuania and built our own software so a cabinet is entered once: the quote, part list with edge banding, CNC programs, nested sheets, labels and shop-floor tracking all work from the same numbers.\n\nWe've now opened it to other workshops: worxmax.com. It runs in the browser; you can take one app (from €19 a month + VAT) or all of them, and try it free for 5 days.\n\nHow do you prepare part lists and quotes today?\n\nBest regards,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com` };
-  return { lang: 'lt', subject: 'Spintelė įvedama vieną kartą — nuo pasiūlymo iki CNC', body: `Laba diena,\n\nesu Dalius Gervinskas. Turime baldų gamybos dirbtuves Lietuvoje ir savo darbui susikūrėme programas, kuriose spintelė įvedama vieną kartą: pasiūlymas, detalių sąrašas su briaunomis, CNC programos, lapų išdėstymas, etiketės ir gamybos sekimas skaičiuojami iš tų pačių skaičių.\n\nDabar jas atidarėme ir kitoms dirbtuvėms — worxmax.com. Veikia naršyklėje ir lietuviškai, galima imti vieną programą (nuo 19 € + PVM per mėnesį) arba visas. 5 dienos nemokamai.\n\nKaip dabar ruošiate detalių sąrašus ir pasiūlymus — rankiniu būdu ar jau naudojate kokią programą?` + C_SIG };
+  return { lang: 'lt', subject: 'Baldų gamybos sistema naršyklėje', body: LT_TEXT };
 }
 function cDraft(co) { return (C.msgs[co.id] || []).filter(m => m.direction === 'out' && ['draft', 'failed', 'queued', 'sending'].includes(m.status)).pop() || null; }
 const cQueued = d => !!d && ['queued', 'sending'].includes(d.status);
@@ -4359,6 +4376,7 @@ function cDetailHTML() {
     ${blocked ? '' : `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>${icon('email', 16)} ${esc(t('c_compose'))}</h3>
       <div class="row" style="gap:8px;flex-wrap:wrap"><label class="lbl" for="cm-tpl" style="margin:0">${esc(t('c_tpl'))}</label><select id="cm-tpl" data-cact="tpl" style="max-width:220px">${['intro_lt', 'follow_lt', 'intro_en', 'follow_en', 'intro_de', 'intro_pl'].map(k => `<option value="${k}"${(!d && tplKey === k) ? ' selected' : ''}>${esc(t('c_tpl_' + k))}</option>`).join('')}</select>${simple && !cQueued(d) ? `<span class="seg cvseg"><button type="button" data-cact="cvar" data-v="simple" aria-pressed="${cv === 'simple'}">${esc(t('cv_simple'))}</button><button type="button" data-cact="cvar" data-v="tailored" aria-pressed="${cv === 'tailored'}">${esc(t('cv_tailored'))}</button></span>` : ''}${d ? `<span class="lpill ${cQueued(d) ? 'st-scheduled' : 'st-draft'}">${esc(cQueued(d) ? t('sq_tag_queued') : d.status === 'failed' ? t('c_failed') : t('c_draft_l'))}${d.created_by === 'agent' ? ' · agent' : ''}</span>` : ''}</div>
       <div class="field"><label class="lbl" for="cm-to">${esc(t('c_to'))}</label><input type="text" inputmode="email" id="cm-to" value="${esc((d && d.to_email) || co.email || '')}"></div>
+      ${d && str(co.country).toUpperCase() === 'LT' ? `<div class="row" style="gap:8px;align-items:center;font-size:12.5px"><span class="muted">${esc(t('txt_lbl'))}</span>${cTxtTag(d.data && d.data.text_v ? (d.data.text_v === LT_TEXT_V ? (str(d.body).trim() === LT_TEXT.trim() ? 'cur' : 'edited') : 'other') : 'old', true)}</div>` : ''}
       <div class="field"><label class="lbl" for="cm-subject">${esc(t('c_subject'))}</label><input type="text" id="cm-subject" value="${esc(comp.subject)}"></div>
       <div class="field"><label class="lbl" for="cm-body">${esc(t('c_body'))}</label><textarea id="cm-body" rows="12" data-lang="${esc(comp.lang)}">${esc(comp.body)}</textarea></div>
       ${d && (d.data || {}).signature === 'worxmax_html' ? cSigPreview(comp.lang) : `<p class="muted" style="font-size:12.5px;margin:0">${esc(t('c_optout_note'))}</p>`}
@@ -4873,7 +4891,7 @@ function cTable() {
     <td>${co.employees != null ? co.employees : '<span class="muted">?</span>'}</td>
     <td>${co.data && co.data.rk && co.data.rk.rev != null ? `<span title="${esc(t('rev_t', { y: co.data.rk.year || '' }))}">${esc(revFmt(+co.data.rk.rev))}</span>` : '<span class="muted">—</span>'}</td>
     <td><span class="em">${co.email ? esc(co.email) : '<span class="muted">—</span>'}</span><span class="ic sub">${co.website ? `<a href="${esc(/^https?:/.test(co.website) ? co.website : 'https://' + co.website)}" target="_blank" rel="noopener" title="${esc(co.website)}">🌐 ${esc(cDom(co.website).slice(0, 28))}</a>` : ''}${co.phone ? `<span title="${esc(co.phone)}">☎</span>` : ''}</span></td>
-    <td>${cStPill(co.status)}${sqTag(co)}</td><td>${cStars(co.priority)}</td>
+    <td>${cStPill(co.status)}${sqTag(co)}${co.country === 'LT' && co.txt !== undefined ? cTxtTag(co.txt ? cTxtState(co.txt) : '') : ''}</td><td>${cStars(co.priority)}</td>
     <td class="sub">${co.last_contact_at ? esc(new Date(co.last_contact_at).toLocaleDateString(loc())) : '—'}${co.next_at ? `<div class="${due ? 'due' : ''}">→ ${esc(new Date(co.next_at).toLocaleDateString(loc()))}</div>` : ''}</td></tr>`; }).join('')}
   </tbody></table>`;
 }
@@ -4974,7 +4992,7 @@ document.addEventListener('click', async ev => {
 /* ================= Gamintojai: send the drafts of the chosen companies (send queue; the seq-runner server function sends one email every few minutes) ================= */
 Object.assign(DICT.en, {
   cv_simple: 'Simple', cv_tailored: 'Tailored', cv_sig: 'Signature added when sent:',
-  ppl_range: '{a}–{b} people', ppl_from: '{a}+ people', ppl_any: 'Any number of people', ppl_upto: 'Up to {b} people', ppl_drag: 'Drag to choose the size', rev_range: '{a}–{b} a year', rev_from: '{a}+ a year', rev_any: 'Any sales', rev_upto: 'Up to {b} a year', rev_drag: 'Drag to choose yearly sales', rev_note: 'Lithuania only (rekvizitai.lt)', rev_sort: 'Sort by sales', rev_t: 'Sales revenue {y} (rekvizitai.lt)',
+  ppl_range: '{a}–{b} people', ppl_from: '{a}+ people', ppl_any: 'Any number of people', ppl_upto: 'Up to {b} people', ppl_drag: 'Drag to choose the size', txt_lbl: 'Email text:', txt_cur: 'new text', txt_edited: 'new text, edited', txt_other: 'other text', txt_old: 'old text', txt_t_cur: 'Draft has the current Lithuanian text (18 Dec)', txt_t_edited: 'Current text, but changed by hand for this company', txt_t_other: 'Draft has a different text version', txt_t_old: 'Draft still has an older text', rev_range: '{a}–{b} a year', rev_from: '{a}+ a year', rev_any: 'Any sales', rev_upto: 'Up to {b} a year', rev_drag: 'Drag to choose yearly sales', rev_note: 'Lithuania only (rekvizitai.lt)', rev_sort: 'Sort by sales', rev_t: 'Sales revenue {y} (rekvizitai.lt)',
   sp_which: 'Which version', sp_v_tailored: 'Tailored', sp_v_simple: 'Simple', sp_v_note_s: 'Short and plain: what worxmax is and the 14-day trial. {n} of the drafts have it; the rest go as written.', sp_v_note_t: 'The email written for each company.',
   sp_howmany: 'How many to send', sp_of: 'of {n} ready', sp_largest: 'Largest companies go first.', sp_pace: 'Pace', sp_every: 'Every', sp_to: 'to', sp_min: 'min, at random', sp_perday: 'At most', sp_perday2: 'a day',
   sp_p_slow: 'Gentle', sp_p_norm: 'Normal', sp_p_fast: 'Faster', sp_when: 'When', sp_hours: 'Sending hours', sp_from_h: 'from', sp_to_h: 'to', sp_vil: '(Vilnius time)', sp_now: 'Start now', sp_later: 'Start later', sp_at: 'Start at',
@@ -4997,7 +5015,7 @@ Object.assign(DICT.en, {
 });
 Object.assign(DICT.lt, {
   cv_simple: 'Paprastas', cv_tailored: 'Pritaikytas', cv_sig: 'Siunčiant pridedamas parašas:',
-  ppl_range: '{a}–{b} žmonių', ppl_from: '{a}+ žmonių', ppl_any: 'Bet kiek žmonių', ppl_upto: 'Iki {b} žmonių', ppl_drag: 'Tempk ir pasirink dydį', rev_range: '{a}–{b} per metus', rev_from: '{a}+ per metus', rev_any: 'Bet kokie pardavimai', rev_upto: 'Iki {b} per metus', rev_drag: 'Tempk ir pasirink metinius pardavimus', rev_note: 'Tik Lietuva (rekvizitai.lt)', rev_sort: 'Rikiuoti pagal pardavimus', rev_t: 'Pardavimo pajamos {y} m. (rekvizitai.lt)',
+  ppl_range: '{a}–{b} žmonių', ppl_from: '{a}+ žmonių', ppl_any: 'Bet kiek žmonių', ppl_upto: 'Iki {b} žmonių', ppl_drag: 'Tempk ir pasirink dydį', txt_lbl: 'Laiško tekstas:', txt_cur: 'naujas tekstas', txt_edited: 'naujas, pataisytas', txt_other: 'kita versija', txt_old: 'senas tekstas', txt_t_cur: 'Juodraštyje dabartinis lietuviškas tekstas (gruodžio 18 d.)', txt_t_edited: 'Dabartinis tekstas, bet šiai įmonei pataisytas ranka', txt_t_other: 'Juodraštyje kita teksto versija', txt_t_old: 'Juodraštyje dar senas tekstas', rev_range: '{a}–{b} per metus', rev_from: '{a}+ per metus', rev_any: 'Bet kokie pardavimai', rev_upto: 'Iki {b} per metus', rev_drag: 'Tempk ir pasirink metinius pardavimus', rev_note: 'Tik Lietuva (rekvizitai.lt)', rev_sort: 'Rikiuoti pagal pardavimus', rev_t: 'Pardavimo pajamos {y} m. (rekvizitai.lt)',
   sp_which: 'Kuri versija', sp_v_tailored: 'Pritaikyta', sp_v_simple: 'Paprasta', sp_v_note_s: 'Trumpai ir paprastai: kas yra worxmax ir 14 dienų bandymas. Paprastą versiją turi {n} juodraščiai, kiti išeis kaip parašyti.', sp_v_note_t: 'Kiekvienai įmonei parašytas laiškas.',
   sp_howmany: 'Kiek siųsti', sp_of: 'iš {n} paruoštų', sp_largest: 'Pirmiausia didžiausioms įmonėms.', sp_pace: 'Tempas', sp_every: 'Kas', sp_to: '–', sp_min: 'min., atsitiktinai', sp_perday: 'Daugiausia', sp_perday2: 'per dieną',
   sp_p_slow: 'Ramiai', sp_p_norm: 'Įprastai', sp_p_fast: 'Greičiau', sp_when: 'Kada', sp_hours: 'Siuntimo valandos', sp_from_h: 'nuo', sp_to_h: 'iki', sp_vil: '(Vilniaus laiku)', sp_now: 'Pradėti dabar', sp_later: 'Pradėti vėliau', sp_at: 'Pradžia',
