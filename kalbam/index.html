@@ -545,31 +545,51 @@ async function say(text,o={}){
 /* ---------- Kalbėjimas: mikrofonas ir vertinimas ---------- */
 let dict=null,dictNo=false,smp=null,M=null,SRC='voice';
 const HL=()=>SRC==='text'?'Jūsų atsakymas':'Išgirdau';
-function wireDict(d){dict=d;
-  d.onPartial(e=>{if(!M||M.done)return;M.part=(e&&e.text)||'';updMic();arm(M.part?3000:1800)});
+function wireDict(d){dict=d;if(d.onNote)d.onNote(t=>{if(M&&!M.done){M.note=t;updMic()}});
+  d.onPartial(e=>{if(!M||M.done)return;if(d.slow){M.spk=true;updMic();return}M.part=(e&&e.text)||'';updMic();arm(M.part?3000:1800)});
   d.onFinal(e=>{if(!M||M.done)return;M.fin+=(e&&e.text)||'';M.part='';updMic();arm(1800)});
-  d.onState(e=>{if(!M||M.done)return;M.st=e.state;if(e.state==='listening')arm(9000);if(e.state==='idle'){M.reason=e.reason;micDone()}else updMic()});
+  d.onState(e=>{if(!M||M.done)return;M.st=e.state;if(e.state==='listening')arm(d.slow?20000:9000);if(e.state==='idle'){M.reason=e.reason;micDone()}else updMic()});
   document.querySelectorAll('.needmic').forEach(x=>x.hidden=false)}
-/* Telefono / naršyklės kalbos atpažinimas – kai programa veikia ne Claude viduje (pvz., iPhone ekrane) */
-function browserDict(SR){let rec=null,st='idle';const cb={p(){},f(){},s(){}};const set=(state,reason)=>{st=state;cb.s(reason?{state,reason}:{state})};
-  return{onPartial:f=>{cb.p=f;return()=>{}},onFinal:f=>{cb.f=f;return()=>{}},onState:f=>{cb.s=f;return()=>{}},active:()=>st!=='idle',
-  start(o){return new Promise((res,rej)=>{try{rec=new SR();const l=o&&o.language;rec.lang=!l||l==='en'?'en-US':l;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;let started=false,err=null;
-    rec.onstart=()=>{started=true;set('listening');res()};
-    rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}if(fin)cb.f({text:' '+fin});cb.p({text:part})};
-    rec.onerror=e=>{err={'not-allowed':'not_granted','service-not-allowed':'not_granted','no-speech':'stopped','aborted':'stopped','audio-capture':'upstream_error','network':'upstream_error','language-not-supported':'unavailable'}[e.error]||'upstream_error'};
-    rec.onend=()=>{if(!started){set('idle',err||'upstream_error');rej({code:err||'upstream_error',message:''});return}set('idle',err&&err!=='stopped'?err:'stopped')};
-    set('starting');rec.start()}catch(e){set('idle','unavailable');rej({code:'unavailable',message:String(e)})}})},
-  stop(){return new Promise(r=>{if(!rec||st==='idle'){r();return}const t=setTimeout(r,2500);const prev=rec.onend;rec.onend=()=>{clearTimeout(t);if(prev)prev();r()};set('finishing');try{rec.stop()}catch(e){r()}})}}}
+/* Mikrofonas telefone: įrašome balsą ir atpažįstame jį pačiame telefone (Whisper modelis, veikia ir be interneto po pirmo karto) */
+const ASR_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js',ASR_MODEL='Xenova/whisper-tiny.en';
+let asrP=null;
+function loadAsr(note){if(asrP)return asrP;const prog={};
+  asrP=import(ASR_LIB).then(T=>{T.env.allowLocalModels=false;return T.pipeline('automatic-speech-recognition',ASR_MODEL,{dtype:'q8',progress_callback:e=>{if(e&&e.status==='progress'&&e.file&&e.total){prog[e.file]=[e.loaded||0,e.total];let a=0,b=0;for(const k in prog){a+=prog[k][0];b+=prog[k][1]}if(note)note(`Pirmą kartą ruošiamas kalbos atpažinimas… ${Math.round(a/b*100)} % (vėliau veiks iškart)`)}}})});
+  asrP.catch(()=>{asrP=null});return asrP}
+function recDict(){let st='idle',stream=null,ac=null,proc=null,src=null,chunks=[],rate=48000,heard=false,quiet=0,floor=0,n=0,stopP=null,t0=0;const cb={p(){},f(){},s(){},n(){}};
+  const set=(state,reason)=>{st=state;cb.s(reason?{state,reason}:{state})};
+  const cleanup=()=>{try{proc&&proc.disconnect();src&&src.disconnect()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ac&&ac.close()}catch(e){}proc=src=stream=ac=null};
+  function resample(){let len=0;chunks.forEach(c=>len+=c.length);const all=new Float32Array(len);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});
+    const r=rate/16000,out=new Float32Array(Math.floor(len/r));for(let i=0;i<out.length;i++){const x=i*r,k=Math.floor(x),f=x-k;out[i]=(all[k]||0)*(1-f)+(all[k+1]||0)*f}return out}
+  const d={isBrowser:true,slow:true,onPartial:f=>{cb.p=f;return()=>{}},onFinal:f=>{cb.f=f;return()=>{}},onState:f=>{cb.s=f;return()=>{}},onNote:f=>{cb.n=f;return()=>{}},active:()=>st!=='idle',
+  start(){if(st!=='idle')return Promise.resolve();chunks=[];heard=false;quiet=0;floor=0;n=0;stopP=null;set('starting');
+    try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();ac.resume&&ac.resume()}catch(e){set('idle','unavailable');return Promise.reject({code:'unavailable',message:''})}
+    loadAsr(t=>cb.n(t)).catch(()=>{});
+    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(sm=>{
+      if(st!=='starting'){sm.getTracks().forEach(t=>t.stop());throw{code:'stopped',message:''}}
+      stream=sm;rate=ac.sampleRate;src=ac.createMediaStreamSource(sm);proc=ac.createScriptProcessor(4096,1,1);t0=Date.now();
+      proc.onaudioprocess=e=>{if(st!=='listening')return;const x=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(x));let q=0;for(let i=0;i<x.length;i++)q+=x[i]*x[i];const rms=Math.sqrt(q/x.length);n++;
+        if(n<=4){floor=Math.max(floor,rms);return}const thr=Math.max(.012,floor*2.5);const sec=x.length/rate;
+        if(rms>thr){heard=true;quiet=0;cb.p({text:'…'})}else if(heard){quiet+=sec;if(quiet>1.3)d.stop()}
+        if(!heard&&Date.now()-t0>7000)d.stop();if(Date.now()-t0>15000)d.stop()};
+      src.connect(proc);proc.connect(ac.destination);set('listening')})
+    .catch(e=>{cleanup();const c=e&&e.code?e.code:(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))?'not_granted':'upstream_error';if(st!=='idle')set('idle',c);throw{code:c,message:String(e&&e.message||'')}})},
+  stop(){if(stopP)return stopP;if(st==='idle')return Promise.resolve();if(st==='starting'){cleanup();set('idle','stopped');return Promise.resolve()}
+    set('finishing');const audio=resample();cleanup();
+    stopP=(async()=>{try{if(!heard||audio.length<16000*0.3){set('idle','stopped');return}
+      cb.n('Atpažįstama…');const asr=await loadAsr(t=>cb.n(t));cb.n('Atpažįstama…');
+      const out=await asr(audio);let t=String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+      if(t)cb.f({text:' '+t});set('idle','stopped')}catch(e){set('idle','upstream_error')}finally{stopP=null}})();
+    return stopP}};
+  return d}
 if(window.claude&&claude.use){
   claude.use('dictation').then(d=>{if(d)wireDict(d)}).catch(()=>{});
   claude.use('sample').then(x=>{smp=x}).catch(()=>{});
-}else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let no=false;try{no=localStorage.getItem('kalbam-nomic')==='1'}catch(e){}
-  const iosApp=navigator.standalone===true||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches);
-  if(SR&&!no&&!iosApp){const d=browserDict(SR);d.isBrowser=true;wireDict(d)}}
+}else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext)){wireDict(recDict())}
 const talkOn=()=>{const p=P();return !(p&&p.set.voice===false)};
 const micOK=()=>!!dict&&!dictNo;
 const micBox=(k,l)=>`<div class="micbox"><button class="mic needmic" ${micOK()?'':'hidden'} data-a="mic" data-v="${k}" data-l="${esc(l)}">${ic('mic',24,2.2)}<span>${esc(l)}</span></button><div class="heard" aria-live="polite"></div>
-<form class="typed" data-k="${k}"><input class="in" name="t" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Parašykite angliškai" aria-label="Atsakymas angliškai"><button class="btn b" type="submit">Tikrinti</button></form>${micOK()?'':'<div class="sm mut" style="margin-top:6px">Norite atsakyti balsu? Paspauskite laukelį, tada mikrofoną klaviatūroje ir kalbėkite angliškai (klaviatūra turi būti angliška – perjunkite gaublio mygtuku).</div>'}<div class="mres"></div></div>`;
+<form class="typed" data-k="${k}"><input class="in" name="t" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Arba parašykite angliškai" aria-label="Atsakymas angliškai"><button class="btn b" type="submit">Tikrinti</button></form><div class="mres"></div></div>`;
 function arm(ms){if(!M)return;clearTimeout(M.t);M.t=setTimeout(micStop,ms)}
 function micStart(kind){
   if(!dict)return;
@@ -577,27 +597,26 @@ function micStart(kind){
   M={kind,fin:'',part:'',st:'starting',done:false,t:0};
   let pr;try{pr=dict.start({language:'en'})}catch(e){pr=Promise.reject(e)}
   Promise.resolve(pr).catch(e=>{const c=e&&e.code;if(!M||M.done||c==='stopped')return;M.done=true;clearTimeout(M.t);updMic();micErr(c)});
-  clearTimeout(M.t);M.t=setTimeout(()=>{if(M&&!M.done&&M.st==='starting'){M.done=true;try{dict.stop()}catch(e){}updMic();micErr('start_timeout')}},dict.isBrowser?5000:15000);updMic();mres('');
+  clearTimeout(M.t);M.t=setTimeout(()=>{if(M&&!M.done&&M.st==='starting'){M.done=true;try{dict.stop()}catch(e){}updMic();micErr('start_timeout')}},dict.slow?45000:15000);updMic();mres('');
 }
 async function micStop(){if(!M||M.done)return;clearTimeout(M.t);M.st='finishing';updMic();
-  try{await Promise.race([dict.stop(),new Promise(r=>setTimeout(r,4000))])}catch(e){}micDone()}
+  try{await Promise.race([dict.stop(),new Promise(r=>setTimeout(r,dict.slow?120000:4000))])}catch(e){}micDone()}
 function micDone(){if(!M||M.done)return;M.done=true;clearTimeout(M.t);const said=(M.fin+' '+M.part).replace(/\s+/g,' ').trim();updMic();
   if(!said){micErr(M.reason);return}
   SRC='voice';const f=EV[M.kind];if(f)f(said)}
 function micErr(c){
-  const m={not_granted:'Mikrofonas neleidžiamas. Leiskite jį naršyklės nustatymuose arba parašykite atsakymą.',
+  const m={not_granted:'Mikrofonas neleidžiamas. iPhone: Nustatymai → Safari → Mikrofonas → „Klausti“ arba „Leisti“. Tada bandykite dar kartą.',
     unavailable:'Kalbėjimas šiame įrenginyje ar paskyroje nepasiekiamas. Parašykite atsakymą – telefone galite paspausti klaviatūros mikrofoną.',
     rate_limited:'Mikrofonas šiuo metu užimtas. Palaukite kelias sekundes ir bandykite dar.',
     dismissed:'Leidimo klausimas buvo uždarytas. Paspauskite mikrofoną dar kartą ir leiskite jį naudoti.',
     no_gesture:'Paspauskite mikrofono mygtuką dar kartą.',
-    upstream_error:'Mikrofonas ar kalbos atpažinimas sutriko. Bandykite dar kartą arba parašykite atsakymą.'}[c]||'Nieko neišgirdau. Paspauskite mikrofoną ir kalbėkite angliškai, šiek tiek garsiau.';
-  if(c==='start_timeout'){dictNo=true;try{localStorage.setItem('kalbam-nomic','1')}catch(e){}document.querySelectorAll('.needmic').forEach(x=>x.hidden=true);
-    mres('<p class="tip" style="margin-top:10px">Mikrofono mygtukas šiame įrenginyje nesijungia. Atsakykite balsu per klaviatūrą: paspauskite laukelį žemiau, tada <b>mikrofoną klaviatūroje</b> ir kalbėkite angliškai. Klaviatūra turi būti angliška – perjunkite gaublio mygtuku.</p>');return}
+    upstream_error:'Kalbos atpažinimas nepavyko. Patikrinkite internetą (reikia tik pirmą kartą) ir bandykite dar kartą.'}[c]||'Nieko neišgirdau. Paspauskite mikrofoną ir kalbėkite angliškai, šiek tiek garsiau.';
+  if(c==='start_timeout'){mres('<p class="mut" style="margin:8px 0 0">Mikrofonas nepasijungė. Paspauskite mygtuką dar kartą ir, jei telefonas klausia, leiskite naudoti mikrofoną.</p>');return}
   if(c==='not_granted'||c==='unavailable'){dictNo=true;document.querySelectorAll('.needmic').forEach(x=>x.hidden=true)}
   mres(`<p class="mut" style="margin:8px 0 0">${m}</p>`)}
 function updMic(){const b=$('.mic');if(!b)return;const on=!!(M&&!M.done),t=M?(M.fin+' '+M.part).trim():'';b.classList.toggle('on',on);
-  b.querySelector('span').textContent=!on?(b.dataset.l||'Kalbėti'):M.st==='starting'?'Jungiamas mikrofonas…':M.st==='finishing'?'Apdorojama…':'Klausausi… paspauskite, kai baigsite';
-  const h=$('.heard');if(h)h.textContent=!on?'':M.st==='starting'?'Jei naršyklė klausia leidimo naudoti mikrofoną – leiskite.':t?'Girdžiu: '+t:'Kalbėkite angliškai…'}
+  b.querySelector('span').textContent=!on?(b.dataset.l||'Kalbėti'):M.st==='starting'?'Jungiamas mikrofonas…':M.st==='finishing'?'Atpažįstama…':'Klausausi… paspauskite, kai baigsite';
+  const h=$('.heard');if(h)h.textContent=!on?'':M.st==='starting'?'Jei telefonas klausia leidimo naudoti mikrofoną – spauskite „Leisti“.':M.st==='finishing'?(M.note||'Atpažįstama…'):t?'Girdžiu: '+t:M.spk?'Girdžiu jus… kai baigsite, palaukite akimirką arba paspauskite mygtuką.':'Kalbėkite angliškai…'}
 function mres(h){const e=$('.mres');if(e)e.innerHTML=h}
 const CONTR={"i'm":"i am","you're":"you are","it's":"it is","what's":"what is","let's":"let us","don't":"do not","doesn't":"does not","can't":"cannot","i'll":"i will","that's":"that is","there's":"there is","isn't":"is not","we're":"we are","they're":"they are","i've":"i have","won't":"will not","i'd":"i would","okay":"ok","wi-fi":"wifi","im":"i am","dont":"do not","whats":"what is","lets":"let us","youre":"you are","cant":"cannot","thats":"that is"};
 const NUMW={0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve',15:'fifteen',20:'twenty',30:'thirty',100:'one hundred'};
