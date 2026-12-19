@@ -180,7 +180,16 @@ p{margin:0 0 .8em}button,input,textarea{font:inherit;color:inherit}input,textare
 .certi{text-align:center;border:6px double var(--blue);border-radius:20px;padding:28px 18px;background:var(--bg)}
 .certi .stamps{justify-content:center;display:flex;flex-wrap:wrap;gap:6px}
 .mic{border:0;border-radius:999px;background:var(--red);color:#fff;padding:12px 22px 12px 16px;min-height:56px;font-weight:800;display:inline-flex;gap:10px;align-items:center;cursor:pointer;font-size:1.05rem}
-.mic.on{background:var(--ok);animation:pulse 1s infinite}
+.mic.on{background:var(--ok);animation:ring 1.6s ease-out infinite}
+.mic.on.busy{background:var(--blue);animation:none}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.lvlm{display:none;gap:3px;align-items:center;height:24px;width:31px;flex:none}
+.mic.on:not(.busy) .lvlm{display:inline-flex}.mic.on:not(.busy)>svg{display:none}
+.lvlm i{display:block;width:4px;border-radius:2px;background:#fff;height:calc(5px + max(var(--lv,.25),.2) * 19px * var(--k));transition:height .09s}
+.lvlm.anim i{height:calc(6px + 16px * var(--k));animation:bars .8s ease-in-out infinite alternate}
+.lvlm.anim i:nth-child(2){animation-delay:.15s}.lvlm.anim i:nth-child(3){animation-delay:.3s}.lvlm.anim i:nth-child(4){animation-delay:.45s}
+@keyframes bars{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.mic.busy>svg{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .mic[hidden]{display:none}
 .typed{display:flex;gap:8px;margin-top:10px}.typed .in{flex:1}
 .heard{margin-top:8px;color:var(--mut);font-style:italic;min-height:1.2em}
@@ -545,7 +554,7 @@ async function say(text,o={}){
 /* ---------- Kalbėjimas: mikrofonas ir vertinimas ---------- */
 let dict=null,dictNo=false,smp=null,M=null,SRC='voice';
 const HL=()=>SRC==='text'?'Jūsų atsakymas':'Išgirdau';
-function wireDict(d){dict=d;if(d.onNote)d.onNote(t=>{if(M&&!M.done){M.note=t;updMic()}});
+function wireDict(d){dict=d;if(d.onNote)d.onNote(t=>{if(M&&!M.done){M.note=t;updMic()}});if(d.onLevel)d.onLevel(v=>{const b=$('.mic');if(b)b.style.setProperty('--lv',v.toFixed(2))});
   d.onPartial(e=>{if(!M||M.done)return;if(d.slow){M.spk=true;updMic();return}M.part=(e&&e.text)||'';updMic();arm(M.part?3000:1800)});
   d.onFinal(e=>{if(!M||M.done)return;M.fin+=(e&&e.text)||'';M.part='';updMic();arm(1800)});
   d.onState(e=>{if(!M||M.done)return;M.st=e.state;if(e.state==='listening')arm(d.slow?20000:9000);if(e.state==='idle'){M.reason=e.reason;micDone()}else updMic()});
@@ -556,29 +565,41 @@ let asrP=null;
 function loadAsr(note){if(asrP)return asrP;const prog={};
   asrP=import(ASR_LIB).then(T=>{T.env.allowLocalModels=false;return T.pipeline('automatic-speech-recognition',ASR_MODEL,{dtype:'q8',progress_callback:e=>{if(e&&e.status==='progress'&&e.file&&e.total){prog[e.file]=[e.loaded||0,e.total];let a=0,b=0;for(const k in prog){a+=prog[k][0];b+=prog[k][1]}if(note)note(`Pirmą kartą ruošiamas kalbos atpažinimas… ${Math.round(a/b*100)} % (vėliau veiks iškart)`)}}})});
   asrP.catch(()=>{asrP=null});return asrP}
-function recDict(){let st='idle',stream=null,ac=null,proc=null,src=null,chunks=[],rate=48000,heard=false,quiet=0,floor=0,n=0,stopP=null,t0=0;const cb={p(){},f(){},s(){},n(){}};
+let AC1=null;
+function wavUrl(pcm){const n=pcm.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(pcm[i]));const g=peak>0?Math.min(4,.9/peak):1;
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,pcm[i]*g));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function recDict(){let st='idle',stream=null,proc=null,src=null,chunks=[],rate=48000,heard=false,quiet=0,floor=0,n=0,stopP=null,t0=0,last=0,iv=0,err=null,lastUrl=null;const cb={p(){},f(){},s(){},n(){},l(){}};
   const set=(state,reason)=>{st=state;cb.s(reason?{state,reason}:{state})};
-  const cleanup=()=>{try{proc&&proc.disconnect();src&&src.disconnect()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{ac&&ac.close()}catch(e){}proc=src=stream=ac=null};
-  function resample(){let len=0;chunks.forEach(c=>len+=c.length);const all=new Float32Array(len);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});
+  const cleanup=()=>{clearInterval(iv);iv=0;try{proc&&(proc.onaudioprocess=null);proc&&proc.disconnect();src&&src.disconnect()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}proc=src=stream=null;cb.l(0)};
+  function joined(){let len=0;chunks.forEach(c=>len+=c.length);const all=new Float32Array(len);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});
     const r=rate/16000,out=new Float32Array(Math.floor(len/r));for(let i=0;i<out.length;i++){const x=i*r,k=Math.floor(x),f=x-k;out[i]=(all[k]||0)*(1-f)+(all[k+1]||0)*f}return out}
-  const d={isBrowser:true,slow:true,onPartial:f=>{cb.p=f;return()=>{}},onFinal:f=>{cb.f=f;return()=>{}},onState:f=>{cb.s=f;return()=>{}},onNote:f=>{cb.n=f;return()=>{}},active:()=>st!=='idle',
-  start(){if(st!=='idle')return Promise.resolve();chunks=[];heard=false;quiet=0;floor=0;n=0;stopP=null;set('starting');
-    try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();ac.resume&&ac.resume()}catch(e){set('idle','unavailable');return Promise.reject({code:'unavailable',message:''})}
+  const d={isBrowser:true,slow:true,onPartial:f=>{cb.p=f;return()=>{}},onFinal:f=>{cb.f=f;return()=>{}},onState:f=>{cb.s=f;return()=>{}},onNote:f=>{cb.n=f;return()=>{}},onLevel:f=>{cb.l=f;return()=>{}},
+  lastAudio:()=>lastUrl,active:()=>st!=='idle',
+  start(){if(st!=='idle'){cleanup();stopP=null;st='idle'}
+    chunks=[];heard=false;quiet=0;floor=0;n=0;err=null;set('starting');
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC1||AC1.state==='closed')AC1=new AC();if(AC1.state!=='running'&&AC1.resume)AC1.resume()}catch(e){set('idle','unavailable');return Promise.reject({code:'unavailable',message:''})}
     loadAsr(t=>cb.n(t)).catch(()=>{});
     return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(sm=>{
       if(st!=='starting'){sm.getTracks().forEach(t=>t.stop());throw{code:'stopped',message:''}}
-      stream=sm;rate=ac.sampleRate;src=ac.createMediaStreamSource(sm);proc=ac.createScriptProcessor(4096,1,1);t0=Date.now();
-      proc.onaudioprocess=e=>{if(st!=='listening')return;const x=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(x));let q=0;for(let i=0;i<x.length;i++)q+=x[i]*x[i];const rms=Math.sqrt(q/x.length);n++;
-        if(n<=4){floor=Math.max(floor,rms);return}const thr=Math.max(.012,floor*2.5);const sec=x.length/rate;
-        if(rms>thr){heard=true;quiet=0;cb.p({text:'…'})}else if(heard){quiet+=sec;if(quiet>1.3)d.stop()}
-        if(!heard&&Date.now()-t0>7000)d.stop();if(Date.now()-t0>15000)d.stop()};
-      src.connect(proc);proc.connect(ac.destination);set('listening')})
+      const ac=AC1;stream=sm;rate=ac.sampleRate;src=ac.createMediaStreamSource(sm);proc=ac.createScriptProcessor(4096,1,1);t0=last=Date.now();
+      proc.onaudioprocess=e=>{if(st!=='listening')return;last=Date.now();const x=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(x));let q=0;for(let i=0;i<x.length;i++)q+=x[i]*x[i];const rms=Math.sqrt(q/x.length);n++;
+        cb.l(Math.min(1,Math.sqrt(rms)*3.2));if(n<=4){floor=Math.max(floor,rms);return}const thr=Math.max(.012,floor*2.5);
+        if(rms>thr){heard=true;quiet=0;cb.p({text:'…'})}else if(heard){quiet+=x.length/rate;if(quiet>1.4)d.stop()}};
+      src.connect(proc);proc.connect(ac.destination);
+      iv=setInterval(()=>{if(st!=='listening')return;const now=Date.now();
+        if(now-last>2500){err='no_audio';try{AC1&&AC1.close()}catch(e){}AC1=null;d.stop();return}
+        if(!heard&&now-t0>8000)d.stop();else if(now-t0>15000)d.stop()},250);
+      set('listening')})
     .catch(e=>{cleanup();const c=e&&e.code?e.code:(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))?'not_granted':'upstream_error';if(st!=='idle')set('idle',c);throw{code:c,message:String(e&&e.message||'')}})},
   stop(){if(stopP)return stopP;if(st==='idle')return Promise.resolve();if(st==='starting'){cleanup();set('idle','stopped');return Promise.resolve()}
-    set('finishing');const audio=resample();cleanup();
-    stopP=(async()=>{try{if(!heard||audio.length<16000*0.3){set('idle','stopped');return}
+    set('finishing');const audio=joined();cleanup();try{AC1&&AC1.suspend&&AC1.suspend()}catch(e){}
+    stopP=(async()=>{try{if(err){set('idle',err);return}if(!heard||audio.length<16000*0.3){set('idle','stopped');return}
+      try{if(lastUrl)URL.revokeObjectURL(lastUrl)}catch(e){}lastUrl=wavUrl(audio);
       cb.n('Atpažįstama…');const asr=await loadAsr(t=>cb.n(t));cb.n('Atpažįstama…');
-      const out=await asr(audio);let t=String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+      const out=await Promise.race([asr(audio),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),60000))]);
+      let t=String(out&&out.text||'').replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
       if(t)cb.f({text:' '+t});set('idle','stopped')}catch(e){set('idle','upstream_error')}finally{stopP=null}})();
     return stopP}};
   return d}
@@ -588,7 +609,7 @@ if(window.claude&&claude.use){
 }else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext)){wireDict(recDict())}
 const talkOn=()=>{const p=P();return !(p&&p.set.voice===false)};
 const micOK=()=>!!dict&&!dictNo;
-const micBox=(k,l)=>`<div class="micbox"><button class="mic needmic" ${micOK()?'':'hidden'} data-a="mic" data-v="${k}" data-l="${esc(l)}">${ic('mic',24,2.2)}<span>${esc(l)}</span></button><div class="heard" aria-live="polite"></div>
+const micBox=(k,l)=>`<div class="micbox"><button class="mic needmic" ${micOK()?'':'hidden'} data-a="mic" data-v="${k}" data-l="${esc(l)}">${ic('mic',24,2.2)}<span class="lvlm ${dict&&dict.onLevel?'':'anim'}" aria-hidden="true"><i style="--k:.45"></i><i style="--k:.75"></i><i style="--k:1"></i><i style="--k:.75"></i><i style="--k:.45"></i></span><span>${esc(l)}</span></button><div class="heard" aria-live="polite"></div>
 <form class="typed" data-k="${k}"><input class="in" name="t" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Arba parašykite angliškai" aria-label="Atsakymas angliškai"><button class="btn b" type="submit">Tikrinti</button></form><div class="mres"></div></div>`;
 function arm(ms){if(!M)return;clearTimeout(M.t);M.t=setTimeout(micStop,ms)}
 function micStart(kind){
@@ -610,12 +631,13 @@ function micErr(c){
     rate_limited:'Mikrofonas šiuo metu užimtas. Palaukite kelias sekundes ir bandykite dar.',
     dismissed:'Leidimo klausimas buvo uždarytas. Paspauskite mikrofoną dar kartą ir leiskite jį naudoti.',
     no_gesture:'Paspauskite mikrofono mygtuką dar kartą.',
+    no_audio:'Mikrofonas negavo garso. Paspauskite mygtuką dar kartą.',
     upstream_error:'Kalbos atpažinimas nepavyko. Patikrinkite internetą (reikia tik pirmą kartą) ir bandykite dar kartą.'}[c]||'Nieko neišgirdau. Paspauskite mikrofoną ir kalbėkite angliškai, šiek tiek garsiau.';
   if(c==='start_timeout'){mres('<p class="mut" style="margin:8px 0 0">Mikrofonas nepasijungė. Paspauskite mygtuką dar kartą ir, jei telefonas klausia, leiskite naudoti mikrofoną.</p>');return}
   if(c==='not_granted'||c==='unavailable'){dictNo=true;document.querySelectorAll('.needmic').forEach(x=>x.hidden=true)}
   mres(`<p class="mut" style="margin:8px 0 0">${m}</p>`)}
-function updMic(){const b=$('.mic');if(!b)return;const on=!!(M&&!M.done),t=M?(M.fin+' '+M.part).trim():'';b.classList.toggle('on',on);
-  b.querySelector('span').textContent=!on?(b.dataset.l||'Kalbėti'):M.st==='starting'?'Jungiamas mikrofonas…':M.st==='finishing'?'Atpažįstama…':'Klausausi… paspauskite, kai baigsite';
+function updMic(){const b=$('.mic');if(!b)return;const on=!!(M&&!M.done),t=M?(M.fin+' '+M.part).trim():'';b.classList.toggle('on',on);b.classList.toggle('busy',on&&M.st!=='listening');
+  b.querySelector('span:last-child').textContent=!on?(b.dataset.l||'Kalbėti'):M.st==='starting'?'Jungiamas mikrofonas…':M.st==='finishing'?'Atpažįstama…':'Klausausi… paspauskite, kai baigsite';
   const h=$('.heard');if(h)h.textContent=!on?'':M.st==='starting'?'Jei telefonas klausia leidimo naudoti mikrofoną – spauskite „Leisti“.':M.st==='finishing'?(M.note||'Atpažįstama…'):t?'Girdžiu: '+t:M.spk?'Girdžiu jus… kai baigsite, palaukite akimirką arba paspauskite mygtuką.':'Kalbėkite angliškai…'}
 function mres(h){const e=$('.mres');if(e)e.innerHTML=h}
 const CONTR={"i'm":"i am","you're":"you are","it's":"it is","what's":"what is","let's":"let us","don't":"do not","doesn't":"does not","can't":"cannot","i'll":"i will","that's":"that is","there's":"there is","isn't":"is not","we're":"we are","they're":"they are","i've":"i have","won't":"will not","i'd":"i would","okay":"ok","wi-fi":"wifi","im":"i am","dont":"do not","whats":"what is","lets":"let us","youre":"you are","cant":"cannot","thats":"that is"};
@@ -626,10 +648,12 @@ const weq=(a,b)=>{if(a===b)return true;const L=Math.max(a.length,b.length),d=lev
 function cmp(exp,said){const e=words(exp),w=words(said),m=e.length,n=w.length;const L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
   for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=weq(e[i],w[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   const hit=new Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(weq(e[i],w[j])){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
-  const k=hit.filter(Boolean).length;return{score:m?k/Math.max(m,Math.round(n*.85)):0,hit,e}}
+  const k=hit.filter(Boolean).length;return{score:m?k/Math.max(m,Math.round(n*.85)):0,hit,e,ex:exp}}
 const marks=r=>r.e.map((w,i)=>`<span class="${r.hit[i]?'w-ok':'w-no'}">${esc(w)}</span>`).join(' ');
+const meBtn=()=>SRC==='voice'&&dict&&dict.lastAudio&&dict.lastAudio()?`<button class="btn o mebtn" data-a="playme">${ic('spk',18)} Mano įrašas</button>`:'';
+let meAud=null;
 function evalBox(r,said,extra=''){const ok=r.score>=.6,t=r.score>=.85?'Puikiai pasakyta!':ok?'Gerai! Beveik tobula.':'Dar ne visai – pabandykite dar kartą.';
-  return `<div class="fb ${ok?'ok':'no'}" style="margin-top:12px"><div><b>${t}</b><div>${HL()}: „${esc(said)}“</div><div class="sm" style="margin-top:6px">Frazė: ${marks(r)}</div>${r.score<.85?'<div class="sm mut">Pabraukti žodžiai – tie, kurių aiškiai neišgirdau.</div>':''}${extra}</div></div>`}
+  return `<div class="fb ${ok?'ok':'no'}" style="margin-top:12px"><div><b>${t}</b><div>${HL()}: „${esc(said)}“</div><div class="sm" style="margin-top:6px">Frazė: ${marks(r)}</div>${r.score<.85?'<div class="sm mut">Pabraukti žodžiai – tie, kurių aiškiai neišgirdau.</div>':''}${meBtn()?`<div class="row" style="margin-top:10px">${meBtn()}<button class="btn o" data-a="say" data-t="${esc(r.ex||'')}">${ic('spk',18)} Pavyzdys</button></div>`:''}${extra}</div></div>`}
 function spoke(){const p=P();p.spoken=(p.spoken||0)+1;bump(p,'spoken');save(p)}
 const EV={
   learn(said){if(V.n!=='learn')return;const x=IT[V.a.list[V.a.i]],r=cmp(nm(x.en,P()),said);if(r.score>=.6)spoke();mres(evalBox(r,said))},
@@ -639,8 +663,8 @@ const EV={
   async scene(said){if(V.n!=='scene'||!Scn)return;const p=P(),s=Scn.s,at=Scn.step,op=s.lines[at][1];
     const rs=op.map(o=>cmp(nm(o[0],p),said));let b=0;rs.forEach((r,j)=>{if(r.score>rs[b].score)b=j});
     if(b===0&&rs[0].score>=.6){spoke();sceneAccept(op[0][0],op[0][1],said,rs[0].score>=.85?'Puikiai pasakyta!':'Gerai, supratau!');return}
-    if(b!==0&&rs[b].score>=.7){Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>Tai reiškia „${esc(nm(op[b][1],p))}“ – čia netinka. Pabandykite dar kartą.</div></div>`;render();return}
-    const fail=()=>{Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>Nepavyko suprasti atsakymo. Pabandykite dar kartą, paspauskite „Užuomina“ arba rinkitės iš variantų.</div></div>`;render()};
+    if(b!==0&&rs[b].score>=.7){Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>Tai reiškia „${esc(nm(op[b][1],p))}“ – čia netinka. Pabandykite dar kartą.${meBtn()?`<div style="margin-top:8px">${meBtn()}</div>`:''}</div></div>`;render();return}
+    const fail=()=>{Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>Nepavyko suprasti atsakymo. Pabandykite dar kartą, paspauskite „Užuomina“ arba rinkitės iš variantų.${meBtn()?`<div style="margin-top:8px">${meBtn()}</div>`:''}</div></div>`;render()};
     if(!smp){fail();return}
     Scn.fb='<div class="fb" style="margin-top:12px;background:var(--soft)"><div>Mokytojas tikrina jūsų atsakymą…</div></div>';render();
     const them=Scn.log.filter(x=>x[0]==='t').pop();
@@ -653,7 +677,7 @@ Reply ONLY with JSON: {"ok": true or false, "fixed": "the learner's reply rewrit
     try{const j=await smp.json(prompt,{modelTier:'quick'});
       if(!Scn||Scn.s!==s||Scn.step!==at)return;
       if(j&&j.ok){spoke();sceneAccept(String(j.fixed||said),String(j.tr||''),said,'Supratau! '+String(j.lt||''));return}
-      Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>${esc(j&&j.lt||'Šis atsakymas čia netinka.')}<div class="sm" style="margin-top:6px">Pavyzdys: ${esc(nm(op[0][0],p))} ${spk(op[0][0],'s')}</div></div></div>`;render();
+      Scn.miss++;Scn.fb=`<div class="fb no" style="margin-top:12px"><div><b>${HL()}: „${esc(said)}“</b>${esc(j&&j.lt||'Šis atsakymas čia netinka.')}<div class="sm" style="margin-top:6px">Pavyzdys: ${esc(nm(op[0][0],p))} ${spk(op[0][0],'s')}</div>${meBtn()?`<div style="margin-top:8px">${meBtn()}</div>`:''}</div></div>`;render();
     }catch(e){if(Scn&&Scn.s===s&&Scn.step===at)fail()}
   }
 };
@@ -895,7 +919,7 @@ function finish(){
 /* ---------- Scenos ---------- */
 function startScene(id){const s=SC.find(x=>x.id===id);Scn={s,step:0,log:[],bad:[],miss:0,opts:[],busy:false};nextThem();if(V.n==='scene')render();else go('scene')}
 function nextThem(){const s=Scn.s;if(Scn.step<s.lines.length&&s.lines[Scn.step][0]==='t'){const l=s.lines[Scn.step];Scn.log.push(['t',l[1],l[2]]);Scn.step++}if(Scn.step<s.lines.length){Scn.opts=shuf(s.lines[Scn.step][1].map((_,j)=>j));Scn.bad=[];Scn.hint=0;Scn.tap=false;Scn.fb=''}}
-function sceneAccept(text,tr,said,msg){const s=Scn.s;Scn.log.push(['y',text,tr]);Scn.last=`<div class="fb ok"><div><b>${esc(msg)}</b>${HL()}: „${esc(said)}“</div></div>`;Scn.step++;
+function sceneAccept(text,tr,said,msg){const s=Scn.s;Scn.log.push(['y',text,tr]);Scn.last=`<div class="fb ok"><div><b>${esc(msg)}</b>${HL()}: „${esc(said)}“${meBtn()?`<div style="margin-top:8px">${meBtn()}</div>`:''}</div></div>`;Scn.step++;
   if(Scn.step>=s.lines.length){const p=P();p.scenes[s.id]=1;dayDone(p);bump(p,'scenes');save(p);render();return}
   nextThem();render()}
 async function sceneAns(j){const s=Scn.s,l=s.lines[Scn.step];if(j!==0){Scn.bad.push(j);Scn.miss++;render();return}
@@ -938,6 +962,7 @@ const A={
   tcheck:()=>{const q=Q.qs[Q.i];answer(q.pk.map(k=>q.w[k]).join(' ')===IT[q.id].en)},
   qnext:()=>{Q.heard=null;if(Q.i<Q.qs.length-1){Q.i++;Q.ans=false;render()}else finish()},
   mic:v=>micStart(v),
+  playme:()=>{const u=dict&&dict.lastAudio&&dict.lastAudio();if(!u)return;try{if(meAud)meAud.pause();meAud=new Audio(u);meAud.play().catch(()=>toast('Nepavyko paleisti įrašo'))}catch(e){}},
   qshow:()=>{Q.qs[Q.i].showEn=true;render()},
   sayskip:()=>{const q=Q.qs[Q.i];Q.qs[Q.i]=mkQ(q.id,'lt2en');render()},
   qskip:()=>answer(false),
