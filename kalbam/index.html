@@ -18,11 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141b);--ink:light-dark(#151a22,#eef1f5);--mut:light-dark(#566173,#a7b2c2);--soft:light-dark(#f1f5fc,#18212d);--line:light-dark(#d6deeb,#2b3746);--blue:light-dark(#1b54b8,#2f68c9);--sky:light-dark(#dce9fc,#16243a);--red:light-dark(#c8243a,#e3485b);--ok:light-dark(#17703f,#4cc47f);--okbg:light-dark(#e2f4e9,#14301f);--warm:light-dark(#9a4a00,#ffb066);--warmbg:light-dark(#fff1e0,#3a2612);--z:1}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141b25);--page:light-dark(#f2f5fa,#0b1016);--shadow:light-dark(0 1px 2px rgba(16,32,64,.06),0 0 0 transparent);--ink:light-dark(#151a22,#eef1f5);--mut:light-dark(#566173,#a7b2c2);--soft:light-dark(#f1f5fc,#18212d);--line:light-dark(#d6deeb,#2b3746);--blue:light-dark(#1b54b8,#2f68c9);--sky:light-dark(#dce9fc,#16243a);--red:light-dark(#c8243a,#e3485b);--ok:light-dark(#17703f,#4cc47f);--okbg:light-dark(#e2f4e9,#14301f);--warm:light-dark(#9a4a00,#ffb066);--warmbg:light-dark(#fff1e0,#3a2612);--z:1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{font-size:calc(18px * var(--z))}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0 0 .4em;font-weight:800}h1{font-size:clamp(1.8rem,5vw,2.5rem)}h2{font-size:1.45rem}h3{font-size:1.15rem}
 p{margin:0 0 .8em}button,input,textarea{font:inherit;color:inherit}input,textarea{font-size:max(16px,1rem)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -31,19 +31,43 @@ p{margin:0 0 .8em}button,input,textarea{font:inherit;color:inherit}input,textare
 </head>
 <body>
 <style>
-#hd{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 16px;min-height:60px}
+#hd{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--blue) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 16px;min-height:58px}
+#bk.x{background:rgba(255,255,255,.22)}
+body.imm #me,body.imm .ttl .lg{display:none}
+#tb{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:space-around;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+body.tabs #tb{display:flex}body.tabs #app{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#tb button{flex:1;max-width:120px;border:0;background:none;color:var(--mut);display:grid;justify-items:center;gap:2px;font:inherit;font-size:.72rem;font-weight:700;padding:6px 0;cursor:pointer;min-height:52px}
+#tb button svg{width:26px;height:26px}#tb button[aria-current=page]{color:var(--blue)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;display:none}
+.in-f{animation:inF .32s cubic-bezier(.2,.8,.2,1)}.in-b{animation:inB .32s cubic-bezier(.2,.8,.2,1)}.in-t{animation:inT .22s ease-out}
+@keyframes inF{from{opacity:0;transform:translateX(26px)}}@keyframes inB{from{opacity:0;transform:translateX(-26px)}}@keyframes inT{from{opacity:0;transform:translateY(6px)}}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn,.opt,.unit,.pc,.tile,.chip,.spk,.mic,.scn button,#tb button{transition:transform .12s ease,background-color .2s,border-color .2s,box-shadow .2s}
+.btn:active,.opt:active:not(:disabled),.unit:active,.pc:active,.tile:active,.chip:active,.spk:active,.mic:active,.scn button:active{transform:scale(.97)}
+.hhead{display:flex;gap:16px;align-items:center;justify-content:space-between}.ring{width:84px;height:84px;flex:none}.ring circle{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.top .dots{margin-top:14px}
+.prog i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.opt.ok{animation:pop .35s ease}.opt.no{animation:shake .4s ease}
+@keyframes pop{40%{transform:scale(1.03)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fb{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.bub:last-child{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.pc,.unit,.flash,.scn button,.pr,.lvl,.cta{background:var(--bg);box-shadow:var(--shadow),0 6px 20px rgba(16,32,64,.05)}
+.lvl .unit,.lvl .scn button{background:var(--soft);box-shadow:none}
+.top{box-shadow:0 10px 30px color-mix(in srgb,var(--blue) 30%,transparent)}
+@media(hover:hover){.pc:hover,.opt:hover:not(:disabled),.unit:hover{border-color:var(--blue)}}
+.kpi.dark{color:var(--ink)}.kpi.dark span{opacity:1}.kpi.dark span{color:var(--mut)}.kpi.dark b{color:var(--ink)}
 #hd .ttl{font-weight:800;font-size:1.1rem;flex:1;display:flex;align-items:center;gap:10px}
 #hd .ttl svg{flex:none}
 #hd button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
 #hd button[hidden]{display:none}
 @media(max-width:480px){#bk:not([hidden])~.ttl span,#bk:not([hidden])~#me span:last-child{display:none}}
 .av{width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
-#app{max-width:820px;margin:0 auto;padding:22px 16px 80px}
+#app{max-width:820px;margin:0 auto;padding:22px 16px 80px;will-change:transform}
 .btn{border:0;border-radius:14px;padding:12px 20px;min-height:52px;font-weight:700;cursor:pointer;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center}
 .btn.p{background:var(--red);color:#fff}.btn.b{background:var(--blue);color:#fff}.btn.o{background:transparent;border:2px solid var(--line)}.btn.w{width:100%}
 .btn:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.card{background:var(--soft);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.card{background:var(--bg);border-radius:20px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow),0 6px 20px rgba(16,32,64,.05)}
 .mut{color:var(--mut)}.sm{font-size:.88rem}
 .sec{margin:28px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .sec h2{margin:0}
@@ -59,10 +83,17 @@ p{margin:0 0 .8em}button,input,textarea{font:inherit;color:inherit}input,textare
 </style>
 <header id="hd">
 <button id="bk" data-a="back" hidden aria-label="Atgal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Atgal</button>
-<div class="ttl"><svg width="30" height="30" viewBox="0 0 32 32"><rect x="2" y="5" width="20" height="15" rx="5" fill="#fff"/><path d="M7 20l-2 5 6-5z" fill="#fff"/><rect x="11" y="11" width="19" height="14" rx="5" fill="#ff8a96"/><path d="M25 25l2 4-6-4z" fill="#ff8a96"/></svg><span>Kalbam angliškai</span></div>
+<div class="ttl"><svg class="lg" width="30" height="30" viewBox="0 0 32 32"><rect x="2" y="5" width="20" height="15" rx="5" fill="#fff"/><path d="M7 20l-2 5 6-5z" fill="#fff"/><rect x="11" y="11" width="19" height="14" rx="5" fill="#ff8a96"/><path d="M25 25l2 4-6-4z" fill="#ff8a96"/></svg><span id="ttl">Kalbam angliškai</span></div>
 <button id="me" data-a="home" hidden></button>
 </header>
 <main id="app"><h1>Kalbam angliškai</h1><p class="mut">Kraunama…</p></main>
+<nav id="tb" aria-label="Pagrindinis meniu">
+<button data-a="tab" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/></svg>Šiandien</button>
+<button data-a="tab" data-v="course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 016 4h13v14H6a2 2 0 00-2 2zM4 20V5.5M8 8h7"/></svg>Kursas</button>
+<button data-a="tab" data-v="awards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4.5a3 3 0 003.5 4M16 6h3.5a3 3 0 01-3.5 4M12 13v4M8.5 21h7M10 17h4"/></svg>Pasiekimai</button>
+<button data-a="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 110 6 3 3 0 010-6zM12 2.5v3M12 18.5v3M4.2 6l2.6 1.5M17.2 16.5l2.6 1.5M4.2 18l2.6-1.5M17.2 7.5L19.8 6"/></svg>Nustatymai</button>
+</nav>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
 <div id="dlg" role="dialog" aria-modal="true"><div class="box"><p id="dlgT" style="font-size:1.1rem;font-weight:700"></p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn o" id="dlgN">Ne</button><button class="btn p" id="dlgY">Taip</button></div></div></div>
 
@@ -71,7 +102,7 @@ p{margin:0 0 .8em}button,input,textarea{font:inherit;color:inherit}input,textare
 .hero svg{display:block;width:100%;height:auto}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
 .pc{background:var(--soft);border:2px solid transparent;border-radius:18px;padding:18px;text-align:left;cursor:pointer;display:flex;gap:14px;align-items:center;font:inherit;color:inherit}
-.pc:hover{border-color:var(--blue)}.pc .av{width:3.2rem;height:3.2rem;font-size:1.3rem}
+.pc .av{width:3.2rem;height:3.2rem;font-size:1.3rem}
 .pc b{display:block;font-size:1.2rem}
 .pc.add{border:2px dashed var(--line);background:transparent;justify-content:center;color:var(--blue);font-weight:800;min-height:96px}
 .fld{margin-bottom:22px}.fld>label,.fld>.lb{display:block;font-weight:800;margin-bottom:8px;font-size:1.05rem}
@@ -140,7 +171,7 @@ p{margin:0 0 .8em}button,input,textarea{font:inherit;color:inherit}input,textare
 .qbig{font-size:clamp(1.6rem,6vw,2.3rem);font-weight:800;line-height:1.15;margin-bottom:18px;display:flex;gap:14px;align-items:center}
 .opts{display:grid;gap:10px;margin-bottom:16px}
 .opt{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:14px 18px;min-height:56px;text-align:left;font-size:1.1rem;font-weight:700;cursor:pointer;color:inherit}
-.opt:hover:not(:disabled){border-color:var(--blue)}
+
 .opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--warmbg);border-color:var(--warm)}
 .opt.hid{opacity:.3;text-decoration:line-through}
 .opt:disabled{cursor:default}
@@ -656,7 +687,7 @@ function evalBox(r,said,extra=''){const ok=r.score>=.6,t=r.score>=.85?'Puikiai p
   return `<div class="fb ${ok?'ok':'no'}" style="margin-top:12px"><div><b>${t}</b><div>${HL()}: „${esc(said)}“</div><div class="sm" style="margin-top:6px">Frazė: ${marks(r)}</div>${r.score<.85?'<div class="sm mut">Pabraukti žodžiai – tie, kurių aiškiai neišgirdau.</div>':''}${meBtn()?`<div class="row" style="margin-top:10px">${meBtn()}<button class="btn o" data-a="say" data-t="${esc(r.ex||'')}">${ic('spk',18)} Pavyzdys</button></div>`:''}${extra}</div></div>`}
 function spoke(){const p=P();p.spoken=(p.spoken||0)+1;bump(p,'spoken');save(p)}
 const EV={
-  learn(said){if(V.n!=='learn')return;const x=IT[V.a.list[V.a.i]],r=cmp(nm(x.en,P()),said);if(r.score>=.6)spoke();mres(evalBox(r,said))},
+  learn(said){if(V.n!=='learn')return;const x=IT[V.a.list[V.a.i]],r=cmp(nm(x.en,P()),said);if(r.score>=.6)spoke();sfx(r.score>=.6?'ok':'no');mres(evalBox(r,said))},
   quiz(said){if(V.n!=='quiz'||!Q)return;const q=Q.qs[Q.i],x=IT[q.id],r=cmp(nm(x.en,P()),said);q.tries=(q.tries||0)+1;
     if(r.score>=.6){spoke();Q.heard=evalBox(r,said);answer(true)}
     else mres(evalBox(r,said,`<div class="row" style="margin-top:10px"><button class="btn o" data-a="say" data-t="${esc(x.en)}">${ic('spk',18)} Paklausyti pavyzdžio</button>${q.tries>=2?'<button class="btn o" data-a="qskip">Praleisti</button>':''}</div>`))},
@@ -712,21 +743,30 @@ const dots=p=>`<div class="dots" aria-label="Šios savaitės mokymosi dienos">${
 
 /* ---------- Navigacija ---------- */
 let V={n:'profiles',a:{}},stack=[];
-function go(n,a={},root=false){if(root)stack=[];else stack.push(V);V={n,a};render()}
-function back(){V=stack.pop()||{n:P()?'home':'profiles',a:{}};render()}
+let NAV=null;const TABS=['home','course','awards','settings'];
+const TITLES={home:'Kalbam angliškai',course:'Kalbam angliškai',awards:'Kalbam angliškai',settings:'Kalbam angliškai',passport:'Mano pasas',cert:'Pažymėjimas',new:'Naujas mokinys',restore:'Atkurti pažangą'};
+const IMM=['learn','ldone','quiz','result','scene'];
+function go(n,a={},root=false){NAV=root?(TABS.includes(n)&&TABS.includes(V.n)?'t':'f'):'f';if(root)stack=[];else stack.push(V);V={n,a};render()}
+function back(){NAV='b';V=stack.pop()||{n:P()?'home':'profiles',a:{}};render()}
 let after=null;
 function render(){
   if(M&&!M.done){M.done=true;clearTimeout(M.t);try{dict.stop()}catch(e){}}
   const p=P();
   if(!p&&!['profiles','new','pin','restore'].includes(V.n)){V={n:'profiles',a:{}};stack=[]}
   document.documentElement.style.setProperty('--z',p?p.set.z:1);
-  $('#bk').hidden=!stack.length;
+  const imm=IMM.includes(V.n),tab=!!p&&TABS.includes(V.n);
+  $('#bk').hidden=!stack.length;$('#bk').classList.toggle('x',imm);$('#bk').lastChild.textContent=imm?'Baigti':'Atgal';
+  document.body.classList.toggle('imm',imm);document.body.classList.toggle('tabs',tab);
+  $('#ttl').textContent=TITLES[V.n]||(V.n==='unit'&&UI[V.a.u]?UI[V.a.u].t:'Kalbam angliškai');
+  document.querySelectorAll('#tb button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===V.n?'page':'false'));
   const me=$('#me');
   if(p&&V.n!=='profiles'){me.hidden=false;me.innerHTML=`<span class="av" style="background:${p.color}">${esc(p.name.charAt(0).toUpperCase())}</span><span>${esc(p.name)}</span>`}else me.hidden=true;
   after=null;
-  $('#app').innerHTML=(VIEWS[V.n]||VIEWS.profiles)(V.a);
-  window.scrollTo(0,0);
+  const app=$('#app'),an=NAV;NAV=null;
+  app.innerHTML=(VIEWS[V.n]||VIEWS.profiles)(V.a);
+  if(an){window.scrollTo(0,0);app.classList.remove('in-f','in-b','in-t');void app.offsetWidth;app.classList.add('in-'+an)}
   if(after){const f=after;after=null;setTimeout(f,250)}
+  if(V.n==='scene'&&!an){const b=document.querySelector('.chat .bub:last-child');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})}
 }
 
 /* ---------- Vaizdai ---------- */
@@ -778,23 +818,32 @@ home(){const p=P(),pp=plan(p),done=!!p.days[today()],tl=tripLine(p),st=streak(p)
   const okU=new Set(P2.slice(0,cs+1).flatMap(k=>LV[k].u)),all=Object.values(IT).filter(x=>x.u!=='known'&&okU.has(x.u)),pod=all[(diffD('2026-01-01',today())%all.length+all.length)%all.length];
   const sub=pp.nw.length||pp.due.length?[pp.nw.length?`${pl(pp.nw.length,'nauja frazė','naujos frazės','naujų frazių')} (${esc(pp.u.t)})`:'',pp.due.length?`${pl(pp.due.length,'kartojimas','kartojimai','kartojimų')}`:''].filter(Boolean).join(' + ')+' · apie 5 min':'Visas kursas išmoktas! Kartokite scenas ir testus.';
   const cdY=OR.filter(u=>stamped(p,u)),cdN=OR.filter(u=>!stamped(p,u));
-  return `<div class="top"><h1>Labas, ${esc(p.name)}!</h1>${tl?`<div class="trip">${tl}</div>`:''}
-  <p style="margin-bottom:10px">Šios savaitės tikslas: <b>${weekN(p)} iš ${dn(p.goal)}</b>${st>1?` · ${dn(st)} iš eilės`:''}${weekN(p)>=p.goal?' – tikslas pasiektas!':''}</p>${dots(p)}
+  const wn=weekN(p),gp=Math.min(1,wn/p.goal),C2=2*Math.PI*30;
+  return `<div class="top"><div class="hhead"><div><h1>Labas, ${esc(p.name)}!</h1>${tl?`<div class="trip">${tl}</div>`:''}<p style="margin:0">${wn>=p.goal?'Savaitės tikslas pasiektas!':`Šią savaitę: ${wn} iš ${dn(p.goal)}`}${st>1?` · ${dn(st)} iš eilės`:''}</p></div>
+  <svg class="ring" viewBox="0 0 76 76" aria-label="Savaitės tikslas ${wn} iš ${p.goal}"><circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-gp)}" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${wn}/${p.goal}</text></svg></div>
+  ${dots(p)}
   <div class="kpi"><span><b>${learned(p)}</b>frazių mokate</span><span><b>${strong(p)}</b>įsiminta tvirtai</span><span><b>${nStamps(p)}</b>antspaudų</span>${p.spoken?`<span><b>${p.spoken}</b>pasakyta angliškai</span>`:''}</div></div>
   <div class="cta"><div><h2>${done?'Šiandien jau mokėtės – šaunu!':'Šiandienos pamoka'}</h2><p class="mut" style="margin:0">${done?'Norite dar? Kita pamoka laukia. ':''}${sub}</p>${p.when?`<p class="sm mut" style="margin:6px 0 0">Jūsų laikas: ${esc(p.when.toLowerCase())}</p>`:''}</div><button class="btn p" data-a="day" ${pp.nw.length||pp.due.length?'':'disabled'}>${done?'Dar viena':'Pradėti'}</button></div>
   ${due>6?`<div class="ready">${ic('clock',34)}<div style="flex:1"><b>Laikas pakartoti: ${pl(due,'frazė','frazės','frazių')}</b><div class="sm">Kartojimas padeda neužmiršti to, ką jau išmokote.</div></div><button class="btn b" data-a="review">Kartoti</button></div>`:''}
   <div class="card chal"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${ic('trophy',30)}<div style="flex:1"><div class="sm mut" style="font-weight:700">Šios savaitės iššūkis</div><b>${c.t}</b><div class="prog" style="margin:8px 0 4px"><i style="width:${c.v/c.n*100}%"></i></div><div class="sm">${c.done?'Įveikta! Naujas iššūkis – nuo pirmadienio.':`${c.v} iš ${c.n}`}</div></div></div></div>
   ${ready.map(u=>`<div class="ready">${stampSvg(u,false).replace('class="stamp ','style="width:64px" class="stamp ')}<div style="flex:1"><b>Galite gauti antspaudą „${esc(u.t)}“</b><div class="sm">Visos frazės išmoktos – liko trumpas testas.</div></div><button class="btn b" data-a="testU" data-v="${u.id}">Į testą</button></div>`).join('')}
   <div class="card"><div class="sm mut" style="font-weight:700;margin-bottom:6px">Dienos frazė</div><div class="pod">${spk(pod.en)}<div><div class="en">${esc(pod.en)}</div><div class="mut">Tariama: ${esc(pod.ph)} · ${esc(pod.lt)}</div></div></div></div>
-  <div class="sec"><h2>Jūsų kursas: ${esc(TRACKS[trackOf(p)].t)}</h2><button class="btn o" data-a="settings">Keisti</button></div>
-  <p class="mut" style="margin-top:-6px">5 lygiai, ${pl(U.length,'tema','temos','temų')}, ${pl(Object.keys(IT).length,'frazė','frazės','frazių')} ir ${pl(SC.length,'scena','scenos','scenų')}. Galite rinktis bet kurią temą – lygiai nerakinami.</p>
-  ${P2.map((k,i)=>lvlHtml(p,k,i,i===cs)).join('')}
-  <div class="sec"><h2>Pasiekimai</h2><button class="btn o" data-a="passport">${ic('book',20)} Mano pasas</button></div>
+  <div class="sec"><h2>Jūsų kursas</h2><button class="btn o" data-a="tab" data-v="course">Visas kursas</button></div>
+  ${lvlHtml(p,P2[cs],cs,false,cs)}`;
+},
+course(){const p=P(),cs=curStage(p),P2=path(p);
+  return `<h1>Kursas</h1><p class="mut">${esc(TRACKS[trackOf(p)].t)} · 5 lygiai, ${pl(U.length,'tema','temos','temų')}, ${pl(Object.keys(IT).length,'frazė','frazės','frazių')}, ${pl(SC.length,'scena','scenos','scenų')}. Galite rinktis bet kurią temą – lygiai nerakinami.</p>
+  ${P2.map((k,i)=>lvlHtml(p,k,i,i===cs,cs)).join('')}
+  <button class="btn o w" data-a="settings" style="margin-top:8px">Keisti kursą</button>`;
+},
+awards(){const p=P(),OR=order(p),cdY=OR.filter(u=>stamped(p,u)),cdN=OR.filter(u=>!stamped(p,u));
+  return `<h1>Pasiekimai</h1>
+  <div class="card kpis"><div class="kpi dark"><span><b>${learned(p)}</b>frazių mokate</span><span><b>${strong(p)}</b>įsiminta tvirtai</span><span><b>${nStamps(p)}</b>antspaudų</span><span><b>${p.spoken||0}</b>pasakyta angliškai</span><span><b>${p.chDone||0}</b>savaitės iššūkių</span></div></div>
+  <div class="sec"><h2>Ženkleliai</h2><button class="btn o" data-a="passport">${ic('book',20)} Mano pasas</button></div>
   <div class="badges">${MS.map(m=>`<span class="badge ${(p.ms||0)>=m?'on':''}">${ic('trophy',18)}${m} frazių</span>`).join('')}${p.chDone?`<span class="badge on">${ic('star',18)}${pl(p.chDone,'iššūkis','iššūkiai','iššūkių')}</span>`:''}</div>
   ${p.certs&&Object.keys(p.certs).length?`<div class="row" style="margin-top:12px">${Object.keys(p.certs).map(k=>`<button class="btn o" data-a="cert" data-v="${k}">${ic('trophy',20)} Pažymėjimas: ${esc(LV[k].t)}</button>`).join('')}</div>`:''}
   <h3 style="margin-top:22px">Ką jau galite</h3>
-  <ul class="can">${cdY.slice(-4).concat(cdN.slice(0,2)).map(u=>`<li class="${stamped(p,u)?'y':'n'}"><i>${stamped(p,u)?ic('check',16,3):''}</i>${esc(u.can)}</li>`).join('')}</ul>
-  <div class="row" style="margin-top:30px"><button class="btn o" data-a="settings">${ic('gear',20)} Nustatymai</button><button class="btn o" data-a="switch">${ic('users',20)} Keisti mokinį</button></div>`;
+  <ul class="can">${cdY.slice(-4).concat(cdN.slice(0,2)).map(u=>`<li class="${stamped(p,u)?'y':'n'}"><i>${stamped(p,u)?ic('check',16,3):''}</i>${esc(u.can)}</li>`).join('')}</ul>`;
 },
 unit(a){const p=P(),u=UI[a.u],s=(p.units[u.id]&&p.units[u.id].stars)||0,sc=SC.find(x=>x.u===u.id);
   return `<div class="row" style="gap:18px;margin-bottom:16px;flex-wrap:nowrap"><div style="width:96px;flex:none">${stampSvg(u,stamped(p,u),p.units[u.id]&&p.units[u.id].date)}</div><div><h1 style="margin-bottom:4px">${esc(u.t)}</h1><p class="mut" style="margin:0">${lvOf(u.id)?`${path(p).indexOf(lvOf(u.id))+1} lygis · `:''}${esc(u.e)} · ${stars(s,18)}</p></div></div>
@@ -870,19 +919,20 @@ settings(){const p=P();
   <div class="fld"><span class="lb">Kursas</span><p class="hint">Pakeitus kursą, visa pažanga ir antspaudai išlieka – pasikeičia tik temų eilė.</p><div class="trks">${trackCards(trackOf(p),'track')}</div></div>
   <div class="fld"><span class="lb">Teksto dydis</span><div class="opt-row">${[[1,'Įprastas'],[1.12,'Didesnis'],[1.25,'Didžiausias']].map(z=>`<button class="chip" data-a="z" data-v="${z[0]}" aria-pressed="${p.set.z==z[0]}">${z[1]}</button>`).join('')}</div></div>
   <div class="fld"><span class="lb">Tarimo greitis</span><div class="opt-row"><button class="chip" data-a="slowset" data-v="0" aria-pressed="${!p.set.slow}">Įprastas</button><button class="chip" data-a="slowset" data-v="1" aria-pressed="${!!p.set.slow}">Lėtesnis</button><button class="btn o" data-a="say" data-t="Hello! Nice to meet you.">${ic('spk',20)} Išbandyti</button></div></div>
+  <div class="fld"><span class="lb">Garso efektai</span><p class="hint">Trumpas skambesys atsakius teisingai ar suklydus ir šventė įveikus testą.</p><div class="opt-row"><button class="chip" data-a="sfxset" data-v="1" aria-pressed="${p.set.sfx!==false}">Įjungta</button><button class="chip" data-a="sfxset" data-v="0" aria-pressed="${p.set.sfx===false}">Išjungta</button></div></div>
   <div class="fld"><span class="lb">Atsakymai balsu arba raštu</span><p class="hint">${micOK()?'Testuose ir scenose atsakote kalbėdami į mikrofoną arba parašydami – programa parodo, ką išgirdo, ir įvertina.':'Mikrofono mygtukas čia nepasiekiamas, bet atsakymą galite parašyti arba padiktuoti klaviatūros mikrofonu (telefone).'}</p><div class="opt-row"><button class="chip" data-a="voiceset" data-v="1" aria-pressed="${p.set.voice!==false}">Įjungta</button><button class="chip" data-a="voiceset" data-v="0" aria-pressed="${p.set.voice===false}">Išjungta</button></div></div>
   <div class="fld"><span class="lb">Savaitės tikslas</span><div class="opt-row">${[2,3,4,5,7].map(g=>`<button class="chip" data-a="goal" data-v="${g}" aria-pressed="${p.goal===g}">${dn(g)}</button>`).join('')}</div></div>
   <div class="fld"><span class="lb">Kelionė</span><div class="row"><input class="in" id="sT" maxlength="30" value="${esc(p.trip.place)}" placeholder="Kur?" style="flex:2 1 180px"><input class="in" id="sD" type="date" value="${esc(p.trip.date)}" style="flex:1 1 150px" aria-label="Kelionės data"><button class="btn b" data-a="trip">Išsaugoti</button></div></div>
   <div class="fld"><label for="sP">PIN kodas</label><div class="row"><input class="in" id="sP" inputmode="numeric" maxlength="4" placeholder="${p.pin?'••••':'Nėra'}" style="max-width:150px"><button class="btn b" data-a="pinset">Išsaugoti</button>${p.pin?'<button class="btn o" data-a="pinoff">Pašalinti PIN</button>':''}</div></div>
   <div class="fld"><span class="lb">Atsarginis kodas</span><p class="hint">Nukopijuokite šį kodą ir išsaugokite (pvz., atsiųskite sau el. paštu). Su juo pažangą atkursite kitame įrenginyje.</p><textarea class="in" id="bk2" readonly>${esc(code(p))}</textarea><button class="btn b" data-a="copy" style="margin-top:8px">Kopijuoti kodą</button></div>
   <p class="sm mut">${sync==='cloud'?'Pažanga sinchronizuojama su jūsų Claude paskyra – matysite ją ir kitame įrenginyje.':'Pažanga saugoma šiame įrenginyje. Norėdami perkelti į kitą įrenginį, naudokite atsarginį kodą.'}</p>
-  <div class="row" style="margin-top:20px"><button class="btn o" data-a="del" style="color:var(--warm)">Ištrinti profilį</button></div></div>`;
+  <div class="row" style="margin-top:20px"><button class="btn o" data-a="switch">${ic('users',20)} Keisti mokinį</button><button class="btn o" data-a="del" style="color:var(--warm)">Ištrinti profilį</button></div></div>`;
 },
 restore(){return `<h1>Atkurti pažangą</h1><p class="mut">Įklijuokite atsarginį kodą iš kito įrenginio.</p><textarea class="in" id="rc" placeholder="Įklijuokite kodą čia"></textarea><button class="btn p w" data-a="dorestore" style="margin-top:12px">Atkurti</button>`}
 };
 function unitRow(p,u){const n=nSeen(p,u),s=(p.units[u.id]&&p.units[u.id].stars)||0;return`<button class="unit" data-a="unit" data-v="${u.id}"><span class="ico" style="background:${ucol(u)}">${ic(u.ic,26)}</span><span><b>${esc(u.t)}</b><span class="sm mut">${esc(u.e)} · ${n}/${u.items.length}</span><div class="prog"><i style="width:${n/u.items.length*100}%"></i></div></span>${stars(s,20)}</button>`}
-function lvlHtml(p,k,i,open){const L=LV[k],us=L.u.map(id=>UI[id]),nS=us.filter(u=>stamped(p,u)).length,cert=p.certs&&p.certs[k],scs=SC.filter(x=>L.u.includes(x.u));
-  return `<details class="lvl" ${open?'open':''}><summary><span class="lnum ${cert?'done':''}">${cert?ic('check',20,3):i+1}</span><span class="lt"><b>${i+1} lygis · ${esc(L.t)}</b><span class="sm mut">${L.cefr} · ${nS} iš ${us.length} temų įveikta${i===curStage(p)?' · jūs čia':''}</span><span class="prog"><i style="width:${nS/us.length*100}%"></i></span></span></summary>
+function lvlHtml(p,k,i,open,cs){const L=LV[k],us=L.u.map(id=>UI[id]),nS=us.filter(u=>stamped(p,u)).length,cert=p.certs&&p.certs[k],scs=SC.filter(x=>L.u.includes(x.u));
+  return `<details class="lvl" ${open?'open':''}><summary><span class="lnum ${cert?'done':''}">${cert?ic('check',20,3):i+1}</span><span class="lt"><b>${i+1} lygis · ${esc(L.t)}</b><span class="sm mut">${L.cefr} · ${nS} iš ${us.length} temų įveikta${i===cs?' · jūs čia':''}</span><span class="prog"><i style="width:${nS/us.length*100}%"></i></span></span></summary>
   <p class="mut sm" style="margin:4px 0 12px">${esc(L.d)}</p><div class="units">${us.map(u=>unitRow(p,u)).join('')}</div>
   ${scs.length?`<h3 style="margin:18px 0 8px">Scenos – kaip filme</h3><div class="scn">${scs.map(x=>`<button data-a="scene" data-v="${x.id}"><span class="ico" style="color:${ucol(UI[x.u])}">${ic(p.scenes[x.id]?'check':'chat',28)}</span><span><b>${esc(x.t)}</b><span class="sm mut">${esc(x.place)}</span></span></button>`).join('')}</div>`:''}
   ${cert?`<button class="btn o w" data-a="cert" data-v="${k}" style="margin-top:12px">${ic('trophy',20)} Lygio pažymėjimas</button>`:`<p class="sm mut" style="margin:12px 0 0">Surinkite visus šio lygio antspaudus ir gausite pažymėjimą.</p>`}</details>`}
@@ -907,24 +957,32 @@ function mkQuiz(pool,n){
   return list.map((id,k)=>{const w=IT[id].en.split(' ').length;let t=T[k%3];if(talkOn()&&k%4===3)t='say';else if(w>=3&&w<=6&&!/\.\.\./.test(IT[id].en)&&ord<2&&Math.random()<.4){t='order';ord++}return mkQ(id,t)});
 }
 function startQuiz(pool,mode,u,n){Q={qs:mkQuiz(pool,n||Math.min(8,Math.max(5,pool.length))),i:0,sc:0,mode,u,ans:false};go('quiz',{},false)}
-function answer(ok){const p=P(),q=Q.qs[Q.i];Q.ans=true;Q.ok=ok;Q.pr=pick(PRAISE);if(ok)Q.sc++;mark(p,q.id,ok);save(p);render()}
+let SFX=null;
+function sfx(kind){const p=P();if(p&&p.set.sfx===false)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!SFX)SFX=new AC();if(SFX.state!=='running')SFX.resume();const t=SFX.currentTime+.01;
+  const N=kind==='ok'?[[659,0],[988,.08]]:kind==='win'?[[523,0],[659,.11],[784,.22],[1047,.33]]:[[196,0],[165,.12]];
+  N.forEach(([f,d])=>{const o=SFX.createOscillator(),g=SFX.createGain();o.type=kind==='no'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(kind==='no'?.12:.16,t+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d+(kind==='win'?.5:.28));o.connect(g);g.connect(SFX.destination);o.start(t+d);o.stop(t+d+.55)})}catch(e){}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#fx');if(!c)return;const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,x=c.getContext('2d'),dp=devicePixelRatio;
+  const cols=['#c8243a','#1b54b8','#e0a100','#17703f','#ff8a96','#4fa3ff'];const P3=Array.from({length:90},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14*dp,vy:(-Math.random()*14-6)*dp,s:(6+Math.random()*6)*dp,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let t0=performance.now();c.style.display='block';(function f(now){const k=(now-t0)/1000;x.clearRect(0,0,W,H);P3.forEach(q=>{q.vy+=.45*dp;q.x+=q.vx;q.y+=q.vy;q.vx*=.99;q.r+=q.vr;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.globalAlpha=Math.max(0,1-k/1.8);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore()});if(k<1.8)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);c.style.display='none'}})(t0)}
+function answer(ok){const p=P(),q=Q.qs[Q.i];Q.ans=true;Q.ok=ok;Q.pr=pick(PRAISE);if(ok)Q.sc++;mark(p,q.id,ok);save(p);sfx(ok?'ok':'no');render()}
 function finish(){
   const p=P(),n=Q.qs.length,pct=Q.sc/n;dayDone(p);let newStamp=false,st=0;
   let cert=null;
   if(Q.mode==='unit'){st=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;const was=stamped(p,UI[Q.u]);const cur=p.units[Q.u]||{};if(st>=(cur.stars||0))p.units[Q.u]={stars:st,best:Q.sc,date:cur.date||''};if(st>=2&&!was){newStamp=true;p.units[Q.u].date=today();bump(p,'stamps');cert=certCheck(p,Q.u)}}
   bump(p,'lessons');if(Q.sc)bump(p,'correct',Q.sc);if(Q.sc===n)bump(p,'perfect');const ms=msCheck(p);
   save(p);stack=[];V={n:'home',a:{}};go('result',{sc:Q.sc,n,pct,u:Q.mode==='unit'?Q.u:null,stars:st,newStamp,cert,ms});
+  if(pct>=.7||newStamp||cert||ms){setTimeout(()=>{sfx('win');confetti()},250)}
 }
 
 /* ---------- Scenos ---------- */
 function startScene(id){const s=SC.find(x=>x.id===id);Scn={s,step:0,log:[],bad:[],miss:0,opts:[],busy:false};nextThem();if(V.n==='scene')render();else go('scene')}
 function nextThem(){const s=Scn.s;if(Scn.step<s.lines.length&&s.lines[Scn.step][0]==='t'){const l=s.lines[Scn.step];Scn.log.push(['t',l[1],l[2]]);Scn.step++}if(Scn.step<s.lines.length){Scn.opts=shuf(s.lines[Scn.step][1].map((_,j)=>j));Scn.bad=[];Scn.hint=0;Scn.tap=false;Scn.fb=''}}
-function sceneAccept(text,tr,said,msg){const s=Scn.s;Scn.log.push(['y',text,tr]);Scn.last=`<div class="fb ok"><div><b>${esc(msg)}</b>${HL()}: „${esc(said)}“${meBtn()?`<div style="margin-top:8px">${meBtn()}</div>`:''}</div></div>`;Scn.step++;
-  if(Scn.step>=s.lines.length){const p=P();p.scenes[s.id]=1;dayDone(p);bump(p,'scenes');save(p);render();return}
+function sceneAccept(text,tr,said,msg){const s=Scn.s;sfx('ok');Scn.log.push(['y',text,tr]);Scn.last=`<div class="fb ok"><div><b>${esc(msg)}</b>${HL()}: „${esc(said)}“${meBtn()?`<div style="margin-top:8px">${meBtn()}</div>`:''}</div></div>`;Scn.step++;
+  if(Scn.step>=s.lines.length){const p=P();p.scenes[s.id]=1;dayDone(p);bump(p,'scenes');save(p);render();setTimeout(()=>{sfx('win');confetti()},200);return}
   nextThem();render()}
-async function sceneAns(j){const s=Scn.s,l=s.lines[Scn.step];if(j!==0){Scn.bad.push(j);Scn.miss++;render();return}
+async function sceneAns(j){const s=Scn.s,l=s.lines[Scn.step];if(j!==0){Scn.bad.push(j);Scn.miss++;sfx('no');render();return}sfx('ok');
   const o=l[1][0];Scn.log.push(['y',o[0],o[1]]);Scn.last='';Scn.step++;
-  if(Scn.step>=s.lines.length){const p=P();p.scenes[s.id]=1;dayDone(p);bump(p,'scenes');save(p);render();return}
+  if(Scn.step>=s.lines.length){const p=P();p.scenes[s.id]=1;dayDone(p);bump(p,'scenes');save(p);render();setTimeout(()=>{sfx('win');confetti()},200);return}
   nextThem();render();
 }
 
@@ -934,6 +992,8 @@ function enter(id){S.cur=id;persist();go('home',{},true)}
 const A={
   back,
   home:()=>go('home',{},true),
+  tab:v=>{if(V.n===v){window.scrollTo({top:0,behavior:'smooth'});return}go(v,{},true)},
+  sfxset:v=>{const p=P();p.set.sfx=v==='1';save(p);render();if(v==='1')sfx('ok')},
   switch:()=>{S.cur=null;persist();go('profiles',{},true)},
   new:()=>go('new'),
   pick:id=>{const p=S.profiles[id];if(p.pin)go('pin',{id,v:''});else enter(id)},
@@ -951,8 +1011,8 @@ const A={
   unit:u=>go('unit',{u}),
   learnU:u=>go('learn',{list:ids(UI[u]),i:0,intro:UI[u].g?u:null,then:{pool:ids(UI[u]),mode:'unit',u,n:Math.min(10,UI[u].items.length)}}),
   testU:u=>startQuiz(ids(UI[u]),'unit',u,Math.min(10,UI[u].items.length)),
-  lprev:()=>{V.a.i--;render()},
-  lnext:()=>{if(V.a.i<V.a.list.length-1){V.a.i++;render()}else{const p=P(),m=msCheck(p);save(p);if(m)setTimeout(()=>toast(`Naujas pasiekimas: jau mokate ${pl(m,'frazę','frazes','frazių')}!`),300);V={n:'ldone',a:V.a};render()}},
+  lprev:()=>{V.a.i--;NAV='b';render()},
+  lnext:()=>{if(V.a.i<V.a.list.length-1){V.a.i++;NAV='f';render()}else{const p=P(),m=msCheck(p);save(p);if(m)setTimeout(()=>toast(`Naujas pasiekimas: jau mokate ${pl(m,'frazę','frazes','frazių')}!`),300);V={n:'ldone',a:V.a};render()}},
   qstart:()=>{const t=V.a.then;V=stack.pop()||{n:'home',a:{}};startQuiz(t.pool,t.mode,t.u,t.n)},
   ans:j=>{const q=Q.qs[Q.i];Q.ch=+j;answer(q.o[+j]===q.id)},
   hint:()=>{const q=Q.qs[Q.i];q.hid=shuf(q.o.map((o,j)=>j).filter(j=>q.o[j]!==q.id)).slice(0,2);render()},
@@ -960,7 +1020,7 @@ const A={
   unpick:j=>{const q=Q.qs[Q.i];q.pk.splice(+j,1);render()},
   treset:()=>{Q.qs[Q.i].pk=[];render()},
   tcheck:()=>{const q=Q.qs[Q.i];answer(q.pk.map(k=>q.w[k]).join(' ')===IT[q.id].en)},
-  qnext:()=>{Q.heard=null;if(Q.i<Q.qs.length-1){Q.i++;Q.ans=false;render()}else finish()},
+  qnext:()=>{Q.heard=null;if(Q.i<Q.qs.length-1){Q.i++;Q.ans=false;NAV='f';render()}else finish()},
   mic:v=>micStart(v),
   playme:()=>{const u=dict&&dict.lastAudio&&dict.lastAudio();if(!u)return;try{if(meAud)meAud.pause();meAud=new Audio(u);meAud.play().catch(()=>toast('Nepavyko paleisti įrašo'))}catch(e){}},
   qshow:()=>{Q.qs[Q.i].showEn=true;render()},
@@ -972,7 +1032,8 @@ const A={
   scene:id=>startScene(id),
   sans:j=>sceneAns(+j),
   passport:()=>go('passport'),
-  settings:()=>go('settings'),
+  awards:()=>go('awards',{},true),
+  settings:()=>go('settings',{},TABS.includes(V.n)),
   z:v=>{const p=P();p.set.z=+v;save(p);render()},
   slowset:v=>{const p=P();p.set.slow=v==='1';save(p);render()},
   track:v=>{const p=P();p.track=v;save(p);toast('Kursas: '+TRACKS[v].t);render()},
