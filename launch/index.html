@@ -3599,7 +3599,7 @@ async function publishVideo(id) {
 }
 setInterval(pubTick, 30000);
 /* ---- online copy: pick up new versions by itself ---- */
-const APP_V = 57;
+const APP_V = 58;
 // Grab one frame of a screen, window or tab the user picks (e.g. an app open in another tab) and put it on the post.
 async function captureScreen(id) {
   let stream;
@@ -3619,7 +3619,7 @@ async function checkVersion() {
   try {
     const d = await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json();
     if (!(+d.v > APP_V)) return;
-    const busy = S.gen || S.modal || VP.pubbing || tickRunning || [...S.idx.values()].some(e => e.it._drawing);
+    const busy = S.gen || S.modal || txDirty() || VP.pubbing || tickRunning || [...S.idx.values()].some(e => e.it._drawing);
     if (!busy) { location.reload(); return; }
     if (!document.getElementById('verbar')) { const el = document.createElement('div'); el.id = 'verbar'; el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:999;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--card);font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25)'; el.innerHTML = `<span>${esc(t('new_ver'))}</span><button type="button" class="btn sm" onclick="location.reload()">${esc(t('reload'))}</button>`; document.body.appendChild(el); }
   } catch {}
@@ -4122,7 +4122,7 @@ function launchHTML() {
   const ms = L.items.find(it => lData(it).milestone === 'launch'), dd = ms && ms.due ? lDays(ms.due, todayYmd()) : null;
   const rep = L.items.filter(it => it.kind === 'report' && !lIsStrat(it)).sort((a, z) => String(z.created_at).localeCompare(String(a.created_at)))[0];
   const b = lBrand(), isWx = b && /worxmax/i.test(b.name || '');
-  const tabs = [['today', 'l_today', lWaiting().length], ['results', 'l_results'], ['crm', 'l_crm'], ['plan', 'l_plan'], ['posts', 'l_posts', L.items.filter(it => it.kind === 'post' && it.status === 'draft').length], ['leads', 'l_leads', L.items.filter(it => it.kind === 'lead' && lOpen(it)).length], ['seq', 'l_seq'], ['places', 'l_places'], ['facts', 'l_facts', L.items.filter(it => it.kind === 'fact' && it.status === 'todo').length], ['strategy', 'l_strategy']];
+  const tabs = [['today', 'l_today', lWaiting().length], ['results', 'l_results'], ['crm', 'l_crm'], ['texts', 'l_texts'], ['plan', 'l_plan'], ['posts', 'l_posts', L.items.filter(it => it.kind === 'post' && it.status === 'draft').length], ['leads', 'l_leads', L.items.filter(it => it.kind === 'lead' && lOpen(it)).length], ['seq', 'l_seq'], ['places', 'l_places'], ['facts', 'l_facts', L.items.filter(it => it.kind === 'fact' && it.status === 'todo').length], ['strategy', 'l_strategy']];
   const top = `<div class="lhead">
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
       <div class="lstat"><div><b>${pct}%</b></div><div style="flex:1;min-width:160px"><div class="lbar"><i style="width:${pct}%"></i></div><p class="muted" style="font-size:13px;margin-top:6px">${esc(t('l_progress', { d: done, n: work.length }))}</p></div>
@@ -4150,6 +4150,8 @@ function launchHTML() {
     body = resultsHTML();
   } else if (L.tab === 'crm') {
     body = crmHTML();
+  } else if (L.tab === 'texts') {
+    body = textsHTML();
   } else if (L.tab === 'seq') {
     body = seqHTML();
   } else if (L.tab === 'facts') {
@@ -4161,7 +4163,7 @@ function launchHTML() {
   } else {
     body = lGroup('', L.items.filter(it => it.kind === 'place').sort((a, z) => a.sort - z.sort));
   }
-  return `<div class="page">${head}${['results', 'crm', 'leads', 'seq'].includes(L.tab) ? '' : top}${tabBar}<section style="display:flex;flex-direction:column;gap:14px">${body || `<div class="empty"><p class="muted">${esc(t('l_empty'))}</p></div>`}</section></div>`;
+  return `<div class="page">${head}${['results', 'crm', 'texts', 'leads', 'seq'].includes(L.tab) ? '' : top}${tabBar}<section style="display:flex;flex-direction:column;gap:14px">${body || `<div class="empty"><p class="muted">${esc(t('l_empty'))}</p></div>`}</section></div>`;
 }
 
 /* ---- actions ---- */
@@ -4310,9 +4312,9 @@ O nubraižyti virtuvei nebereikia brangių ir kompiuterį smarkiai apkraunanči�
 Išbandyti galite 14 dienų nemokamai, o po bandymo, susidomėjusioms įmonėms laukia speciali startavimo akcija.
 
 Jei kyla klausimų, tiesiog atsakykite į šį laišką.`;
-function cTxtState(x) { if (!x) return ''; return x.v === LT_TEXT_V ? (x.ed ? 'edited' : 'cur') : x.v ? 'other' : 'old'; }
-function cTxtTag(st, big) { if (!st) return ''; const col = { cur: '#1f7a3a', edited: '#8a5a00', other: '#8a5a00', old: '#b42318' }[st];
-  return `<span class="tg" style="color:${col};border-color:${col}${big ? ';font-size:12.5px' : ''}" title="${esc(t('txt_t_' + st))}">${st === 'cur' ? '✓ ' : st === 'old' ? '⚠ ' : ''}${esc(t('txt_' + st))}</span>`; }
+function cTxtState(x) { if (!x) return ''; return !x.v ? 'old' : x.v !== LT_TEXT_V && !/^lt-aingineer/.test(x.v) ? 'other' : x.ed ? 'edited' : x.v === LT_TEXT_V ? 'cur' : 'ain'; }
+function cTxtTag(st, big) { if (!st) return ''; const col = { cur: '#1f7a3a', ain: '#1f7a3a', edited: '#8a5a00', other: '#8a5a00', old: '#b42318' }[st];
+  return `<span class="tg" style="color:${col};border-color:${col}${big ? ';font-size:12.5px' : ''}" title="${esc(t('txt_t_' + st))}">${st === 'cur' || st === 'ain' ? '✓ ' : st === 'old' ? '⚠ ' : ''}${esc(t('txt_' + st))}</span>`; }
 function cTemplate(kind, co) {
   const n = cShort(co.name) || 'jūsų dirbtuvės', last = (C.msgs[co.id] || []).filter(m => m.direction === 'out' && m.status === 'sent').pop();
   if (kind === 'follow_lt') return { lang: 'lt', subject: 'Re: ' + (last ? last.subject.replace(/^Re:\s*/i, '') : 'worxmax'), body: 'Laba diena,\n\nnorėjau trumpai paklausti, ar pavyko pažiūrėti worxmax.com? Svetainės pradžioje galima pačiam pakeisti spintelę ir pamatyti, kaip keičiasi pasiūlymas, detalių sąrašas ir lapų išdėstymas.' + C_SIG };
@@ -4320,7 +4322,8 @@ function cTemplate(kind, co) {
   if (kind === 'intro_de') return { lang: 'de', subject: 'worxmax — Schrank einmal eingeben, bis zur CNC', body: 'Guten Tag,\n\nvielen Dank für Ihr Interesse. Ich bin Dalius Gervinskas; wir betreiben eine Möbelwerkstatt in Litauen und haben dafür eigene Software gebaut: Ein Schrank wird einmal eingegeben – Angebot, Stückliste mit Kanten, CNC-Programme, Plattenoptimierung, Etiketten und Fertigungsverfolgung arbeiten mit denselben Zahlen.\n\nJetzt steht sie auch anderen Werkstätten offen: worxmax.com. Sie läuft im Browser, einzelne Apps ab 19 € pro Monat zzgl. MwSt., 5 Tage kostenlos testen. Die Oberfläche ist derzeit auf Englisch und Litauisch.\n\nWie erstellen Sie heute Stücklisten und Angebote?\n\nMit freundlichen Grüßen\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
   if (kind === 'intro_pl') return { lang: 'pl', subject: 'worxmax — szafka wpisana raz: od wyceny do CNC', body: 'Dzień dobry,\n\ndziękuję za zainteresowanie. Nazywam się Dalius Gervinskas; prowadzimy stolarnię meblową na Litwie i zbudowaliśmy dla siebie oprogramowanie, w którym szafkę wpisuje się raz: wycena, lista formatek z obrzeżami, programy CNC, rozkrój płyt, etykiety i śledzenie produkcji korzystają z tych samych danych.\n\nTeraz udostępniamy je innym warsztatom: worxmax.com. Działa w przeglądarce, pojedyncze aplikacje od 19 € miesięcznie + VAT, 5 dni za darmo. Interfejs jest na razie po angielsku i litewsku.\n\nJak dziś przygotowują Państwo listy formatek i wyceny?\n\nZ poważaniem,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com' };
   if (kind === 'intro_en') return { lang: 'en', subject: 'One cabinet, entered once — from quote to CNC', body: `Hello,\n\nI'm Dalius Gervinskas. We run a furniture workshop in Lithuania and built our own software so a cabinet is entered once: the quote, part list with edge banding, CNC programs, nested sheets, labels and shop-floor tracking all work from the same numbers.\n\nWe've now opened it to other workshops: worxmax.com. It runs in the browser; you can take one app (from €19 a month + VAT) or all of them, and try it free for 5 days.\n\nHow do you prepare part lists and quotes today?\n\nBest regards,\nDalius Gervinskas\nworxmax · hello@worxmax.com · worxmax.com` };
-  return { lang: 'lt', subject: 'Baldų gamybos sistema be brangių programų', body: LT_TEXT };
+  const own = TX.list.find(x => kind === 'tx:' + x.id) || TX.list.find(x => x.v === LT_TEXT_V);
+  return own ? { lang: own.lang, subject: own.subject, body: own.body } : { lang: 'lt', subject: 'Baldų gamybos sistema be brangių programų', body: LT_TEXT };
 }
 function cDraft(co) { return (C.msgs[co.id] || []).filter(m => m.direction === 'out' && ['draft', 'failed', 'queued', 'sending'].includes(m.status)).pop() || null; }
 const cQueued = d => !!d && ['queued', 'sending'].includes(d.status);
@@ -4375,9 +4378,9 @@ function cDetailHTML() {
       <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="cta sm" data-cact="save">${esc(t('c_save'))}</button><button type="button" class="link" data-cact="setst" data-v="not_interested">${esc(t('c_ni'))}</button><button type="button" class="link" data-cact="setst" data-v="do_not_contact">${esc(t('c_dnc'))}</button></div>
     </div>
     ${blocked ? '' : `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>${icon('email', 16)} ${esc(t('c_compose'))}</h3>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="lbl" for="cm-tpl" style="margin:0">${esc(t('c_tpl'))}</label><select id="cm-tpl" data-cact="tpl" style="max-width:220px">${['intro_lt', 'follow_lt', 'intro_en', 'follow_en', 'intro_de', 'intro_pl'].map(k => `<option value="${k}"${(!d && tplKey === k) ? ' selected' : ''}>${esc(t('c_tpl_' + k))}</option>`).join('')}</select>${simple && !cQueued(d) ? `<span class="seg cvseg"><button type="button" data-cact="cvar" data-v="simple" aria-pressed="${cv === 'simple'}">${esc(t('cv_simple'))}</button><button type="button" data-cact="cvar" data-v="tailored" aria-pressed="${cv === 'tailored'}">${esc(t('cv_tailored'))}</button></span>` : ''}${d ? `<span class="lpill ${cQueued(d) ? 'st-scheduled' : 'st-draft'}">${esc(cQueued(d) ? t('sq_tag_queued') : d.status === 'failed' ? t('c_failed') : t('c_draft_l'))}${d.created_by === 'agent' ? ' · agent' : ''}</span>` : ''}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="lbl" for="cm-tpl" style="margin:0">${esc(t('c_tpl'))}</label><select id="cm-tpl" data-cact="tpl" style="max-width:220px">${['intro_lt', 'follow_lt', 'intro_en', 'follow_en', 'intro_de', 'intro_pl'].map(k => `<option value="${k}"${(!d && tplKey === k) ? ' selected' : ''}>${esc(t('c_tpl_' + k))}</option>`).join('')}${TX.list.filter(x => x.v !== LT_TEXT_V).map(x => `<option value="tx:${esc(x.id)}"${(!d && tplKey === 'tx:' + x.id) ? ' selected' : ''}>${esc(x.title + ' · ' + t('tx_step', { n: x.step }))}</option>`).join('')}</select>${simple && !cQueued(d) ? `<span class="seg cvseg"><button type="button" data-cact="cvar" data-v="simple" aria-pressed="${cv === 'simple'}">${esc(t('cv_simple'))}</button><button type="button" data-cact="cvar" data-v="tailored" aria-pressed="${cv === 'tailored'}">${esc(t('cv_tailored'))}</button></span>` : ''}${d ? `<span class="lpill ${cQueued(d) ? 'st-scheduled' : 'st-draft'}">${esc(cQueued(d) ? t('sq_tag_queued') : d.status === 'failed' ? t('c_failed') : t('c_draft_l'))}${d.created_by === 'agent' ? ' · agent' : ''}</span>` : ''}</div>
       <div class="field"><label class="lbl" for="cm-to">${esc(t('c_to'))}</label><input type="text" inputmode="email" id="cm-to" value="${esc((d && d.to_email) || co.email || '')}"></div>
-      ${d && str(co.country).toUpperCase() === 'LT' ? `<div class="row" style="gap:8px;align-items:center;font-size:12.5px"><span class="muted">${esc(t('txt_lbl'))}</span>${cTxtTag(d.data && d.data.text_v ? (d.data.text_v === LT_TEXT_V ? (str(d.body).trim() === LT_TEXT.trim() ? 'cur' : 'edited') : 'other') : 'old', true)}</div>` : ''}
+      ${d && str(co.country).toUpperCase() === 'LT' ? `<div class="row" style="gap:8px;align-items:center;font-size:12.5px"><span class="muted">${esc(t('txt_lbl'))}</span>${cTxtTag(cTxtState({ v: (d.data || {}).text_v, ed: str(d.body).trim() !== txBody((d.data || {}).text_v).trim() }), true)}</div>` : ''}
       <div class="field"><label class="lbl" for="cm-subject">${esc(t('c_subject'))}</label><input type="text" id="cm-subject" value="${esc(comp.subject)}"></div>
       <div class="field"><label class="lbl" for="cm-body">${esc(t('c_body'))}</label><textarea id="cm-body" rows="12" data-lang="${esc(comp.lang)}">${esc(comp.body)}</textarea></div>
       ${d && (d.data || {}).signature === 'worxmax_html' ? cSigPreview(comp.lang) : `<p class="muted" style="font-size:12.5px;margin:0">${esc(t('c_optout_note'))}</p>`}
@@ -4905,6 +4908,7 @@ function cPager() {
     <select id="cd-per" style="max-width:90px">${[25, 50, 100, 200].map(n => `<option value="${n}"${n === C.per ? ' selected' : ''}>${n}</option>`).join('')}</select> ${esc(t('d_per'))}</div>`;
 }
 function crmHTML() {
+  txLoad();
   if (C.sel) { const co = cCur(); if (!co) { C.sel = null; } else return `${cSmtpHTML()}<div class="crm crm-one has-sel" style="display:block">${cDetailHTML()}</div>`; }
   if (!C.facets) { if (!C.qBusy && !C.qErr) setTimeout(cQuery, 0); return C.qErr ? `<div class="note err">${esc(C.qErr)}</div>` : `<div class="empty"><span class="spin"></span></div>`; }
   if (C.camps === null) { C.camps = []; cApi('GET', 'seq_campaigns?select=id,name,status&order=created_at.desc').then(r => { C.camps = r; }).catch(() => {}); }
@@ -5698,6 +5702,69 @@ document.addEventListener('click', async ev => {
   } catch (e) { toast(e && e.code === 'noaccess' ? t('l_err') : t('l_err_save')); }
 });
 setInterval(() => { if (S.view === 'launch' && L.tab === 'seq' && Q.loaded && !document.activeElement?.closest?.('input,textarea,select')) qLoad(); }, 60000);
+
+/* ================= Launch: campaign email texts (launch_texts). Saving one also updates every unsent draft that still has the old text ================= */
+Object.assign(DICT.en, {
+  l_texts: 'Email texts', tx_sub: 'Edit a text here and it changes in every unsent email that uses it. Sent emails, and drafts you changed by hand, stay as they are.', tx_step: 'email {n}', tx_first: 'First email', tx_after: 'Follow-up {n}: {d} days after the first email',
+  tx_uses: 'In {n} unsent emails', tx_queued: '{n} already in the send queue', tx_edited: '{n} changed by hand, not updated', tx_sent: '{n} already sent', tx_tpl: 'Not sent automatically. Pick it as the template on a company’s page.',
+  tx_save_n: 'Save and update {n} emails', tx_save: 'Save', tx_reset: 'Undo changes', tx_prev: 'Bring back the previous text', tx_prev_ok: 'Previous text is back in the fields. Save it to use it.', tx_dirty: 'Not saved yet', tx_done: 'Saved. {n} emails updated', tx_saved: 'Saved', tx_sig: 'Signature added under the text',
+  tx_e_empty: 'Subject and text can’t be empty.', tx_e_changed: 'This text was changed somewhere else. Your version is still in the fields; check it and save again.', txt_ain: 'ai.ngineer text', txt_t_ain: 'Draft has the ai.ngineer text from the “Email texts” tab'
+});
+Object.assign(DICT.lt, {
+  l_texts: 'Laiškų tekstai', tx_sub: 'Pakeisk tekstą čia ir jis pasikeis visuose dar neišsiųstuose laiškuose, kurie jį naudoja. Išsiųsti ir ranka pataisyti laiškai lieka kokie buvo.', tx_step: '{n} laiškas', tx_first: 'Pirmas laiškas', tx_after: 'Priminimas {n}: praėjus {d} d. po pirmo laiško',
+  tx_uses: 'Neišsiųstų laiškų: {n}', tx_queued: 'jau siuntimo eilėje: {n}', tx_edited: 'pataisyta ranka, nesikeis: {n}', tx_sent: 'jau išsiųsta: {n}', tx_tpl: 'Automatiškai nesiunčiamas. Pasirink jį kaip šabloną įmonės puslapyje.',
+  tx_save_n: 'Išsaugoti ir atnaujinti laiškus ({n})', tx_save: 'Išsaugoti', tx_reset: 'Atšaukti pakeitimus', tx_prev: 'Grąžinti ankstesnį tekstą', tx_prev_ok: 'Ankstesnis tekstas vėl laukeliuose. Išsaugok, jei nori jį naudoti.', tx_dirty: 'Dar neišsaugota', tx_done: 'Išsaugota. Atnaujinta laiškų: {n}', tx_saved: 'Išsaugota', tx_sig: 'Po tekstu pridedamas parašas',
+  tx_e_empty: 'Reikia ir temos, ir teksto.', tx_e_changed: 'Šis tekstas buvo pakeistas kitur. Tavo versija liko laukeliuose: patikrink ir išsaugok dar kartą.', txt_ain: 'ai.ngineer tekstas', txt_t_ain: 'Juodraštyje ai.ngineer tekstas iš skilties „Laiškų tekstai“'
+});
+const TX = { list: [], ed: {}, at: 0, busy: false, saving: '', err: '' };
+(() => { const st = document.createElement('style'); st.textContent = '.txc{display:flex;flex-direction:column;gap:12px}.txc textarea{min-height:200px;field-sizing:content;max-height:70vh}.txc .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.txc .meta{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px}.txw{max-width:860px;display:flex;flex-direction:column;gap:14px}'; document.head.appendChild(st); })();
+const txOn = () => S.view === 'launch' && L.tab === 'texts';
+const txBody = v => { const x = TX.list.find(y => y.v === v); return x ? x.body : v === LT_TEXT_V ? LT_TEXT : ''; };
+const txIsDirty = x => { const e = TX.ed[x.id]; return !!e && (e.subject !== x.subject || e.body !== x.body); };
+const txDirty = () => TX.list.some(txIsDirty);
+async function txLoad(force) {
+  if (!ONLINE || TX.busy || (!force && Date.now() - TX.at < 60000)) return; TX.busy = true; const first = !TX.list.length;
+  try { TX.list = arr(await cRpc('lc_texts', { p_campaign: L.campaign })); TX.err = ''; } catch { TX.err = t('l_err'); }
+  finally { TX.busy = false; TX.at = Date.now(); if (S.view === 'launch' && (txOn() || (first && L.tab === 'crm')) && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) renderMain(); }
+}
+function txCard(x) {
+  const e = TX.ed[x.id] || x, dirty = txIsDirty(x), id = esc(x.id), meta = [x.n && t('tx_uses', { n: x.n }), x.queued && t('tx_queued', { n: x.queued }), x.edited && t('tx_edited', { n: x.edited }), x.sent && t('tx_sent', { n: x.sent })].filter(Boolean);
+  return `<div class="card txc" data-tx="${id}"><h3>${esc(x.step > 1 ? t('tx_after', { n: x.step - 1, d: x.days }) : t('tx_first'))}</h3>
+    <div class="meta muted">${meta.length ? meta.map(m => `<span>${esc(m)}</span>`).join('') : `<span>${esc(t('tx_tpl'))}</span>`}</div>
+    <div class="field"><label class="lbl" for="tx-s-${id}">${esc(t('c_subject'))}</label><input type="text" id="tx-s-${id}" data-txf="subject" value="${esc(e.subject)}"></div>
+    <div class="field"><label class="lbl" for="tx-b-${id}">${esc(t('c_body'))}</label><textarea id="tx-b-${id}" data-txf="body" rows="12">${esc(e.body)}</textarea></div>
+    <details><summary class="muted" style="font-size:13px;cursor:pointer">${esc(t('tx_sig'))}</summary><div style="margin-top:10px;background:#fff;border-radius:12px;padding:14px">${cSigPreview(x.lang)}</div></details>
+    <div class="bar"><button type="button" class="cta sm" data-txa="save"${dirty && !TX.saving ? '' : ' disabled'}>${TX.saving === x.id ? '<span class="spin"></span>' : ''}${esc(x.n ? t('tx_save_n', { n: x.n }) : t('tx_save'))}</button>
+      <span class="muted" data-txd style="font-size:13px"${dirty ? '' : ' hidden'}>${esc(t('tx_dirty'))}</span><button type="button" class="link" data-txa="reset"${dirty ? '' : ' hidden'}>${esc(t('tx_reset'))}</button>
+      ${x.prev ? `<button type="button" class="link" data-txa="prev">${esc(t('tx_prev'))}</button>` : ''}</div></div>`;
+}
+function textsHTML() {
+  if (!TX.at || Date.now() - TX.at > 60000) setTimeout(txLoad, 0);
+  if (!TX.list.length) return TX.err ? `<div class="note err">${esc(TX.err)}</div>` : '<div class="empty"><span class="spin"></span></div>';
+  const g = [...new Set(TX.list.map(x => x.grp))];
+  return `<div class="txw"><p class="muted" style="font-size:14px;margin:0">${esc(t('tx_sub'))}</p>${g.map(k => { const xs = TX.list.filter(x => x.grp === k); return `<h2 style="font-size:20px;margin:8px 0 0">${esc(xs[0].title)}</h2>${xs.map(txCard).join('')}`; }).join('')}</div>`;
+}
+document.addEventListener('input', ev => {
+  const k = ev.target.dataset && ev.target.dataset.txf; if (!k) return;
+  const box = ev.target.closest('[data-tx]'), x = TX.list.find(y => y.id === box.dataset.tx); if (!x) return;
+  const e = TX.ed[x.id] || (TX.ed[x.id] = { subject: x.subject, body: x.body }); e[k] = ev.target.value;
+  const on = txIsDirty(x); box.querySelector('[data-txa=save]').disabled = !on || !!TX.saving; box.querySelector('[data-txa=reset]').hidden = !on; box.querySelector('[data-txd]').hidden = !on; // no re-render, so the cursor stays put
+});
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-txa]'); if (!el) return;
+  const x = TX.list.find(y => y.id === el.closest('[data-tx]').dataset.tx); if (!x || TX.saving) return;
+  if (el.dataset.txa === 'reset') { delete TX.ed[x.id]; renderMain(); return; }
+  if (el.dataset.txa === 'prev') { TX.ed[x.id] = { subject: x.prev.subject, body: x.prev.body }; renderMain(); toast(t('tx_prev_ok')); return; }
+  const e = Object.assign({}, TX.ed[x.id]); if (!str(e.subject).trim() || !str(e.body).trim()) { toast(t('tx_e_empty')); return; }
+  TX.saving = x.id; renderMain();
+  try {
+    const r = await cRpc('lc_text_save', { p_id: x.id, p_subject: e.subject, p_body: e.body, p_seen: x.updated_at });
+    if (r.ok) { const now = TX.ed[x.id]; if (now && now.subject === e.subject && now.body === e.body) delete TX.ed[x.id]; C.msgs = {}; if (C.sel) cLoadMsgs(C.sel); toast(r.updated ? t('tx_done', { n: r.updated }) : t('tx_saved')); }
+    else toast(t(r.error === 'empty' ? 'tx_e_empty' : r.error === 'changed' ? 'tx_e_changed' : 'l_err_save'));
+    await txLoad(true);
+  } catch { toast(t('l_err_save')); } finally { TX.saving = ''; renderMain(); }
+});
+addEventListener('beforeunload', ev => { if (txDirty()) ev.preventDefault(); });
 
 /* ================= boot ================= */
 const SEED_BRANDS = [{"audience": "Privatūs namų ir butų savininkai, ieškantys baldų pagal savo erdvę ir poreikius, bei įmonės ar meistrai, kuriems reikia detalių, ruošinių, CNC frezavimo ar lazerinio pjovimo ir graviravimo paslaugų.", "colors": {"accent": "#E8A33D", "dark": "#2A211B", "light": "#F7F3EE", "primary": "#6B4A2F", "secondary": "#C9A27E"}, "description": "Dėdės Baldai projektuoja ir gamina individualius baldus, gamina detales ir ruošinius, atlieka CNC frezavimą, lazerinį pjovimą ir graviravimą bei profesionaliai sumontuoja baldus.", "doNot": ["Neišgalvok kainų, terminų, garantijų ar įmonės veiklos metų", "Nenaudok pigumo ar masinės gamybos įvaizdžio", "Nevartok perdėtų superlatyvų („geriausi Lietuvoje“)", "Nemaišyk anglicizmų ir slengo", "Nerodyk šaltų plastikinių ar neoninių vizualų, kurie neatitinka medžio meistrystės", "Nekurk atsiliepimų ar klientų pavardžių"], "fonts": {"body": "Open Sans", "heading": "Montserrat"}, "industry": "Individualių baldų projektavimas ir gamyba", "language": "lt", "logo": null, "name": "Dėdės Baldai", "photos": [], "products": [{"desc": "Baldų projektavimas ir gamyba pagal kliento poreikius ir erdvę.", "name": "Individualūs baldai"}, {"desc": "Baldų projekto parengimas prieš gamybą.", "name": "Projektavimas"}, {"desc": "Tikslus medžiagų frezavimas CNC staklėmis.", "name": "CNC frezavimas"}, {"desc": "Baldų detalių ir ruošinių gamyba pagal užsakymą.", "name": "Detalių ir ruošinių gamyba"}, {"desc": "Tikslus pjovimas ir graviravimas lazeriu.", "name": "Lazerinis pjovimas ir graviravimas"}, {"desc": "Pagamintų baldų montavimas vietoje.", "name": "Profesionalus montavimas"}], "sellingPoints": ["Visas ciklas vienoje vietoje: projektavimas, gamyba ir montavimas", "Nuosava gamyba su CNC frezavimo ir lazerinio pjovimo įranga", "Baldai pagal individualius poreikius, ne iš katalogo", "Profesionalus montavimas", "Lengvas susisiekimas telefonu: +37068712173, +37063061196 ir el. paštu info@dedesbaldai.lt"], "tagline": "Individualūs baldai: nuo projekto iki montavimo", "tone": ["patikimas", "praktiškas", "meistriškas", "šiltas", "tiesus"], "updatedAt": 1793958947295, "url": "https://dedesbaldai.lt/", "values": ["Kokybiškas darbas", "Individualus požiūris", "Tikslumas", "Patikimumas"], "voice": "Rašyk trumpais, aiškiais sakiniais (iki 15 žodžių). Kreipkis mandagiai į „jūs“, bet be biurokratinio stiliaus. Rinkis konkrečius gamybos žodžius: projektavimas, gamyba, montavimas, pagal išmatavimus, CNC, lazeris. Kiekvieną tekstą užbaik aiškiu kvietimu skambinti arba rašyti el. paštu. Pabrėžk visą ciklą „nuo idėjos iki montavimo“.", "id": "6en7rp88spmfp", "artStyle": "editorial"}];
