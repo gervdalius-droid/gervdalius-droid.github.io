@@ -2,7 +2,7 @@
 
 **Live:** https://gervdalius-droid.github.io/
 
-I run operations, sales and project delivery at Dėdės Baldai, a bespoke furniture company in Vilnius.
+I run operations, sales and project delivery at Dėdės Baldai, a bespoke furniture company.
 When something keeps costing the team time, I build a tool for it. Those tools proved themselves on our own
 jobs and became a product: [worxmax](https://worxmax.com).
 

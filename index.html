@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dalius Gervinskas · I build the tools I wish we'd already had</title>
-<meta name="description" content="I run operations at a bespoke furniture company in Vilnius and build the tools it runs on: production tracking, nesting, a live shop-floor plan, quoting, drawings and CNC automation. The tools became worxmax.">
+<meta name="description" content="I run operations at a bespoke furniture company and build the tools it runs on: production tracking, nesting, a live shop-floor plan, quoting, drawings, CNC and AI design. The tools became worxmax.">
 <meta name="author" content="Dalius Gervinskas">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dalius Gervinskas · I build the tools I wish we'd already had">
-<meta property="og:description" content="Operations at a furniture workshop, and the 26 tools I built for it, drawn as one assembly. The tools became worxmax.">
+<meta property="og:description" content="Operations at a furniture workshop, and the 33 tools I built for it, drawn as one assembly. The tools became worxmax.">
 <meta property="og:url" content="https://gervdalius-droid.github.io/">
 <meta property="og:image" content="https://gervdalius-droid.github.io/img/og.png">
 <link rel="canonical" href="https://gervdalius-droid.github.io/">
@@ -234,9 +234,11 @@ h3{font-size:clamp(1.45rem,1.9vw,1.85rem);line-height:1.05}
 .vw.c{grid-column:span 4}.vw.c .pic{aspect-ratio:4/3}
 .vw.d{grid-column:span 4}.vw.d .pic{aspect-ratio:4/3}
 .vw.e{grid-column:span 4}
+.vw.f{grid-column:1/-1;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,48px);align-items:center;padding-bottom:clamp(26px,3vw,44px);border-bottom:1px solid var(--line)}.vw.f .pic{aspect-ratio:1400/920}.vw.f .cap{gap:12px}.vw.f h3{font-size:clamp(1.7rem,2.6vw,2.5rem)}.vw.f p{font-size:16.5px}.vw.f .dims{margin:8px 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.vw.f .dim .m b{font-size:1.4rem}
+.new{display:inline-block;margin-left:8px;padding:0 6px;border:1.5px solid var(--dim);color:var(--dim);font-size:11.5px;font-weight:700;line-height:1.5;vertical-align:.12em}
 .vw .nopic{display:grid;gap:22px;padding:22px 0 6px;border-top:1.5px solid var(--ink)}
 .vw .nopic .dims{grid-template-columns:repeat(3,1fr);gap:14px}.vw .nopic .dim .m b{font-size:1.25rem}.vw .nopic .dim>span{font-size:13px}.vw .nopic .prose{font-size:15px}
-@media (max-width:900px){.vw.a,.vw.b{grid-column:1/-1}.vw.c,.vw.d,.vw.e{grid-column:span 6}}
+@media (max-width:900px){.vw.f{grid-template-columns:minmax(0,1fr)}.vw.a,.vw.b{grid-column:1/-1}.vw.c,.vw.d,.vw.e{grid-column:span 6}}
 @media (max-width:620px){.vw.c,.vw.d,.vw.e{grid-column:1/-1}}
 
 /* ---------- sheet 3: tour ---------- */
@@ -286,7 +288,7 @@ h3{font-size:clamp(1.45rem,1.9vw,1.85rem);line-height:1.05}
 .wx-shots{display:grid;gap:14px}
 .wx-shots .main{border:1.5px solid var(--ink);overflow:hidden;background:var(--fill)}
 .wx-shots .main img{width:100%;height:auto}
-.thumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.thumbs{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
 .thumbs button{border:1.5px solid var(--line);overflow:hidden;aspect-ratio:16/10;background:var(--fill);transition:border-color .2s}
 .thumbs button:hover,.thumbs button[aria-pressed="true"]{border-color:var(--dim)}
 .thumbs img{width:100%;height:100%;object-fit:cover;object-position:top left}
@@ -295,6 +297,16 @@ h3{font-size:clamp(1.45rem,1.9vw,1.85rem);line-height:1.05}
 .biz td{padding:9px 12px;border-bottom:1px solid var(--hair);font-weight:560}
 .biz tr:last-child th,.biz tr:last-child td{border-bottom:0}
 .pair{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,3.4vw,60px);margin-top:clamp(40px,5vw,72px);padding-top:clamp(32px,4vw,56px);border-top:1px solid var(--line)}
+.ain{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,3.4vw,60px);align-items:center;margin-top:clamp(40px,5vw,72px);padding-top:clamp(32px,4vw,56px);border-top:1px solid var(--line)}
+.ain .prod h3{font-size:clamp(2.2rem,3.6vw,3.5rem)}
+.ain-io{display:grid;grid-template-columns:minmax(0,3fr) 22px minmax(0,4fr);gap:14px;align-items:center}
+.ain-io>svg{width:22px;color:var(--ink)}
+.ain-io figure{margin:0;display:grid;gap:8px}
+.ain-io .ph{border:1.5px solid var(--ink);background:var(--fill);overflow:hidden;aspect-ratio:4/3}
+.ain-io .ph img{width:100%;height:100%;object-fit:cover}
+.ain-io figcaption{font-size:14px;color:var(--ink-2)}
+@media (max-width:900px){.ain{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.ain-io{grid-template-columns:minmax(0,1fr)}.ain-io>svg{transform:rotate(90deg);justify-self:center}}
 .prod{display:grid;gap:18px;align-content:start}
 .prod h3{font-size:clamp(1.9rem,2.8vw,2.8rem)}
 .prod .one{font-size:1.1rem;color:var(--ink-2);max-width:40ch}
@@ -304,7 +316,7 @@ h3{font-size:clamp(1.45rem,1.9vw,1.85rem);line-height:1.05}
 .prod .solo{border:1.5px solid var(--ink);overflow:hidden;background:var(--fill)}
 .prod .solo img{width:100%;height:auto}
 .prod .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-@media (max-width:900px){.wx,.pair{grid-template-columns:minmax(0,1fr)}.thumbs{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:900px){.wx,.pair{grid-template-columns:minmax(0,1fr)}.thumbs{grid-template-columns:repeat(5,1fr)}}
 
 /* ---------- sheet 5: parts list ---------- */
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
@@ -425,7 +437,7 @@ dialog.dsheet[open]{animation:sheetIn .45s var(--ease)}
    <div class="ga-left">
     <h1 id="h1">I build the tools I wish we'd already had.</h1>
     <p class="view"><b>General arrangement</b><span>Dalius Gervinskas · Vilnius</span></p>
-    <p class="lede">I run operations at Dėdės Baldai, a bespoke furniture company in Vilnius, and build the software we run on. The tools proved themselves on our own jobs, then became a product: <a class="link" href="https://worxmax.com">worxmax</a>.</p>
+    <p class="lede">I run operations at Dėdės Baldai, a bespoke furniture company, and build the software we run on. The tools proved themselves on our own jobs, then became a product: <a class="link" href="https://worxmax.com">worxmax</a>.</p>
     <div class="acts">
      <a class="btn primary" id="cta" href="#details">See the work <svg class="arrow" viewBox="0 0 16 10" aria-hidden="true"><path d="M8 1v8M4 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(0)"/></svg></a>
      <a class="btn" href="#contact">Get in touch</a>
@@ -452,7 +464,7 @@ dialog.dsheet[open]{animation:sheetIn .45s var(--ease)}
 
   <div class="ga-dims">
    <div class="dims">
-    <div class="dim"><div class="m"><i></i><b>26</b><i></i></div><span>tools and products built<em>alongside the day job</em></span></div>
+    <div class="dim"><div class="m"><i></i><b>33</b><i></i></div><span>tools and products built<em>alongside the day job</em></span></div>
     <div class="dim"><div class="m"><i></i><b>~2 h</b><i></i></div><span>saved every day for the technician<em>with Nesting</em></span></div>
     <div class="dim"><div class="m"><i></i><b>~10%</b><i></i></div><span>less board material<em>than laying parts out by hand</em></span></div>
     <div class="dim"><div class="m"><i></i><b>4–5</b><i></i></div><span>paid software products replaced<em>CAM, MRP and per-seat tools</em></span></div>
@@ -466,7 +478,7 @@ dialog.dsheet[open]{animation:sheetIn .45s var(--ease)}
     <div class="ttl"><small>Drawing</small><b>Operations, and the tools to run them</b></div>
     <div><small>Location</small><b>Vilnius, LT</b></div>
     <div><small>Format</small><b>A3 · ISO E</b></div>
-    <div><small>Date</small><b id="today">2026-11-29</b></div>
+    <div><small>Date</small><b id="today">2026-12-30</b></div>
     <div><small>Sheet</small><b>1 / 6</b></div>
     <div class="go"><a href="#contact">Get in touch <svg class="arrow" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
    </div>
@@ -515,7 +527,7 @@ dialog.dsheet[open]{animation:sheetIn .45s var(--ease)}
 <section class="sheet" id="products" aria-labelledby="h2p">
  <div class="frame">
   <div class="head">
-   <h2 id="h2p">Three products of their own.</h2>
+   <h2 id="h2p">Four products of their own.</h2>
    <p class="view"><b>Products</b><span>built here, offered outside</span></p>
   </div>
   <div class="wx">
@@ -542,8 +554,9 @@ dialog.dsheet[open]{animation:sheetIn .45s var(--ease)}
     <p class="ds-cap" id="wxCap">worxmax.com · the live cabinet demo on the home page (example prices)</p>
    </div>
   </div>
+  <div class="ain" id="ain"></div>
   <div class="pair" id="pair"></div>
-  <div class="strip"><div class="tb-mini"><div><small>Drawing</small><b>Products</b></div><div><small>Items</small><b>3</b></div><div><small>Sheet</small><b>4 / 6</b></div></div></div>
+  <div class="strip"><div class="tb-mini"><div><small>Drawing</small><b>Products</b></div><div><small>Items</small><b>4</b></div><div><small>Sheet</small><b>4 / 6</b></div></div></div>
  </div>
 </section>
 
@@ -560,7 +573,7 @@ dialog.dsheet[open]{animation:sheetIn .45s var(--ease)}
   </div>
   <div class="listwrap"><table class="list"><thead><tr><th>Pos.</th><th>Part</th><th>Area</th><th>What it does</th><th>Status</th><th><span class="sr">Open</span></th></tr></thead><tbody id="listBody"></tbody></table></div>
   <div class="listfoot"><span id="listCount"></span></div>
-  <div class="strip"><div class="tb-mini"><div><small>Drawing</small><b>Parts list</b></div><div><small>Rows</small><b id="rowsN">26</b></div><div><small>Sheet</small><b>5 / 6</b></div></div></div>
+  <div class="strip"><div class="tb-mini"><div><small>Drawing</small><b>Parts list</b></div><div><small>Rows</small><b id="rowsN">33</b></div><div><small>Sheet</small><b>5 / 6</b></div></div></div>
  </div>
 </section>
 
@@ -595,7 +608,7 @@ dialog.dsheet[open]{animation:sheetIn .45s var(--ease)}
     <div><small>Role</small><div class="v">Operations · Product</div></div>
     <div><small>Languages</small><div class="v">Lithuanian, English</div></div>
     <div><small>Sheet</small><div class="v">6 / 6</div></div>
-    <div class="last"><small>Rev.</small><div class="v">2026-11</div></div>
+    <div class="last"><small>Rev.</small><div class="v">2026-12</div></div>
    </div>
   </div>
   <div style="height:clamp(20px,3vw,44px)"></div>
@@ -652,6 +665,14 @@ const S={
  whMoney:{src:"img/whossup-money.jpg",w:1440,h:900,cap:"Whossup · shared costs, split between the group (demo group)"},
  whPhone:{src:"img/whossup-phone.jpg",w:780,h:1688,cap:"Whossup · calendar on a phone (demo group)",portrait:true},
  wxSite:{src:"img/worxmax-site.jpg",w:1440,h:860,cap:"worxmax.com · the live cabinet demo on the home page (example prices)"},
+ wxCrm:{src:"img/worxmax-crm.webp",w:1280,h:800,cap:"worxmax · CRM (sample data)"},
+ wxOver:{src:"img/worxmax-project-overview.webp",w:1280,h:800,cap:"worxmax · Project Overview (sample data)"},
+ aiDraw:{src:"img/aingineer-drawing.webp",w:900,h:661,cap:"ai.ngineer · the designer's drawing that goes in (sample kitchen)"},
+ aiModel:{src:"img/aingineer-model.webp",w:900,h:432,cap:"ai.ngineer · the finished kitchen model (sample kitchen)"},
+ aiChat:{src:"img/aingineer-chat.webp",w:974,h:1282,cap:"ai.ngineer · preview on worxmax.com",portrait:true},
+ csStack:{src:"img/cnc-studio-stack.webp",w:1400,h:920,cap:"CNC Studio · a coffee table sliced into 20 layers (sample)"},
+ csSim:{src:"img/cnc-studio-simulate.webp",w:1600,h:1000,cap:"CNC Studio · cut simulation of one sheet (sample)"},
+ csBody:{src:"img/cnc-studio-body.webp",w:1600,h:1000,cap:"CNC Studio · the 3D body before slicing (sample)"},
  wxOffers:{src:"img/worxmax-offers.webp",w:1280,h:800,cap:"worxmax · Offers (sample data)"},
  wxStudio:{src:"img/worxmax-cabinet-studio.webp",w:1280,h:800,cap:"worxmax · Cabinet Studio (sample data)"},
  wxNest:{src:"img/worxmax-nesting.webp",w:1280,h:800,cap:"worxmax · Nesting (sample data)"},
@@ -772,7 +793,7 @@ const CASES=[
  {id:"shopflow",n:"ShopFlow",short:"ShopFlow",one:"Production tracking built around how the shop really works.",st:"live",flag:true,tag:"Production · Tracking · Shop floor",tour:2,
   live:"https://gervdalius-droid.github.io/shopflow/",
   shots:["sfDash","sfList","sfTime","sfOrder","sfWork","sfScan"],labels:["Dashboard","Orders","Timeline","Order","Worker tablet","Scan station"],
-  metrics:[["Daily","in use in the workshop"],["~31k","lines of code"],["Offline","installable app"]],
+  metrics:[["Daily","in use in the workshop"],["~37k","lines of code"],["Offline","installable app"]],
   info:{problem:"MRP tools like MRPEasy charge per seat, assume a straight-line routing and expect everyone at a computer with reliable wifi. A furniture shop has parallel work, one shared tablet and wifi that drops.",
    built:"A production tracker built around how the shop really works: fronts and carcass made in parallel lanes that merge, piece-by-piece progress, PIN sign-in on a shared tablet, QR scan stations, and everything working offline.",
    result:"The system it comes from runs daily in the workshop. The public demo ships with a fictional workshop and no customer data.",
@@ -782,7 +803,10 @@ const CASES=[
        "Engineering projects with their own stages: brief, measurement, design, client approval, CNC programs, handoff",
        "Warehouse linked to orders, with shortage warnings before material stops a job",
        "Worker tablet mode with PIN sign-in, big Start, Pause and Done targets, and QR scan stations per machine",
-       "Every change logged with who made it and when. Works offline and syncs when the internet is back"],
+       "Drafts, client corrections and drawings checked and approved before a job reaches production",
+       "Assembly tablet: scan a part and see its cabinet drawing and 3D view, with that part lit",
+       "Fittings pick list with photos, ticked off by scanning",
+       "Every change logged with who made it and when. Works offline, and two devices never overwrite each other"],
    stack:["JavaScript","PWA","Supabase sync","QR / barcode"],
    note:"Demo sign-in: Eglė, PIN 5678 (manager) · Andrius, PIN 1111 (worker)"}},
  {id:"nesting",n:"Nesting",short:"Nesting",one:"Cutting plans for every board, with labels and stock.",st:"use",flag:true,tag:"Cutting · Labels · Stock",tour:4,
@@ -796,14 +820,20 @@ const CASES=[
        "Machine routing per sheet: CNC, saw or both, with kerf and edge trim",
        "Zebra thermal labels with one QR code per CNC program, so the operator scans the part to load its program",
        "Reserves boards in the warehouse, then confirms and recalculates stock after cutting",
+       "Straight-cut patterns for the panel saw, not only the CNC",
+       "Turns a finished layout into a production order in ShopFlow",
        "Layout versions you can compare, edit by hand and save"],
    stack:["JavaScript","Web Workers","WebAssembly (Rust)","DXF","ZPL","Supabase"]}},
  {id:"quote",n:"Quote calculator",short:"Quote calculator",one:"Accurate furniture quotes during the client meeting.",st:"use",tag:"Sales · Costing",tour:0,
   shots:["offerCab","offerQuote","offerQuick"],
-  metrics:[["38","releases"],["2","quote modes, one model"],["PDF","client quote"]],
+  metrics:[["STEP","prices a 3D model"],["2","quote modes, one cost model"],["PDF","client quote"]],
   info:{problem:"The quick and detailed estimates disagreed, and kitchens were being quoted too low.",
-   built:"One cost model behind both a detailed cabinet-by-cabinet quote and a quick estimate by kitchen run, with a live sketch, cloud sync and a client PDF.",
+   built:"One cost model behind both a detailed cabinet-by-cabinet quote and a quick estimate by kitchen run, with a live sketch, cloud sync and a client PDF. It now also opens the engineer's SolidWorks model and prices every board in it.",
    result:"Margin now applies to the full cost, so quotes stopped coming in under cost. Sales use it in client meetings.",
+   hl:["Reads a STEP model: cabinets, loose boards, worktops, lighting grooves and fittings, each with its material",
+       "Buys material by the full sheet, so offcuts are in the price",
+       "Several assemblies in one quote",
+       "Room layout from the client's sketch, with the price always in view"],
    stack:["JavaScript","SVG","Supabase"]}},
  {id:"creator",n:"Cabinet creator",short:"Cabinet creator",one:"From cabinet size to part list, CNC programs and drawings.",st:"use",tag:"Design · Parts · CNC",tour:1,
   shots:["bCab","bFurn","bParts","bNoFront"],
@@ -811,17 +841,23 @@ const CASES=[
   info:{problem:"Every cabinet waited on the engineer and SolidWorks, even simple ones. That held up production for days.",
    built:"A browser app any workshop employee can use. Size and sections in, then a part list, .XXL programs that match the SolidWorks post-processor, and A3 drawings out.",
    result:"Simple cabinets no longer queue for the engineer. The export feeds straight into the nesting app.",
+   hl:["Kitchens, wardrobes, corner units and free-form pieces with sloped boards",
+       "Drawer, hinge and lift rules from the hardware maker built in, so positions come out right",
+       "Draw the real room: walls out of plumb, sloped ceilings, sockets and windows, with clash warnings",
+       "Front styles and wood finishes in 3D for the client",
+       "Versions and safe saving when two computers open the same project"],
    stack:["JavaScript","3D","SVG","XLSM export"]}},
  {id:"drawings",n:"Automatic drawings",short:"Auto drawings",one:"Shop drawings generated from the 3D model, with no manual drafting.",st:"use",tag:"Design · Production",tour:3,
   shots:["bSheet","bDraw"],
   metrics:[["13","sheets for a real kitchen"],["A3 / A4","one-click PDF"],["0","manual drafting per cabinet"]],
   info:{problem:"Every cabinet needed a drawing for the shop floor. The engineer drew them by hand in SolidWorks, slowly, and mistakes reached production.",
-   built:"Two generators that make the same kind of sheet with no manual drafting. One is inside the cabinet creator. The other works on full kitchens modelled in SolidWorks.",
+   built:"Generators that make the same kind of sheet with no manual drafting. One is inside the cabinet creator. The others take full kitchens and wardrobes modelled in SolidWorks, on the engineer's PC or in the browser.",
    hl:["Front, without-fronts and side views to scale, with front dimensions in bold and gaps marked separately",
        "Parts table with material and edgebanding, plus a hardware list",
        "Assembly diagram with numbered balloons that match the parts table",
        "Room plan and wall elevations for the whole kitchen, then one sheet per cabinet, as one PDF",
-       "Colours by role, so shop-floor staff read a sheet at a glance"],
+       "Colours by role, so shop-floor staff read a sheet at a glance",
+       "Part names match the labels, CNC programs and part list, and the PDF goes straight to the order in ShopFlow"],
    stack:["JavaScript / SVG","SolidWorks VBA","Python","OpenCascade"]}},
  {id:"cnc",n:"CNC operator interface",short:"CNC interface",one:"Clearer screens and a live view of the cut, on the original machine.",st:"use",tag:"Shop floor · CNC router",
   shots:[],poster:["0","lines of vendor code changed"],
@@ -845,9 +881,34 @@ const CASES=[
        "The rotation rule was proven on 1,284 real machine programs before it was automated",
        "Shipped to the engineer as a self-testing installer with a PDF guide"],
    stack:["Python","OpenCascade","SolidWorks VBA","Xilog .XXL"]}},
+ {id:"cncstudio",n:"CNC Studio",short:"CNC Studio",one:"Router programs from a browser tab, so the CNC no longer waits for the one PC with CAM on it.",st:"built",tag:"CAM · CNC router",
+  shots:["csStack","csSim","csBody"],
+  metrics:[["5","toolpath types"],["3D","slice, stack and nest"],[".nc","ready for the router"]],
+  info:{problem:"Programs for the router could only be made on one workshop desktop with a paid CAM licence, by the people who knew it.",
+   built:"A CAM app in the browser with drawing, DXF and 3D import, toolpaths, simulation and .nc export. It also turns a solid shape into stacked sheet layers, places the dowels and nests the layers on boards.",
+   hl:["Draw with exact sizes, or drop in a DXF, STL or OBJ. Dimensions drive the shape",
+       "Profile, pocket, drill, edge round and V-chamfer, with a cut simulation before export",
+       "Slices a 3D body into sheet layers, with joints offset like bricks and dowels where parts overlap",
+       "Sends odd shapes to the Nesting app for true-shape nesting, and takes the sheet back with toolpaths",
+       "Workshop rules built in: no straight plunges, and warnings for tight gaps, deep cuts and paths into the table",
+       "Jobs save to the workshop cloud, with one editor at a time"],
+   stack:["JavaScript","WebGL","Polygon offsetting","DXF / STL","G-code","Supabase"]}},
+ {id:"aingineer",n:"ai.ngineer",short:"ai.ngineer",one:"Drawing in. Kitchen out.",st:"prog",tag:"Product · AI furniture design, beta",product:true,
+  live:"https://worxmax.com",liveLabel:"Beta waitlist",
+  shots:["aiModel","aiDraw","aiChat"],
+  metrics:[["PDF","or a sketch goes in"],["4","outputs from one chat"],["Beta","waitlist open"]],
+  info:{problem:"Someone has to check the designer's drawing against the real wall, then model the kitchen cabinet by cabinet, before anything can be cut.",
+   built:"A chat that designs furniture the way our workshop builds it. Give it the designer's drawing and the site measurements. It asks for what's missing, fits the kitchen to the real wall and returns the model, drawings, CNC programs and part list.",
+   hl:["Asks questions first, instead of guessing a missing size",
+       "Checks the drawing against the measured wall and says what it changed",
+       "Click a cabinet in 3D, look inside it and ask for a change to that one cabinet",
+       "Follows the workshop's own construction rules: sizes, fittings and joints",
+       "Every file of a project downloads as one ZIP"],
+   biz:[["Who it's for","Furniture workshops and their engineers"],["Status","Running in our own workshop hub"],["Stage","Beta, waitlist on worxmax.com"]],
+   stack:["LLM agents","JavaScript","three.js","Supabase"]}},
  {id:"worxmax",n:"worxmax",short:"worxmax",one:"The workshop's own tools, made into one product for other small furniture workshops.",st:"live",tag:"Product · Software for furniture workshops",product:true,
   live:"https://worxmax.com",liveLabel:"worxmax.com",
-  shots:["wxSite","wxOffers","wxStudio","wxNest","wxFlow","wxPlan","wxInv"],
+  shots:["wxSite","wxCrm","wxOffers","wxStudio","wxNest","wxFlow","wxPlan","wxOver","wxInv"],
   metrics:[["7 + 2","apps and ShopFlow add-ons"],["1","flat price per workshop"],["0","installs, runs in the browser"]],
   info:{problem:"Small furniture workshops run on Excel, paper cut lists, one CAD seat and a whiteboard, and per-seat software doesn't fit a team that shares one tablet.",
    built:"I built every one of these tools for my own workshop first and ran them on real jobs. worxmax packages them as connected browser apps: a cabinet entered once becomes the quote, part list, CNC programs, nested sheets, labels, shop-floor tracking and invoice.",
@@ -857,6 +918,7 @@ const CASES=[
        "Nesting: sheets, labels and stock, from the same part list",
        "ShopFlow with two add-ons, Project Overview and Shopfloor plan, for the floor and the TV on the wall",
        "Invoices: VAT invoices, waybills and e-invoices",
+       "The business side too: card payments, separate data per workshop, team sign-in by name and PIN, and an admin console",
        "One flat price per workshop, up to 15 people with no per-seat fees; English and Lithuanian"],
    biz:[["Who it's for","Small furniture workshops, 2–15 people"],["Model","Flat monthly price per workshop"],["Stage","Live, free trial open"]],
    stack:["JavaScript","Supabase","Edge Functions","WebAssembly","PWA"]}},
@@ -868,7 +930,7 @@ const CASES=[
    built:"A shared calendar where each person taps the days they're busy. The group sees free days at a glance, shares events, splits costs and searches for things to do with AI.",
    hl:["Tap a day to mark it busy or free. Everyone's availability merges into one view",
        "Plans with Going and Busy replies, group chat, and a list of the best days to meet",
-       "AI event and place search. The API key stays on the server",
+       "AI event and place search, and a trip planner with travel, stays and things to do",
        "Expense splitting for trips, and calendar export to Google, Apple or Outlook",
        "Invite by group code, with admin approval before anyone joins. Syncs live and installs as an app"],
    biz:[["Who it's for","Friend groups, sports teams, small crews"],["Model","Free core, paid AI searches"],["Stage","Live at whossup.app"]],
@@ -886,7 +948,7 @@ const CASES=[
    biz:[["Who pays","Contractors, per unlocked request"],["Price","From €16 per lead, no commission"],["Stage","Live on worxlead.lt"]],
    stack:["HTML / CSS / JS","SEO","Git deploy","Ads campaign"]}}
 ];
-const CASE_OF={"Live shop-floor plan":"floor","ShopFlow":"shopflow","Quote calculator":"quote","Nesting":"nesting","Cabinet creator":"creator","step2xxl":"step2xxl","Automatic drawings":"drawings","CNC operator interface":"cnc","WorxLead":"worxlead","Whossup":"whossup","worxmax":"worxmax"};
+const CASE_OF={"Live shop-floor plan":"floor","ShopFlow":"shopflow","Quote calculator":"quote","Nesting":"nesting","Cabinet creator":"creator","step2xxl":"step2xxl","Automatic drawings":"drawings","CNC operator interface":"cnc","CNC Studio":"cncstudio","ai.ngineer":"aingineer","WorxLead":"worxlead","Whossup":"whossup","worxmax":"worxmax"};
 
 
 
@@ -894,14 +956,19 @@ const AREAS={ops:"Operations",cad:"CAD / CAM",product:"Products",side:"Side proj
 const PROJ=[
  {n:"Live shop-floor plan",a:"ops",st:"use",d:"Live plan of the workshop in 2D and 3D: who is at which station, on which project. Runs on the workshop TV, the office PC and phones."},
  {n:"ShopFlow",a:"ops",st:"live",d:"Production tracking with parallel routings, piece-by-piece progress, a shop-floor tablet mode and scan stations. Works offline.",l:"https://gervdalius-droid.github.io/shopflow/"},
- {n:"Quote calculator",a:"ops",st:"use",d:"Detailed and quick furniture quotes from one cost model, with a live sketch and a client PDF. 38 releases."},
- {n:"Shop-floor hub",a:"ops",st:"use",d:"One start page and one sign-in for every workshop app, with shared notices."},
+ {n:"Quote calculator",a:"ops",st:"use",d:"Detailed and quick furniture quotes from one cost model, with a live sketch and a client PDF. Opens SolidWorks models and prices every board."},
+ {n:"Shop-floor hub",a:"ops",st:"use",d:"One start page and one sign-in for every workshop app, with shared notices. Also a desktop app for Mac and Windows."},
  {n:"Workshop performance",a:"ops",st:"built",d:"Counts each person's output against per-operation norms, using the part lists already in ShopFlow."},
- {n:"Project overview report",a:"ops",st:"built",d:"A short status per project in Lithuanian and English: what is done, and what is still missing to finish."},
+ {n:"Project overview report",a:"ops",st:"use",d:"A short status per project in Lithuanian and English: what is done, and what is still missing to finish."},
  {n:"Leave requests",a:"ops",st:"built",d:"Holiday and parental-day requests filled in by workers, printed in the office and kept by month."},
- {n:"CRM",a:"ops",st:"built",d:"Clients, pipeline, projects and tasks, with activity logged automatically."},
+ {n:"CRM",a:"ops",st:"use",d:"Clients, pipeline, projects and tasks, with activity logged automatically."},
+ {n:"Daily planner",a:"ops",st:"built",nw:1,d:"Reads ShopFlow each day, reviews what was done and plans the next day per person. Lists what jobs are waiting for, and takes comments in plain words."},
+ {n:"Assembly tablet",a:"ops",st:"built",nw:1,d:"Scan a part at the bench and see its cabinet drawing and 3D view. One job, nothing else on the screen."},
+ {n:"Drilling machine scan helper",a:"ops",st:"use",nw:1,d:"Listens to the label scanner on the drilling CNC and marks the part as drilled in ShopFlow. The operator changes nothing."},
+ {n:"Invoices",a:"ops",st:"use",d:"VAT invoices, waybills and e-invoices, with a view of who still owes."},
  {n:"Cost spreadsheet audit",a:"ops",st:"built",d:"Found over €900 of costs silently reading as zero through broken links, then rebuilt the sheet as a nine-sheet cost template."},
  {n:"Nesting",a:"cad",st:"use",d:"Board nesting with two engines, labels with a QR code per CNC program, and stock reservation. Every board in the workshop goes through it."},
+ {n:"CNC Studio",a:"cad",st:"built",nw:1,d:"CAM in the browser: draw or import, add toolpaths, simulate, export .nc. Slices 3D shapes into stacked sheet layers."},
  {n:"Cabinet creator",a:"cad",st:"use",d:"Cabinet size and sections in; part list, CNC programs and A3 drawings out. Built for workshop staff, so simple cabinets don't wait for the engineer."},
  {n:"step2xxl",a:"cad",st:"use",d:"Reads panels exported from SolidWorks and writes .XXL CNC programs. Replaced a paid CAM licence."},
  {n:"XXL Axis Fixer",a:"cad",st:"use",d:"Rotates CNC programs so they fit the machine. The rule was proven on 1,284 real programs, and it removed a daily manual fix."},
@@ -914,10 +981,12 @@ const PROJ=[
  {n:"3D G-code viewer",a:"cad",st:"built",d:"Toolpath preview with material-removal simulation for a CNC router."},
  {n:"template2dxf",a:"cad",st:"built",d:"Turns a photo of a cardboard template into a clean DXF, using AI background removal."},
  {n:"worxmax",a:"product",st:"live",d:"The workshop tools packaged for other small furniture workshops: seven connected browser apps plus two ShopFlow add-ons, one flat price.",l:"https://worxmax.com"},
+ {n:"ai.ngineer",a:"product",st:"prog",nw:1,d:"AI chat that turns a designer's drawing and the site measurements into a kitchen model, drawings, CNC programs and part list. Beta waitlist open.",l:"https://worxmax.com"},
  {n:"WorxLead",a:"product",st:"live",l:"https://worxlead.lt",d:"Marketplace connecting clients with verified contractors. Clients get up to five offers; contractors pay per unlocked request."},
  {n:"Whossup",a:"product",st:"live",d:"Group calendar that shows when everyone is free, with plans, chat, cost splitting and AI event search.",l:"https://whossup.app"},
  {n:"Camper van kit configurator",a:"product",st:"prog",d:"Vehicle to compatible designs, options and bill of materials, for flat-pack plywood camper kits."},
- {n:"Cards",a:"side",st:"built",d:"Loyalty cards on your phone, offline, with barcode display. No account and no server."}
+ {n:"Cards",a:"side",st:"built",d:"Loyalty cards on your phone, offline, with barcode display. No account and no server."},
+ {n:"Speak English",a:"side",st:"built",nw:1,d:"Spoken-English course for Lithuanian speakers aged 50+. Learners answer out loud and the app checks what they said. 5 levels, 28 scenes."}
 ];
 
 const ABOUT={groups:[
@@ -933,7 +1002,7 @@ const ABOUT={groups:[
    "Coordinated sales, logistics, IT and external partners to keep daily operations running."],"list"],
  ["Education",["Vilnius University · BSc Business Information Management · 2013–2017"],"list"],
  ["Operations",["Project delivery","Production planning","Supplier negotiation","B2B partnerships","Direct sales","Costing and pricing"]],
- ["Product and build",["JavaScript","HTML / CSS","Supabase","Python","OpenCascade","SolidWorks VBA","Excel / XLSM","Web Workers","WebAssembly (Rust)","three.js","PWA / IndexedDB","C (Win32)"]],
+ ["Product and build",["JavaScript","HTML / CSS","Supabase","Python","OpenCascade","SolidWorks VBA","Excel / XLSM","Web Workers","WebAssembly (Rust)","three.js","PWA / IndexedDB","C (Win32)","LLM agents","Stripe billing"]],
  ["The business I build for",["SWOOD Design","SCM Xilog .XXL","G-code","DXF / STEP","Nesting","Blum hardware"]],
  ["Languages",["Lithuanian · native","English · fluent"]],
  ["How I work",["I build next to the people who use the tool. Workshop staff and the engineer test every release.",
@@ -968,7 +1037,7 @@ const PARTS=[
  {pos:6,app:"ShopFlow",from:"ShopFlow",cs:"shopflow",box:[582,600,100,820,0,560],ex:[320,30,0],bd:[1,-.1],ba:[1,.1]},
  {pos:7,app:"Shopfloor plan",add:1,from:"Live shop-floor plan",cs:"floor",box:[3,597,344,580,560,578],ex:[0,50,320],bd:[-1,.1],ba:[-1,.05]},
  {pos:8,app:"Project Overview",add:1,from:"Project overview report",pj:"Project overview report",box:[3,597,100,340,560,578],ex:[0,-50,170],bd:[-1,.45],ba:[-1,.45]},
- {pos:9,app:"Invoices",from:"Invoicing app",box:[18,582,118,802,0,8],ex:[0,90,-380],bd:[1,-.6],ba:[1,-.75]}
+ {pos:9,app:"Invoices",from:"Invoices",pj:"Invoices",box:[18,582,118,802,0,8],ex:[0,90,-380],bd:[1,-.6],ba:[1,-.75]}
 ];
 const LEGS=[[40,80,0,100,470,510],[520,560,0,100,470,510],[40,80,0,100,40,80],[520,560,0,100,40,80]];
 const C30=Math.cos(Math.PI/6),S30=.5;
@@ -1057,9 +1126,9 @@ $("#detailRows").innerHTML=FEAT.map(([id,L],i)=>{const c=byId(id);const k=c.shot
    ${dimsHTML(c.metrics)}
    <div class="acts"><button class="btn" type="button" data-case="${id}">Open detail sheet</button>${c.live?`<a class="link" href="${c.live}">Try the live demo</a>`:""}</div>
   </div></article>`}).join("");
-const VIEWS=[["creator","D","a","bCab"],["drawings","E","b","bSheet"],["quote","F","c","offerCab"],["step2xxl","G","d","xxl"],["cnc","H","e",null]];
+const VIEWS=[["cncstudio","D","f","csStack"],["creator","E","a","bCab"],["drawings","F","b","bSheet"],["quote","G","c","offerCab"],["step2xxl","H","d","xxl"],["cnc","I","e",null]];
 $("#views").innerHTML=VIEWS.map(([id,L,cls,k])=>{const c=byId(id);
- const cap=`<div class="cap"><h3>${esc(c.n)}</h3><p class="view"><b>View ${L}</b><span>${esc(c.tag)}</span></p><p>${esc(c.one)}</p>${k?`<span class="more">Detail sheet ${ARROW}</span>`:""}</div>`;
+ const cap=`<div class="cap"><h3>${esc(c.n)}${cls==="f"?'<span class="new">New</span>':""}</h3><p class="view"><b>View ${L}</b><span>${esc(c.tag)}</span></p><p>${esc(c.one)}</p>${cls==="f"?dimsHTML(c.metrics):""}${k?`<span class="more">Detail sheet ${ARROW}</span>`:""}</div>`;
  return `<button class="vw ${cls}" type="button" data-case="${id}">${k?`<div class="pic">${img(k)}</div>${cap}`:`${cap}<div class="nopic">${dimsHTML(c.metrics)}<p class="prose">${esc(c.info.problem)}</p><span class="more">Detail sheet ${ARROW}</span></div>`}</button>`;}).join("");
 const vid=$("video[data-auto]");
 if(vid&&!reduce&&"IntersectionObserver"in window){new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){vid.preload="auto";vid.play().catch(()=>{})}else vid.pause()}),{threshold:.25}).observe(vid)}
@@ -1102,6 +1171,8 @@ const prodHTML=(c,pics)=>`<article class="prod">${pics}<p class="view"><b>${esc(
  <p class="prose">${esc(c.info.built)}</p><table class="biz">${c.info.biz.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("")}</table>
  <div class="acts"><a class="btn primary" href="${c.live}">${esc(c.liveLabel)} ${ARROW}</a><button class="btn" type="button" data-case="${c.id}">Detail sheet</button></div></article>`;
 const WH=byId("whossup"),WL=byId("worxlead");
+const AI=byId("aingineer");
+$("#ain").innerHTML=prodHTML(AI,"")+`<div class="ain-io"><figure><div class="ph">${img("aiDraw")}</div><figcaption><b>In:</b> the designer's drawing</figcaption></figure>${ARROW}<figure><div class="ph">${img("aiModel")}</div><figcaption><b>Out:</b> the kitchen, fitted to the measured wall</figcaption></figure></div>`;
 $("#pair").innerHTML=prodHTML(WH,`<div class="pics"><div class="ph">${img("whPhone")}</div><div class="ph">${img("whCal")}</div></div>`)+prodHTML(WL,`<div class="solo">${img("wlHome")}</div>`);
 
 /* ================= SHEET 5: parts list ================= */
@@ -1113,7 +1184,7 @@ $(".legend").innerHTML=Object.keys(ST).map(st).join("");
 function renderList(){
  const rows=PROJ.map((p,i)=>({p,i})).filter(({p})=>area==="all"||p.a===area);
  $("#listBody").innerHTML=rows.map(({p,i})=>{const cid=CASE_OF[p.n];
-  return `<tr data-n="${esc(p.n)}"><td class="pos">${String(i+1).padStart(2,"0")}</td><td class="nm">${esc(p.n)}</td><td class="ar">${esc(AREAS[p.a])}</td><td class="d">${esc(p.d)}</td><td class="s">${st(p.st)}</td><td class="go">${cid?`<button type="button" data-case="${cid}">Detail ${ARROW}</button>`:p.l?`<a href="${p.l}">Open ${ARROW}</a>`:""}</td></tr>`}).join("");
+  return `<tr data-n="${esc(p.n)}"><td class="pos">${String(i+1).padStart(2,"0")}</td><td class="nm">${esc(p.n)}${p.nw?'<span class="new">New</span>':""}</td><td class="ar">${esc(AREAS[p.a])}</td><td class="d">${esc(p.d)}</td><td class="s">${st(p.st)}</td><td class="go">${cid?`<button type="button" data-case="${cid}">Detail ${ARROW}</button>`:p.l?`<a href="${p.l}">Open ${ARROW}</a>`:""}</td></tr>`}).join("");
  $("#listCount").textContent=`${rows.length} of ${PROJ.length} parts`;
 }
 renderList();$("#rowsN").textContent=PROJ.length;
